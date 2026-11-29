@@ -44,12 +44,12 @@ seeds per policy.
 
 | Demand | Policy | Throughput, mean (range) | On time, mean | Ending WIP, mean |
 | --- | --- | ---: | ---: | ---: |
-| Normal (1.0x) | Urgency-first | 18.4 (13-24) | 87.9% | 47.6 |
-| Normal (1.0x) | Travel-first | 16.0 (9-36) | 100.0% | 50.0 |
-| Normal (1.0x) | Balanced-service | 17.8 (5-33) | 95.9% | 48.2 |
-| High (2.4x) | Urgency-first | 4.2 (2-5) | 96.0% | 139.2 |
-| High (2.4x) | Travel-first | 3.6 (2-5) | 92.0% | 139.8 |
-| High (2.4x) | Balanced-service | 4.2 (3-5) | 84.3% | 139.2 |
+| Normal (1.0x) | Urgency-first | 16.6 (11-21) | 81.3% | 49.8 |
+| Normal (1.0x) | Travel-first | 19.2 (5-33) | 92.8% | 47.2 |
+| Normal (1.0x) | Balanced-service | 9.6 (2-21) | 90.8% | 56.8 |
+| High (2.4x) | Urgency-first | 3.2 (2-4) | 90.0% | 141.8 |
+| High (2.4x) | Travel-first | 4.0 (3-5) | 96.0% | 141.0 |
+| High (2.4x) | Balanced-service | 3.8 (3-4) | 90.0% | 141.2 |
 
 These are illustrative simulation outcomes, not a general policy ranking. The
 normal-demand results vary substantially across seeds. Under high demand, the
