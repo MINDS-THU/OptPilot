@@ -34,5 +34,3 @@ Use `optpilot experiment version VERSION_ID` to see the definition, dependencies
 ## Interpret external and human evidence
 
 A managed Harbor Run retains the runner's actual job and Trial IDs and raw verifier evidence. Harbor controls retries. A terminal Trial report alone cannot establish an Attempt history. For imports, check the source, job ID, external Trial IDs and coverage. A summary-only import can support a reported aggregate. Individual failures and input-version links require corresponding trial records and confirmed bindings. [External results](external-results.md)
-
-In Desktop, an evaluation or saved version can also link to the conversation message where someone launched, saved or discussed it. Sending a Trial attachment records a conversation reference. Its measurement and source files remain available from the Run independently of the conversation. [Desktop workflow](ui.md)

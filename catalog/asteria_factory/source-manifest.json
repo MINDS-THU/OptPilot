@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "upstream_project": "des_robotics_social_sim/projects/asteria-multi-floor-smart-factory-ceff0a09d40c",
+  "upstream_vcs_revision": null,
+  "redistribution_authorized_by_project_owner": true,
+  "license": "Apache-2.0",
+  "license_note": "The project owner explicitly authorized public redistribution of the Asteria model.py and research.json simulation sources under Apache-2.0.",
+  "upstream_sources": {
+    "model.py": {
+      "path": "model.py",
+      "sha256": "66a85f8c4af5a586013ae915cbdbcefadb0625658615d145e961f27512960999",
+      "size_bytes": 38871
+    },
+    "research.json": {
+      "path": "research.json",
+      "sha256": "331aa512caac0850a2fc60a29da2834fccec5ee15ab33f3ea96a33ea2d771cd1",
+      "size_bytes": 29818
+    }
+  },
+  "adaptation_base": {
+    "description": "Existing OptPilot experiment adapter in the Asteria source project",
+    "files": {
+      "simulator/model.py": {
+        "path": "optpilot-experiments/simulator/model.py",
+        "sha256": "894d542e9ba7ed76a60a04a085c4b01b1bfa2fb52ee4e0eaa3e2752b08b7d3c1",
+        "size_bytes": 39207
+      },
+      "simulator/research.json": {
+        "path": "optpilot-experiments/simulator/research.json",
+        "sha256": "331aa512caac0850a2fc60a29da2834fccec5ee15ab33f3ea96a33ea2d771cd1",
+        "size_bytes": 29818
+      }
+    }
+  },
+  "files": {
+    "simulator/model.py": {
+      "sha256": "f980766846da811122dde8e7394ed02e94848e84a65304661e58094c7aee0a95",
+      "size_bytes": 39100,
+      "based_on": "adaptation_base.files.simulator/model.py",
+      "modified": true
+    },
+    "simulator/research.json": {
+      "sha256": "38f70b67e397c251525d734f715eb4cc618435bc2c4ed9af66481c905bb40a56",
+      "size_bytes": 29724,
+      "based_on": "adaptation_base.files.simulator/research.json",
+      "modified": true
+    },
+    "simulator/workbench.json": {
+      "sha256": "fad8ff8360eef088980fdc41d6751a4baad1244d947c0f674a4f71fb12cf68dd",
+      "size_bytes": 192,
+      "origin": "authored OptPilot example runtime metadata"
+    }
+  },
+  "reference_candidate_sources": {
+    "policies.py": "a8ddfbbd19e8eba8c9bb5c01dc6fa77692f017fd4ca6d23f5d530a66d64a45ba",
+    "grading.py": "12706622ba86f755517a1c85d6aec54fde99fa3219307dd947b63d017a58fef5"
+  }
+}

@@ -1,14 +1,4 @@
-"""Every shipped Run setup is presented by name, not by its identifier.
-
-A study's `name` field IS its identifier, so unlike environments and methods
-it had nowhere to carry a human name -- and "Run setups" is a primary page.
-A new install listed eighteen entries reading `production-agv-pso-weighted-rules`
-and `abp-tune-timeout`, which say almost nothing about what they do.
-
-Studies therefore take an optional `title`, for clients to display. This pins
-that every shipped Run setup uses one, since the field being optional is
-exactly what lets it be forgotten.
-"""
+"""Keep display titles on the versioned studies shipped in the catalog."""
 
 from __future__ import annotations
 
@@ -20,60 +10,39 @@ import yaml
 
 _ROOT = Path(__file__).resolve().parents[2]
 _CATALOG = _ROOT / "catalog"
-#: Fixtures used by tests, not things a person browses.
-_TEST_PACKAGES = {"example_package", "local_package", "test_catalog"}
 
 
 def _shipped_studies() -> list[tuple[Path, dict]]:
-    found = []
-    for path in sorted(_CATALOG.rglob("*.yaml")):
-        if any(part in _TEST_PACKAGES for part in path.parts):
-            continue
-        package_root = _CATALOG / path.relative_to(_CATALOG).parts[0]
-        settings_path = package_root / "optpilot.package.yaml"
-        if not settings_path.is_file():
-            continue
-        settings = yaml.safe_load(settings_path.read_text(encoding="utf-8")) or {}
-        if settings.get("category") not in {"research", "tutorial"}:
-            continue
-        try:
-            raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        except Exception:
-            continue
-        if isinstance(raw, dict) and raw.get("config") == "study":
-            found.append((path, raw))
-    return found
+    studies = []
+    for path in sorted(_CATALOG.glob("*/optpilot.experiment.yaml")):
+        manifest = yaml.safe_load(path.read_text(encoding="utf-8"))
+        studies.extend((path, study) for study in manifest.get("studies", []))
+    return studies
 
 
 class RunSetupNamesTest(unittest.TestCase):
-    def test_the_schema_allows_a_display_title(self) -> None:
-        schema = json.loads(
-            (_ROOT / "src/optpilot/schemas/study.schema.json").read_text(
-                encoding="utf-8"
-            )
-        )
-        self.assertIn("title", schema["properties"])
-        # Optional on purpose: a study written before this existed stays valid.
-        self.assertNotIn("title", schema.get("required", []))
+    def test_the_schemas_allow_a_display_title(self) -> None:
+        schemas_dir = _ROOT / "src/optpilot/schemas"
+        legacy_schema = json.loads((schemas_dir / "study.schema.json").read_text(encoding="utf-8"))
+        experiment_schema = json.loads((schemas_dir / "experiment.schema.json").read_text(encoding="utf-8"))
+        versioned_schema = experiment_schema["$defs"]["study"]
+        for schema in (legacy_schema, versioned_schema):
+            self.assertIn("title", schema["properties"])
+            self.assertNotIn("title", schema.get("required", []))
 
     def test_there_are_shipped_run_setups_to_check(self) -> None:
-        self.assertGreaterEqual(len(_shipped_studies()), 10)
+        self.assertEqual(
+            {study["id"] for _, study in _shipped_studies()},
+            {"compare-normal", "compare-stress"},
+        )
 
-    def test_every_shipped_run_setup_has_one(self) -> None:
-        missing = [
-            str(path.relative_to(_ROOT))
-            for path, raw in _shipped_studies()
-            if not str(raw.get("title") or "").strip()
-        ]
-        self.assertEqual(missing, [], f"Run setups without a readable name: {missing}")
+    def test_every_shipped_run_setup_has_a_distinct_title(self) -> None:
+        for path, study in _shipped_studies():
+            with self.subTest(path=path.relative_to(_ROOT), study=study["id"]):
+                title = study.get("title", "").strip()
+                self.assertTrue(title)
+                self.assertNotEqual(title, study["id"])
 
-    def test_the_name_is_not_just_the_identifier_again(self) -> None:
-        lazy = [
-            str(path.relative_to(_ROOT))
-            for path, raw in _shipped_studies()
-            if str(raw.get("title") or "").strip() == str(raw.get("name") or "").strip()
-        ]
-        self.assertEqual(lazy, [], f"title merely repeats the identifier: {lazy}")
 
 if __name__ == "__main__":
     unittest.main()

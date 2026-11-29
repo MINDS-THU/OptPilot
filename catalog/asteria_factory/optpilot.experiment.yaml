@@ -1,0 +1,109 @@
+environments:
+  - id: asteria
+    name: Asteria multi-floor production logistics
+    settings: {duration: 3600}
+
+tasks:
+  - id: dispatch-production
+    name: Dispatch jobs in a multi-floor factory
+    environment: asteria
+    evaluator: grading.py:evaluate
+    files:
+      - simulator/__init__.py
+      - simulator/model.py
+      - simulator/research.json
+      - simulator/workbench.json
+      - policies.py
+      - source-manifest.json
+      - SOURCE_PROVENANCE.md
+      - LICENSE-ASTERIA.txt
+      - THIRD_PARTY_NOTICES.md
+    decisionContract:
+      format: program
+      description: >-
+        At each two-second dispatch boundary, return one legal action from the
+        public observation and its action mask. Return 0 to hold, 1..208 to
+        dispatch a vehicle to a visible task, or 209..221 to charge a vehicle.
+      input:
+        type: object
+        required: [args, kwargs]
+        properties:
+          args:
+            type: array
+            minItems: 1
+            maxItems: 1
+            items:
+              type: object
+              required: [vehicles, tasks, action_mask, clock]
+              properties:
+                vehicles: {type: array}
+                tasks: {type: array}
+                action_mask: {type: array, minItems: 222, maxItems: 222}
+                clock: {type: array, minItems: 1, maxItems: 1}
+          kwargs: {type: object}
+      output: {type: integer, minimum: 0, maximum: 221}
+    parameters:
+      demand: {valueType: float, min: 0.25, max: 3, default: 1.0}
+    metrics:
+      - {name: throughput_per_hour, direction: maximize}
+      - {name: shipped, direction: maximize}
+      - {name: on_time_pct, direction: maximize}
+      - {name: late_shipments, direction: minimize}
+      - {name: wip, direction: minimize}
+      - {name: energy_kwh_estimate, direction: minimize}
+      - {name: congestion_seconds, direction: minimize}
+      - {name: buffer_wait_seconds, direction: minimize}
+      - {name: reworks, direction: minimize}
+      - {name: machine_faults, direction: minimize}
+
+instances:
+  - id: normal-demand
+    name: Normal demand, faults enabled
+    task: dispatch-production
+    parameters: {demand: 1.0}
+  - id: high-demand
+    name: High demand, faults enabled
+    task: dispatch-production
+    parameters: {demand: 2.4}
+
+suites:
+  - id: normal
+    name: Normal demand
+    instances: [normal-demand]
+  - id: stress
+    name: High demand
+    instances: [high-demand]
+
+candidates:
+  - id: urgency-first
+    name: Urgency first
+    format: program
+    entrypoint: policies.py:urgency_first
+  - id: travel-first
+    name: Travel first
+    format: program
+    entrypoint: policies.py:travel_first
+  - id: balanced-service
+    name: Balanced service
+    format: program
+    entrypoint: policies.py:balanced_service
+
+studies:
+  - id: compare-normal
+    title: Compare dispatch rules at normal demand
+    suiteIds: [normal]
+    candidateIds: [urgency-first, travel-first, balanced-service]
+    metric: throughput_per_hour
+    direction: maximize
+    repetitions: 5
+    retries: 0
+    timeoutSeconds: 900
+  - id: compare-stress
+    title: Compare dispatch rules under high demand
+    suiteIds: [stress]
+    candidateIds: [urgency-first, travel-first, balanced-service]
+    metric: throughput_per_hour
+    direction: maximize
+    repetitions: 5
+    retries: 0
+    timeoutSeconds: 900

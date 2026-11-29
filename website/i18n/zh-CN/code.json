@@ -1,7 +1,4 @@
 {
-  "blog.index.kicker": {
-    "message": "项目日志"
-  },
   "blog.returnToIndex": {
     "message": "返回全部工程笔记"
   },
@@ -50,7 +47,7 @@
     "description": "The label of the link targeting the tag list page"
   },
   "theme.colorToggle.ariaLabel.mode.system": {
-    "message": "system mode",
+    "message": "系统模式",
     "description": "The name for the system color mode"
   },
   "theme.colorToggle.ariaLabel.mode.light": {
@@ -70,7 +67,7 @@
     "description": "The ARIA label for the breadcrumbs"
   },
   "theme.docs.paginator.navAriaLabel": {
-    "message": "文件选项卡",
+    "message": "文档分页导航",
     "description": "The ARIA label for the docs pagination"
   },
   "theme.docs.paginator.previous": {
@@ -181,7 +178,7 @@
     "description": "The ARIA label to collapse the sidebar category"
   },
   "theme.IconExternalLink.ariaLabel": {
-    "message": "(opens in new tab)",
+    "message": "（在新标签页中打开）",
     "description": "The ARIA label for the external link icon"
   },
   "theme.NavBar.navAriaLabel": {
@@ -332,142 +329,82 @@
     "message": "标签",
     "description": "The title of the tag list page"
   },
-  "homepage.result.title": {
-    "message": "哪种排序方法能帮用户找到正确的帮助文章？"
+  "homepage.demo.label": {
+    "message": "OptPilot 桌面客户端演示"
   },
-  "homepage.result.setup": {
-    "message": "5 个有标准答案的问题，6 篇文章，每种方法在每个问题上运行一次"
+  "homepage.demo.play": {
+    "message": "观看客户端演示"
   },
-  "homepage.result.ranker": {
-    "message": "排序方法"
+  "homepage.demo.open": {
+    "message": "打开视频文件"
   },
-  "homepage.result.first": {
-    "message": "正确文章排在首位"
-  },
-  "homepage.result.mrr": {
-    "message": "平均倒数排名"
-  },
-  "homepage.result.wordCount": {
-    "message": "词频"
-  },
-  "homepage.result.example": {
-    "message": "对于如何独立修改文件这个问题，词频方法把目标文章排在第三位，BM25 排在第一位。打开两次试验即可对照完整的排序。"
-  },
-  "homepage.result.link": {
-    "message": "重现这组对比"
+  "homepage.demo.error": {
+    "message": "视频无法在此播放。"
   },
   "homepage.hero.title": {
     "message": "新方案改进了什么？"
   },
   "homepage.hero.lead": {
-    "message": "OptPilot 是用于迭代优化的开源框架。你可以让不同策略、程序或参数方案面对同一组问题，逐例查看它们的表现，再根据结果设计下一个方案。"
-  },
-  "homepage.hero.subtitle": {
-    "message": "每次比较都会保存所选方案、案例和评分程序的版本。即使后来修改了项目，你也能从以前的一个分数找到产生它的那次试验。"
+    "message": "OptPilot 是用于迭代优化的开源框架。你可以在相同条件下比较不同策略、程序或参数，再用每次试验留下的证据决定下一步怎么改。"
   },
   "homepage.hero.getStarted": {
-    "message": "运行第一个实验"
+    "message": "运行第一个实验（英文）"
   },
   "homepage.workflow.title": {
-    "message": "从基线方案到下一次改进"
+    "message": "从基线方案到下一轮评测"
   },
   "homepage.workflow.define.title": {
     "message": "设计一次比较"
   },
   "homepage.workflow.define.description": {
-    "message": "选定测试案例、方案可以改变的内容，以及判断优劣的指标。审阅后，所用版本和运行设置就确定下来了。"
+    "message": "选择评测案例和指标。运行前，OptPilot 保存每个方案、案例和评测程序的确切版本。"
   },
   "homepage.workflow.run.title": {
-    "message": "查看单次试验"
+    "message": "检查单次试验"
   },
   "homepage.workflow.run.description": {
-    "message": "从平均分进入一个具体案例，检查方案的测量值、评分依据以及运行中出现的错误。"
+    "message": "沿着分数找到对应的试验，查看测量值、评测证据和错误记录。"
   },
   "homepage.workflow.decide.title": {
-    "message": "尝试新的方案"
+    "message": "测试下一版方案"
   },
   "homepage.workflow.decide.description": {
-    "message": "可以自己修改方案，也可以让生成器在预算内提出候选方案。任务规定生成器可以看到哪些评分反馈。"
-  },
-  "homepage.workflow.link": {
-    "message": "运行一次候选方案搜索"
-  },
-  "homepage.calibration.title": {
-    "message": "两个方案，共用一台仪器"
-  },
-  "homepage.calibration.problem": {
-    "message": "两种显示屏校准方案都需要测量两个灰阶。模拟色度计有两个通道，但团队同时只能预约一个。"
-  },
-  "homepage.calibration.result": {
-    "message": "如果团队的名额被占用，实验会等待。名额释放后，同一个 Run 继续执行，为每次试验记录预约、RGB 读数和释放回执。"
-  },
-  "homepage.calibration.link": {
-    "message": "运行资源分配教程"
-  },
-  "homepage.studio.title": {
-    "message": "在 Desktop 中追查评分依据"
-  },
-  "homepage.studio.description": {
-    "message": "从项目关系图里的一个分数找到当时使用的方案和案例。把试验加入助手会话，修改程序，再用原来的实例集比较新版本。命令行可以读取同一项目和评测结果。"
-  },
-  "homepage.studio.cta": {
-    "message": "了解 Desktop"
-  },
-  "homepage.studio.releases": {
-    "message": "Desktop 发行版"
-  },
-  "homepage.research.title": {
-    "message": "用模拟器或求解器做实验"
-  },
-  "homepage.research.description": {
-    "message": "每个项目从一个具体的研究问题出发。指南说明要提供哪些输入、怎么评测，以及一次运行能支持哪些结论。"
-  },
-  "homepage.research.viewAll": {
-    "message": "查看全部六个示例项目"
+    "message": "提交修改后的方案，或让生成器在给定预算内提出新方案。"
   },
   "homepage.meta.title": {
-    "message": "迭代优化实验"
+    "message": "用于迭代优化的实验框架"
   },
   "homepage.meta.description": {
-    "message": "在相同案例上比较候选方案，根据每次试验的证据决定下一步如何改进。"
+    "message": "在相同条件下比较候选方案，根据单次试验的证据决定下一步如何改进。"
   },
   "overview.title": {
-    "message": "在 OptPilot 中设计一次比较"
+    "message": "如何设计一次对照评测"
   },
   "overview.lead": {
-    "message": "如果工厂某个班次收到的订单较少，新调度策略即使没有改进也可能拿到更高分。要知道策略本身带来了什么变化，可以让两个版本面对同一班次，查看产生评分的实际测量值。"
+    "message": "方案、测试案例或评测程序的改变都可能影响分数。要衡量一次改动带来的效果，可以让两个版本使用同一组案例和同一个评测程序。"
   },
   "overview.design.title": {
-    "message": "确定改变什么，保持什么"
+    "message": "定义场景和决策"
   },
   "overview.design.text": {
-    "message": "工厂模拟器描述生产线。任务规定策略能看到哪些信息、能下达哪些指令，以及如何给一个班次的表现打分。任务实例固定一个班次的条件，实例集让每项策略面对相同的一组班次。"
+    "message": "任务定义候选方案接收什么输入、返回什么结果，以及如何评测。环境可提供仿真器或共享设置。每个任务实例对应一个案例，实例集把多个案例组成一套测试。"
   },
   "overview.review.text": {
-    "message": "在 Study 中选择策略和案例。审阅会保存确切的项目版本，以及指标、重复次数和执行设置。之后即使修改模拟器或策略，依然可以查阅这次比较。"
+    "message": "研究指定要运行的候选方案和案例，以及要比较的指标和重复次数。审阅研究时，OptPilot 保存这次比较所用的版本和设置。"
   },
   "overview.compare.title": {
-    "message": "决定下一次试什么"
+    "message": "决定下一步测试什么"
   },
   "overview.compare.text": {
-    "message": "打开一次试验，查看它执行的策略、评分和评分程序返回的依据。失败的尝试保留错误记录。阅读平均分时，也要看有多少案例实际得到了测量值。"
+    "message": "打开一次试验，查看运行的候选方案、评分和评测程序返回的证据。阅读平均分时，先核对此次评测覆盖了多少案例，以及有哪些试验失败。"
   },
   "overview.generate.text": {
-    "message": "研究者可以提出新策略，把它保存为候选方案。如果新策略由程序提出，则可以注册生成器，指定它能接收哪些反馈，以及可以评估多少个新方案。"
+    "message": "将改动保存为一个新方案。如果要让生成器自动提出方案，可以为它设置预算，并指定任务可反馈哪些指标。"
+  },
+  "overview.next.label": {
+    "message": "OptPilot 指南"
   },
   "overview.next.start": {
-    "message": "运行一次本地比较"
-  },
-  "overview.next.startText": {
-    "message": "用相同的五个问题评测两种检索算法，解释其中一次排序差异。"
-  },
-  "overview.next.resource": {
-    "message": "共用一台测量仪器"
-  },
-  "overview.next.resourceText": {
-    "message": "注册模拟色度计，检查名额分配，并恢复等待中的实验。"
-  },
-  "overview.next.desktopText": {
-    "message": "在项目关系图里检查结果，把单次试验带入会话。"
+    "message": "运行一次本地比较（英文）"
   }
 }

@@ -12,19 +12,15 @@
     "description": "Navbar item with label Overview"
   },
   "item.label.Desktop": {
-    "message": "Desktop",
+    "message": "桌面客户端",
     "description": "Navbar item with label Desktop"
   },
-  "item.label.Research Packages": {
-    "message": "研究软件包",
-    "description": "Navbar item with label Research Packages"
-  },
   "item.label.Engineering Notes": {
-    "message": "工程札记",
+    "message": "工程笔记",
     "description": "Navbar item with label Engineering Notes"
   },
   "item.label.Documentation": {
-    "message": "文档",
+    "message": "技术文档（英文）",
     "description": "Navbar item with label Documentation"
   },
   "item.label.GitHub": {

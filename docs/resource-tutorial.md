@@ -10,7 +10,7 @@ Make a working copy. The adapter writes a local instrument database, connection 
 
 ```sh
 bench_project="$(mktemp -d)/display_calibration"
-cp -R catalog/display_calibration "$bench_project"
+cp -R tests/fixtures/catalog/display_calibration "$bench_project"
 uv run python "$bench_project/demo.py" --prepare
 ```
 
@@ -24,10 +24,10 @@ uv run optpilot experiment resource-inventory
 uv run optpilot experiment review --project "$bench_project" --study calibration
 ```
 
-Look for `id: demo.display.colorimeter`, `mode: capacity`, `unit: seat` and `available: 1` in the inventory. The study compares two sets of RGB gains at two gray levels. The task requires one seat per attempt, and the study budget permits one seat at a time. For a preview, replace `STUDY_ID` below with the review's `id`.
+Look for the supply with `id` equal to `demo.display.colorimeter`, `mode` equal to `capacity`, `unit` equal to `seat` and `available` equal to `1`. The study compares two sets of RGB gains at two gray levels. The task requires one seat per attempt, and the study budget permits one seat at a time. For a preview, replace `REVIEW_ID` below with the review's `id`.
 
 ```sh
-uv run optpilot experiment resource-plan STUDY_ID --project "$bench_project"
+uv run optpilot experiment resource-plan REVIEW_ID --project "$bench_project"
 ```
 
 The plan indicates whether work can start with the current supply. The actual reservation happens when the work is admitted. In this project the grader also requests a lease from the instrument before measuring.
@@ -38,9 +38,9 @@ The plan indicates whether work can start with the current supply. The actual re
 uv run python "$bench_project/demo.py" --step
 ```
 
-The driver prints prompts in Chinese. At the first prompt, press **Enter** to simulate a colleague reserving the team seat. The instrument refuses a second reservation. The adapter refreshes the registry, and the OptPilot run enters `waiting` with zero completed trials. Although one physical channel is still free, both users share the same team allowance.
+At the first prompt, press **Enter** to simulate a colleague reserving the team seat. The instrument refuses a second reservation. The adapter refreshes the registry, and the OptPilot run enters `waiting` with zero completed trials. Although one physical channel is still free, both users share the same team allowance.
 
-The colleague then releases the seat. At the second prompt, press **Enter** to resume the original run and take four measurements. The driver saves its human-readable report in `演示报告.md` and its receipts in `演示结果.json`. For a noninteractive run, use `--auto` in place of `--step`.
+The colleague then releases the seat. At the second prompt, press **Enter** to resume the original run and take four measurements. The driver writes `calibration-report.md` and `calibration-results.json` in the project copy. Use `--auto` to run without prompts.
 
 ## Follow a score to its measurement
 
@@ -53,7 +53,7 @@ The completed report should show the following values, rounded to three decimals
 
 The source project selected the compensated gains using the simulated panel's known bias. The measurements describe this panel at these two gray levels.
 
-Copy the report's `runId` into these commands in place of `RUN_ID`.
+Replace `RUN_ID` with the Run ID in the report or `runId` in the JSON file.
 
 ```sh
 uv run optpilot experiment run-resources RUN_ID --project "$bench_project"

@@ -4,10 +4,10 @@ Which search algorithm puts the right help article first? In this tutorial you w
 
 ## Review the comparison
 
-[Install Core from the checkout](installation.md) and start in its root directory. Change into the example project and validate its manifest.
+[Install Core from the checkout](installation.md) and start in its root directory. Change into the test fixture and validate its manifest.
 
 ```sh
-cd catalog/document_search
+cd tests/fixtures/catalog/document_search
 uv run optpilot validate optpilot.experiment.yaml
 ```
 
@@ -23,10 +23,10 @@ Find `plannedTrials` in the JSON. The two candidates each run once on all five q
 
 ## Run the reviewed versions
 
-Replace `STUDY_ID` with the full `id` from the review. Give this run a name so you can reopen it later.
+Replace `REVIEW_ID` with the full `id` from the review. Give this run a name so you can reopen it later.
 
 ```sh
-uv run optpilot experiment run --review STUDY_ID --run-id first-search
+uv run optpilot experiment run --review REVIEW_ID --run-id first-search
 ```
 
 Look for `"state": "succeeded"` and `"completedTrials": 10`. You can reopen the record at any time from this project directory.
@@ -51,6 +51,6 @@ In `trials`, find the two records whose `evidence.query` is *how can I change fi
 
 Both trials succeeded. The zero records a ranking that missed first place. When a worker fails, its attempt carries an error and its missing score contributes no measurement. Read `validTrials` alongside `totalTrials` when interpreting an average. These five labeled questions support a comparison on the bundled help articles. A claim about users' searches would need representative questions from that setting.
 
-The project keeps this run under `.optpilot/experiments`. Opening the same folder in Desktop lets you inspect `first-search` in the graph and send a trial or comparison to a connected assistant. To keep a separate ledger, pass the same `--store DIRECTORY` on each review, run and detail command. An interrupted run can resume with its original review and run IDs. [Desktop walkthrough](ui.md) · [Run operations](operations.md)
+The project keeps this run under `.optpilot/experiments`. To keep a separate ledger, pass the same `--store DIRECTORY` on each review, run and detail command. An interrupted run can resume with its original review and run IDs. [Run operations](operations.md)
 
-To evaluate an idea of your own, [build a toy-factory project](tutorial-package.md). To run a comparison on a shared instrument, [try display calibration](resource-tutorial.md).
+To write a grader and compare parameter settings, [build a factory staffing experiment](tutorial-package.md). To run a comparison on a shared instrument, [try display calibration](resource-tutorial.md).

@@ -19,8 +19,6 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import yaml
-
 from optpilot.host_env import (
     compile_host_env_declarations,
     host_env_defaults,
@@ -174,51 +172,6 @@ class PublicSchemaBoundaryTest(unittest.TestCase):
             with self.subTest(label=label):
                 result = validate_public_config_schema(raw)
                 self.assertTrue(result.valid, result.to_dict())
-
-
-class ShippedGeneratorTest(unittest.TestCase):
-    """The package this was reported against asks for one thing now."""
-
-    @unittest.skipUnless(
-        (_ROOT / "catalog/devs_gallery").is_dir(), "needs the shipped packages"
-    )
-    def test_only_the_api_key_must_be_supplied(self) -> None:
-        declared = yaml.safe_load(
-            (
-                _ROOT
-                / "catalog/devs_gallery/resources/devs-gen-interface/optpilot.resource.yaml"
-            ).read_text(encoding="utf-8")
-        )
-        for grants in (
-            (declared.get("interface") or {}).get("grants") or {},
-            (declared.get("actions") or [{}])[0].get("grants") or {},
-        ):
-            required = host_env_required_names(grants.get("envFromHost"))
-            secrets = list(grants.get("secretsFromHost") or [])
-            with self.subTest(secrets=secrets):
-                self.assertEqual(required, [])
-                self.assertEqual(secrets, ["OPENROUTER_API_KEY"])
-
-    @unittest.skipUnless(
-        (_ROOT / "catalog/devs_gallery").is_dir(), "needs the shipped packages"
-    )
-    def test_the_defaults_are_the_packages_own_documented_model(self) -> None:
-        readme = (
-            _ROOT
-            / "catalog/devs_gallery/resources/devs-gen-interface/README.md"
-        ).read_text(encoding="utf-8")
-        declared = yaml.safe_load(
-            (
-                _ROOT
-                / "catalog/devs_gallery/resources/devs-gen-interface/optpilot.resource.yaml"
-            ).read_text(encoding="utf-8")
-        )
-        defaults = host_env_defaults(
-            ((declared.get("interface") or {}).get("grants") or {}).get("envFromHost")
-        )
-        self.assertTrue(defaults)
-        for value in defaults.values():
-            self.assertIn(value, readme, "the default should be a model the package documents")
 
 
 if __name__ == "__main__":

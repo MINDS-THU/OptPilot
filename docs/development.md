@@ -1,6 +1,6 @@
 # Contribute to OptPilot Core
 
-The public repository contains the experiment runtime, CLI, schemas, catalog and both documentation sites. Run the checks from its root with Python 3.10+ and uv. The Desktop client consumes Core from a separate repository.
+The public repository contains the experiment runtime, CLI, schemas, project files and documentation sites. Run the checks from its root with Python 3.10+ and uv.
 
 ## Find the implementation behind a public feature
 
@@ -51,5 +51,3 @@ Before publishing a Core release, check that the versions in `pyproject.toml` an
 uv build
 uv run python scripts/check_release_artifacts.py dist
 ```
-
-Desktop installer builds and their platform acceptance checks run separately. [Public releases](https://github.com/MINDS-THU/OptPilot/releases)

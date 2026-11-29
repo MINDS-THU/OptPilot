@@ -1,6 +1,5 @@
 import React, {type ReactNode} from 'react';
 import clsx from 'clsx';
-import Translate from '@docusaurus/Translate';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {
   HtmlClassNameProvider,
@@ -33,7 +32,6 @@ function Content({metadata, items, sidebar}: Props): ReactNode {
   return (
     <BlogLayout sidebar={sidebar}>
       <header className="blogIndexHeader">
-        <p><Translate id="blog.index.kicker">Project journal</Translate></p>
         <h1>{metadata.blogTitle}</h1>
         <div>{metadata.blogDescription}</div>
       </header>

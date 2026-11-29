@@ -1,0 +1,717 @@
+{
+  "schema_version": 1,
+  "components": [
+    {
+      "id": "dispatch",
+      "label": "Transport dispatch and charging",
+      "responsibility": "0 hold. Actions 1..208 assign vehicle i to candidate k: 1+16*i+k, i=0..12,k=0..15. Actions 209..221 send vehicle i to its floor charger. The selected task is retained by ID, not reinterpreted on completion.",
+      "default_policy": "Charge idle vehicles below 28%, otherwise minimize deadline/priority/distance score among legal assignments. Floor-0 warehouse receiving requires forklifts.",
+      "external_control": true,
+      "entities": [
+        "AMR01",
+        "AMR02",
+        "AMR03",
+        "AMR04",
+        "AMR05",
+        "AMR06",
+        "AMR07",
+        "AMR08",
+        "AMR09",
+        "AMR10",
+        "FL01",
+        "FL02",
+        "FL03"
+      ],
+      "observation": {
+        "type": "Dict",
+        "description": "Frozen public operating telemetry, measured at decision time; no hidden future randomness. X/Z metres on an 80m by 55m floor; floor index 0, 1, 2.",
+        "fields": {
+          "vehicles": {
+            "type": "Box",
+            "shape": [
+              13,
+              9
+            ],
+            "dtype": "float32",
+            "low": -1000000000.0,
+            "high": 1000000000.0,
+            "description": "Rows AMR01..AMR10, FL01..FL03. Columns floor,x,z,battery percent,idle flag,forklift flag,lift request time seconds,distance metres,charging flag."
+          },
+          "tasks": {
+            "type": "Box",
+            "shape": [
+              16,
+              10
+            ],
+            "dtype": "float32",
+            "low": -1000000000.0,
+            "high": 1000000000.0,
+            "description": "Oldest 16 unassigned tasks, independent of dispatch policy. Columns present,source floor/source x/source z,destination floor/destination x/destination z,priority 1..3,deadline seconds remaining,age seconds. Zero rows absent."
+          },
+          "action_mask": {
+            "type": "Box",
+            "shape": [
+              222
+            ],
+            "dtype": "uint8",
+            "low": 0,
+            "high": 1,
+            "description": "One iff the corresponding action is currently legal; index 0 holds."
+          },
+          "clock": {
+            "type": "Box",
+            "shape": [
+              1
+            ],
+            "dtype": "float32",
+            "low": 0,
+            "high": 1000000000.0,
+            "description": "Elapsed episode seconds."
+          }
+        }
+      },
+      "action": {
+        "type": "Discrete",
+        "n": 222,
+        "description": "0 hold. Actions 1..208 assign vehicle i to candidate k: 1+16*i+k, i=0..12,k=0..15. Actions 209..221 send vehicle i to its floor charger. The selected task is retained by ID, not reinterpreted on completion."
+      },
+      "legal_actions": {
+        "kind": "mask",
+        "field": "action_mask",
+        "description": "Unavailable actions are rejected without advancing. Hold 0 is always legal. The mask derives only from these public telemetry fields."
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period": 2,
+        "offset": 0,
+        "description": "Every 2 simulated seconds from episode start."
+      },
+      "output_bindings": [
+        "dispatch.command"
+      ],
+      "protocol_state": "Factory owner retains job identities, task correlation, in-flight trips, completion, charge and recovery; policy publishes one validated event through the same coordinator route in built-in and external modes.",
+      "limitations": [
+        "Capacity and kinematic logistics only, without contact dynamics or motor torque. No camera input."
+      ]
+    },
+    {
+      "id": "lift_scheduler",
+      "label": "Freight and central goods lift scheduling",
+      "responsibility": "0 hold. Actions 1..36 select queued request k for idle lift i: 1+12*i+k. Lift owner positions the car, loads, carries and unloads before another request may be accepted.",
+      "default_policy": "Minimize pickup floor distance minus wait age and priority bonus among available lift requests. One vehicle or pallet carrier per car.",
+      "external_control": true,
+      "entities": [
+        "F1",
+        "F2",
+        "G1"
+      ],
+      "observation": {
+        "type": "Dict",
+        "description": "Frozen public operating telemetry, measured at decision time; no hidden future randomness. X/Z metres on an 80m by 55m floor; floor index 0, 1, 2.",
+        "fields": {
+          "lifts": {
+            "type": "Box",
+            "shape": [
+              3,
+              6
+            ],
+            "dtype": "float32",
+            "low": -1000000000.0,
+            "high": 1000000000.0,
+            "description": "Rows F1,F2,G1. Columns current floor,car height metres,idle flag,queue size,remaining phase seconds,completed carrying trips."
+          },
+          "requests": {
+            "type": "Box",
+            "shape": [
+              3,
+              12,
+              6
+            ],
+            "dtype": "float32",
+            "low": -1000000000.0,
+            "high": 1000000000.0,
+            "description": "For each lift, first 12 queued vehicles. Columns present,boarding floor,destination floor,waiting age seconds,job priority,deadline seconds remaining. Zero rows absent."
+          },
+          "action_mask": {
+            "type": "Box",
+            "shape": [
+              37
+            ],
+            "dtype": "uint8",
+            "low": 0,
+            "high": 1,
+            "description": "One iff the corresponding action is currently legal; index 0 holds."
+          },
+          "clock": {
+            "type": "Box",
+            "shape": [
+              1
+            ],
+            "dtype": "float32",
+            "low": 0,
+            "high": 1000000000.0,
+            "description": "Elapsed episode seconds."
+          }
+        }
+      },
+      "action": {
+        "type": "Discrete",
+        "n": 37,
+        "description": "0 hold. Actions 1..36 select queued request k for idle lift i: 1+12*i+k. Lift owner positions the car, loads, carries and unloads before another request may be accepted."
+      },
+      "legal_actions": {
+        "kind": "mask",
+        "field": "action_mask",
+        "description": "Unavailable actions are rejected without advancing. Hold 0 is always legal. The mask derives only from these public telemetry fields."
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period": 3,
+        "offset": 0,
+        "description": "Every 3 simulated seconds from episode start."
+      },
+      "output_bindings": [
+        "lift_scheduler.command"
+      ],
+      "protocol_state": "Factory owner retains job identities, task correlation, in-flight trips, completion, charge and recovery; policy publishes one validated event through the same coordinator route in built-in and external modes.",
+      "limitations": [
+        "Capacity and kinematic logistics only, without contact dynamics or motor torque. No camera input."
+      ]
+    },
+    {
+      "id": "maintenance",
+      "label": "Operator fault response",
+      "responsibility": "0 hold. Actions 1..64 assign operator i to machine k: 1+16*i+k. Operators must be idle and on the same floor; machine must have an unclaimed fault.",
+      "default_policy": "Prefer machines retaining a job, then nearby available operators. Operator walking and repair duration are retained protocol after assignment.",
+      "external_control": true,
+      "entities": [
+        "OP01",
+        "OP02",
+        "OP03",
+        "OP04"
+      ],
+      "observation": {
+        "type": "Dict",
+        "description": "Frozen public operating telemetry, measured at decision time; no hidden future randomness. X/Z metres on an 80m by 55m floor; floor index 0, 1, 2.",
+        "fields": {
+          "workers": {
+            "type": "Box",
+            "shape": [
+              4,
+              4
+            ],
+            "dtype": "float32",
+            "low": -1000000000.0,
+            "high": 1000000000.0,
+            "description": "Rows OP01..OP04. Columns floor,x,z,idle flag."
+          },
+          "machines": {
+            "type": "Box",
+            "shape": [
+              16,
+              6
+            ],
+            "dtype": "float32",
+            "low": -1000000000.0,
+            "high": 1000000000.0,
+            "description": "Rows C01..C06,R01..R06,Q01,Q02,P01,P02. Columns floor,x,z,fault flag,retained job flag,cumulative downtime seconds."
+          },
+          "action_mask": {
+            "type": "Box",
+            "shape": [
+              65
+            ],
+            "dtype": "uint8",
+            "low": 0,
+            "high": 1,
+            "description": "One iff the corresponding action is currently legal; index 0 holds."
+          },
+          "clock": {
+            "type": "Box",
+            "shape": [
+              1
+            ],
+            "dtype": "float32",
+            "low": 0,
+            "high": 1000000000.0,
+            "description": "Elapsed episode seconds."
+          }
+        }
+      },
+      "action": {
+        "type": "Discrete",
+        "n": 65,
+        "description": "0 hold. Actions 1..64 assign operator i to machine k: 1+16*i+k. Operators must be idle and on the same floor; machine must have an unclaimed fault."
+      },
+      "legal_actions": {
+        "kind": "mask",
+        "field": "action_mask",
+        "description": "Unavailable actions are rejected without advancing. Hold 0 is always legal. The mask derives only from these public telemetry fields."
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period": 5,
+        "offset": 0,
+        "description": "Every 5 simulated seconds from episode start."
+      },
+      "output_bindings": [
+        "maintenance.command"
+      ],
+      "protocol_state": "Factory owner retains job identities, task correlation, in-flight trips, completion, charge and recovery; policy publishes one validated event through the same coordinator route in built-in and external modes.",
+      "limitations": [
+        "Capacity and kinematic logistics only, without contact dynamics or motor torque. No camera input."
+      ]
+    },
+    {
+      "id": "factory_process",
+      "label": "Factory process and kinematic owner",
+      "responsibility": "Queue admission, FIFO machine service, interlocked physical trip phases, seeded processing/fault/quality times and inventory conservation.",
+      "external_control": false,
+      "limitations": [
+        "Passive owner is inspectable but is not a policy replacement boundary.",
+        "Shared-lane reservations use bounded passing-pocket recovery and do not certify vehicle collision safety.",
+        "Robot arms display processing progress; articulated dynamics and grasp contacts are not solved.",
+        "Forklifts remain on the ground floor. Inspectors are station staff; maintenance operators respond on their assigned floor."
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "id": "shipped",
+      "label": "Shipped lots",
+      "definition": "Count each lot once after physical unloading at ground-floor shipping.",
+      "scope": "world",
+      "units": "lots",
+      "interpretation": "Higher is preferred for this recorded measure, without a composite objective.",
+      "source": "factory.shipped",
+      "kind": "cumulative",
+      "direction": "maximize",
+      "schedule": {
+        "kind": "decision",
+        "description": "Read the owner at every selected decision boundary and final episode capture; readers do not advance state."
+      },
+      "freshness": {
+        "mode": "query"
+      },
+      "reward": {
+        "rule": "delta"
+      },
+      "related_components": {
+        "dispatch": "Decisions affect this whole-world outcome through the shared factory state.",
+        "lift_scheduler": "Decisions affect this whole-world outcome through the shared factory state.",
+        "maintenance": "Decisions affect this whole-world outcome through the shared factory state."
+      }
+    },
+    {
+      "id": "on_time",
+      "label": "On-time shipments",
+      "definition": "Shipped lots unloaded no later than their release-time deadline.",
+      "scope": "world",
+      "units": "lots",
+      "interpretation": "Higher is preferred for this recorded measure, without a composite objective.",
+      "source": "factory.on_time",
+      "kind": "cumulative",
+      "direction": "maximize",
+      "schedule": {
+        "kind": "decision",
+        "description": "Read the owner at every selected decision boundary and final episode capture; readers do not advance state."
+      },
+      "freshness": {
+        "mode": "query"
+      },
+      "reward": {
+        "rule": "delta"
+      },
+      "related_components": {
+        "dispatch": "Decisions affect this whole-world outcome through the shared factory state.",
+        "lift_scheduler": "Decisions affect this whole-world outcome through the shared factory state.",
+        "maintenance": "Decisions affect this whole-world outcome through the shared factory state."
+      }
+    },
+    {
+      "id": "late",
+      "label": "Late shipments",
+      "definition": "Shipped lots unloaded after their release-time deadline.",
+      "scope": "world",
+      "units": "lots",
+      "interpretation": "Lower is preferred for this recorded measure, without a composite objective.",
+      "source": "factory.late",
+      "kind": "cumulative",
+      "direction": "minimize",
+      "schedule": {
+        "kind": "decision",
+        "description": "Read the owner at every selected decision boundary and final episode capture; readers do not advance state."
+      },
+      "freshness": {
+        "mode": "query"
+      },
+      "reward": {
+        "rule": "delta"
+      },
+      "related_components": {
+        "dispatch": "Decisions affect this whole-world outcome through the shared factory state.",
+        "lift_scheduler": "Decisions affect this whole-world outcome through the shared factory state.",
+        "maintenance": "Decisions affect this whole-world outcome through the shared factory state."
+      }
+    },
+    {
+      "id": "reworks",
+      "label": "Inspection rework",
+      "definition": "Count failed quality inspections routed back to machining, capped at two reworks per lot.",
+      "scope": "world",
+      "units": "lots",
+      "interpretation": "Lower is preferred for this recorded measure, without a composite objective.",
+      "source": "factory.reworks",
+      "kind": "cumulative",
+      "direction": "minimize",
+      "schedule": {
+        "kind": "decision",
+        "description": "Read the owner at every selected decision boundary and final episode capture; readers do not advance state."
+      },
+      "freshness": {
+        "mode": "query"
+      },
+      "reward": {
+        "rule": "delta"
+      },
+      "related_components": {
+        "dispatch": "Decisions affect this whole-world outcome through the shared factory state.",
+        "lift_scheduler": "Decisions affect this whole-world outcome through the shared factory state.",
+        "maintenance": "Decisions affect this whole-world outcome through the shared factory state."
+      }
+    },
+    {
+      "id": "faults",
+      "label": "Machine faults",
+      "definition": "Count machine interlock faults, whether scheduled or manually injected.",
+      "scope": "world",
+      "units": "faults",
+      "interpretation": "Lower is preferred for this recorded measure, without a composite objective.",
+      "source": "factory.faults",
+      "kind": "cumulative",
+      "direction": "minimize",
+      "schedule": {
+        "kind": "decision",
+        "description": "Read the owner at every selected decision boundary and final episode capture; readers do not advance state."
+      },
+      "freshness": {
+        "mode": "query"
+      },
+      "reward": {
+        "rule": "delta"
+      },
+      "related_components": {
+        "dispatch": "Decisions affect this whole-world outcome through the shared factory state.",
+        "lift_scheduler": "Decisions affect this whole-world outcome through the shared factory state.",
+        "maintenance": "Decisions affect this whole-world outcome through the shared factory state."
+      }
+    },
+    {
+      "id": "repairs",
+      "label": "Completed repairs",
+      "definition": "Count operator repair completions that restore a machine and resume its retained lot.",
+      "scope": "world",
+      "units": "repairs",
+      "interpretation": "Higher is preferred for this recorded measure, without a composite objective.",
+      "source": "factory.repairs",
+      "kind": "cumulative",
+      "direction": "maximize",
+      "schedule": {
+        "kind": "decision",
+        "description": "Read the owner at every selected decision boundary and final episode capture; readers do not advance state."
+      },
+      "freshness": {
+        "mode": "query"
+      },
+      "reward": {
+        "rule": "delta"
+      },
+      "related_components": {
+        "dispatch": "Decisions affect this whole-world outcome through the shared factory state.",
+        "lift_scheduler": "Decisions affect this whole-world outcome through the shared factory state.",
+        "maintenance": "Decisions affect this whole-world outcome through the shared factory state."
+      }
+    },
+    {
+      "id": "transfers",
+      "label": "Material transfers",
+      "definition": "Count each completed mobile dropoff including receiving and outbound.",
+      "scope": "world",
+      "units": "transfers",
+      "interpretation": "Higher is preferred for this recorded measure, without a composite objective.",
+      "source": "factory.transfers",
+      "kind": "cumulative",
+      "direction": "maximize",
+      "schedule": {
+        "kind": "decision",
+        "description": "Read the owner at every selected decision boundary and final episode capture; readers do not advance state."
+      },
+      "freshness": {
+        "mode": "query"
+      },
+      "reward": {
+        "rule": "delta"
+      },
+      "related_components": {
+        "dispatch": "Decisions affect this whole-world outcome through the shared factory state.",
+        "lift_scheduler": "Decisions affect this whole-world outcome through the shared factory state.",
+        "maintenance": "Decisions affect this whole-world outcome through the shared factory state."
+      }
+    },
+    {
+      "id": "lift_trips",
+      "label": "Loaded lift trips",
+      "definition": "Count carrying-phase completions once per loaded vehicle journey, excluding empty positioning.",
+      "scope": "world",
+      "units": "trips",
+      "interpretation": "Higher is preferred for this recorded measure, without a composite objective.",
+      "source": "factory.lift_trips",
+      "kind": "cumulative",
+      "direction": "maximize",
+      "schedule": {
+        "kind": "decision",
+        "description": "Read the owner at every selected decision boundary and final episode capture; readers do not advance state."
+      },
+      "freshness": {
+        "mode": "query"
+      },
+      "reward": {
+        "rule": "delta"
+      },
+      "related_components": {
+        "dispatch": "Decisions affect this whole-world outcome through the shared factory state.",
+        "lift_scheduler": "Decisions affect this whole-world outcome through the shared factory state.",
+        "maintenance": "Decisions affect this whole-world outcome through the shared factory state."
+      }
+    },
+    {
+      "id": "charging_sessions",
+      "label": "Charge sessions",
+      "definition": "Count arrivals at a charging bay. This is diagnostic, not battery health.",
+      "scope": "world",
+      "units": "sessions",
+      "interpretation": "Lower is preferred for this recorded measure, without a composite objective.",
+      "source": "factory.charging_sessions",
+      "kind": "cumulative",
+      "direction": "minimize",
+      "schedule": {
+        "kind": "decision",
+        "description": "Read the owner at every selected decision boundary and final episode capture; readers do not advance state."
+      },
+      "freshness": {
+        "mode": "query"
+      },
+      "reward": {
+        "rule": "delta"
+      },
+      "related_components": {
+        "dispatch": "Decisions affect this whole-world outcome through the shared factory state.",
+        "lift_scheduler": "Decisions affect this whole-world outcome through the shared factory state.",
+        "maintenance": "Decisions affect this whole-world outcome through the shared factory state."
+      }
+    },
+    {
+      "id": "congestion_seconds",
+      "label": "Lane waiting",
+      "definition": "Sum blocked mobile vehicle seconds at shared lane reservation cells.",
+      "scope": "world",
+      "units": "vehicle seconds",
+      "interpretation": "Lower is preferred for this recorded measure, without a composite objective.",
+      "source": "factory.congestion_seconds",
+      "kind": "cumulative",
+      "direction": "minimize",
+      "schedule": {
+        "kind": "decision",
+        "description": "Read the owner at every selected decision boundary and final episode capture; readers do not advance state."
+      },
+      "freshness": {
+        "mode": "query"
+      },
+      "reward": {
+        "rule": "delta"
+      },
+      "related_components": {
+        "dispatch": "Decisions affect this whole-world outcome through the shared factory state.",
+        "lift_scheduler": "Decisions affect this whole-world outcome through the shared factory state.",
+        "maintenance": "Decisions affect this whole-world outcome through the shared factory state."
+      }
+    },
+    {
+      "id": "energy_kwh",
+      "label": "Estimated energy",
+      "definition": "Integrate authored per-distance vehicle energy, machine busy power and charging power; not calibrated electrical metering.",
+      "scope": "world",
+      "units": "kWh",
+      "interpretation": "Lower is preferred for this recorded measure, without a composite objective.",
+      "source": "factory.energy_kwh",
+      "kind": "cumulative",
+      "direction": "minimize",
+      "schedule": {
+        "kind": "decision",
+        "description": "Read the owner at every selected decision boundary and final episode capture; readers do not advance state."
+      },
+      "freshness": {
+        "mode": "query"
+      },
+      "reward": {
+        "rule": "delta"
+      },
+      "related_components": {
+        "dispatch": "Decisions affect this whole-world outcome through the shared factory state.",
+        "lift_scheduler": "Decisions affect this whole-world outcome through the shared factory state.",
+        "maintenance": "Decisions affect this whole-world outcome through the shared factory state."
+      }
+    },
+    {
+      "id": "distance_m",
+      "label": "Fleet travel",
+      "definition": "Total kinematic horizontal travel of AMRs and forklifts.",
+      "scope": "world",
+      "units": "metres",
+      "interpretation": "Lower is preferred for this recorded measure, without a composite objective.",
+      "source": "factory.distance_m",
+      "kind": "cumulative",
+      "direction": "minimize",
+      "schedule": {
+        "kind": "decision",
+        "description": "Read the owner at every selected decision boundary and final episode capture; readers do not advance state."
+      },
+      "freshness": {
+        "mode": "query"
+      },
+      "reward": {
+        "rule": "delta"
+      },
+      "related_components": {
+        "dispatch": "Decisions affect this whole-world outcome through the shared factory state.",
+        "lift_scheduler": "Decisions affect this whole-world outcome through the shared factory state.",
+        "maintenance": "Decisions affect this whole-world outcome through the shared factory state."
+      }
+    },
+    {
+      "id": "wip",
+      "label": "Work in progress",
+      "definition": "Released lots minus physically shipped lots; includes queue, processing, transfer and rework.",
+      "scope": "world",
+      "units": "lots",
+      "interpretation": "Lower is preferred for this recorded measure, without a composite objective.",
+      "source": "factory.wip",
+      "kind": "instantaneous",
+      "direction": "minimize",
+      "schedule": {
+        "kind": "decision",
+        "description": "Read the owner at every selected decision boundary and final episode capture; readers do not advance state."
+      },
+      "freshness": {
+        "mode": "query"
+      },
+      "reward": {
+        "rule": "value"
+      },
+      "related_components": {
+        "dispatch": "Decisions affect this whole-world outcome through the shared factory state.",
+        "lift_scheduler": "Decisions affect this whole-world outcome through the shared factory state.",
+        "maintenance": "Decisions affect this whole-world outcome through the shared factory state."
+      }
+    },
+    {
+      "id": "merge_transfers",
+      "label": "Conveyor merge transfers",
+      "definition": "Count lot deliveries accepted through the exclusive eight-second production feeder merge.",
+      "scope": "world",
+      "units": "transfers",
+      "interpretation": "Higher means more lots delivered through production feeder merge gates.",
+      "source": "factory.merge_transfers",
+      "kind": "cumulative",
+      "direction": "maximize",
+      "schedule": {
+        "kind": "decision",
+        "description": "Read the owner at every selected decision boundary and final episode capture; readers do not advance state."
+      },
+      "freshness": {
+        "mode": "query"
+      },
+      "reward": {
+        "rule": "delta"
+      },
+      "related_components": {
+        "dispatch": "Decisions affect this whole-world outcome through the shared factory state.",
+        "lift_scheduler": "Decisions affect this whole-world outcome through the shared factory state.",
+        "maintenance": "Decisions affect this whole-world outcome through the shared factory state."
+      }
+    },
+    {
+      "id": "buffer_wait_seconds",
+      "label": "Feeder backpressure",
+      "definition": "Sum vehicle waiting seconds for a full feeder buffer or occupied merge gate.",
+      "scope": "world",
+      "units": "vehicle seconds",
+      "interpretation": "Lower is preferred for this recorded measure, without a composite objective.",
+      "source": "factory.buffer_wait_seconds",
+      "kind": "cumulative",
+      "direction": "minimize",
+      "schedule": {
+        "kind": "decision",
+        "description": "Read the owner at every selected decision boundary and final episode capture; readers do not advance state."
+      },
+      "freshness": {
+        "mode": "query"
+      },
+      "reward": {
+        "rule": "delta"
+      },
+      "related_components": {
+        "dispatch": "Decisions affect this whole-world outcome through the shared factory state.",
+        "lift_scheduler": "Decisions affect this whole-world outcome through the shared factory state.",
+        "maintenance": "Decisions affect this whole-world outcome through the shared factory state."
+      }
+    }
+  ],
+  "episode": {
+    "factory": "model:build_research",
+    "horizon": 3600,
+    "initial_state": "Nine receiving lots; 10 AMRs distributed on all floors; three ground-floor forklifts; four maintenance operators; six CNCs, six robot cells, two inspection and two packaging stations initially idle; elevators at ground.",
+    "seed_handling": "BuildContext.rng derives separate arrivals, process, faults and quality streams from stable IDs. Ordinary seed construction uses the same derivation.",
+    "terminal_mode": "decision",
+    "execution_timing": {
+      "mode": "simulation_time",
+      "description": "All logistics, faults, service, charging and recovery advance only in coordinated simulation time. No live external dependencies.",
+      "dependencies": []
+    },
+    "reset_options": {
+      "type": "object",
+      "properties": {
+        "demand": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 3,
+          "default": 1
+        },
+        "dispatch": {
+          "type": "string",
+          "enum": [
+            "deadline",
+            "priority",
+            "nearest"
+          ],
+          "default": "deadline"
+        },
+        "faults": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "assumptions": [
+    "This is a simulation-only request; no reward or policy is prescribed as a training objective. Three fixed replaceable boundaries and recorded KPIs support later selection.",
+    "One simulation second is the owner integration quantum; dispatch/lift/maintenance decisions occur every 2/3/5 seconds.",
+    "No calibration, worker ergonomics, fire-code compliance, rigid-body collision safety, robot dynamics or real-time controls certification is claimed.",
+    "Fault repair resumes retained work, quality failure recirculates a lot, and outbound on the third floor returns via lift to ground shipping.",
+    "Freight car occupancy is one vehicle; central goods lift has the same pallet-carrier abstraction.",
+    "Finite release admission caps WIP at 160 lots. The dispatch decision window contains the 16 oldest unassigned tasks, independent of candidate policy.",
+    "Production is FIFO across available staffed station capacity; feeder buffers hold 6 machining, 6 assembly, 2 inspection and 2 packaging lots. An exclusive eight-second merge gate applies backpressure to unloading vehicles; machine output remains blocked until pickup. Inspectors take staggered 45-second breaks after 600 seconds of availability.",
+    "Modified for the OptPilot example: the dispatch task observation now exposes the oldest 16 unassigned tasks independent of policy, and candidate observations omit the built-in dispatch-mode field."
+  ]
+}

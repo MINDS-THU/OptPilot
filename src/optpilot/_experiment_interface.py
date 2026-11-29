@@ -6,7 +6,7 @@ import json
 
 from ._experiment_catalog import checked_values, object_value, text_value
 from ._experiment_store import (database, encode, get_review, get_run, get_trials, materialize,
-                                persist_version, transaction, version_info, version_row, version_spec)
+                                persist_version, transaction, trial_replay, version_info, version_row, version_spec)
 from ._experiment_study import candidate_value, integer
 from .parameter_values import apply_parameter_defaults, missing_required_parameters
 from .realm.refs import request_digest
@@ -99,6 +99,21 @@ def _resolve(db, selection):
     task_id, candidate_id = selection.get("taskId"), selection.get("candidateId")
     trial = run = None
     options = {"availability": "choose-inputs"}
+    replay_only = selection.get("mode") == "replay"
+    if "mode" in selection and (not replay_only or kind != "run"
+                                or set(selection) - {"kind", "id", "trialId", "mode"}):
+        raise ValueError("A replay accepts only the original evaluation and trial identifiers.")
+    if replay_only and not selection.get("trialId"):
+        raise ValueError("Choose the exact trial to replay.")
+
+    if kind == "environment":
+        if set(selection) - {"kind", "id"}:
+            raise ValueError("An environment preview only accepts a saved environment version.")
+        env = _saved(db, "environment", ref)
+        if not env.get("interface", {}).get("supportsEnvironmentPreview"):
+            return _unavailable("This environment does not declare support for standalone preview.")
+        return {"availability": "ready", "environmentVersionId": ref,
+                "environmentLabel": _label(version_row(db, ref))}
 
     if kind == "run":
         run = get_run(db, ref)
@@ -141,7 +156,7 @@ def _resolve(db, selection):
         if not task_id:
             return options
     else:
-        raise ValueError("Start a graphical session from a task, candidate, or evaluation.")
+        raise ValueError("Start a graphical session from an environment, task, candidate, or evaluation.")
 
     task = _saved(db, "task", task_id)
     env = _environment(db, task)
@@ -175,7 +190,13 @@ def _resolve(db, selection):
         values = instance["parameters"]
         seed = trial["seed"]
         reason = _reproduction_reason(db, run, trial, task, instance, env)
-        options.update(canReproduce=reason is None, replay=False, originalSettings=True)
+        replay_format = env["interface"].get("replayFormat")
+        has_trace = replay_format is not None and db.execute(
+            "SELECT 1 FROM trial_replays WHERE trial=? AND format=?", (trial["id"], replay_format)
+        ).fetchone() is not None
+        options.update(canReproduce=reason is None, replay=has_trace, originalSettings=True)
+        if replay_only and not has_trace:
+            return _unavailable("This trial has no recorded trace for its saved viewer.")
         if reason:
             options["reproductionReason"] = reason
     if selection.get("instanceId") and (not trial or selection["instanceId"] != trial["instanceVersionId"]):
@@ -209,6 +230,76 @@ def launch_options(store, selection):
         return _resolve(db, selection)
 
 
+def _stage_environment(db, env, destination):
+    """Copy only the frozen files declared for the viewer."""
+    interface = env["interface"]
+    allowed_files = {interface["entrypoint"], *interface.get("files", [])}
+    prefixes = tuple(path + "/" for path in interface.get("filePrefixes", []))
+    view_files = {path: ref for path, ref in env["fileRefs"].items()
+                  if path in allowed_files or path.startswith(prefixes)}
+    env_root = destination / "environment"
+    env_root.mkdir()
+    materialize(db, env_root, [dict(env, fileRefs=view_files)])
+    return env_root
+
+
+def _prepare_environment_preview(db, options, destination):
+    version_id = options["environmentVersionId"]
+    env = _saved(db, "environment", version_id)
+    interface = env["interface"]
+    settings = env.get("settings", {})
+    public_settings = {key: settings[key] for key in interface.get("settings", []) if key in settings}
+    destination.mkdir(mode=0o700)
+    try:
+        env_root = _stage_environment(db, env, destination)
+        context_path = destination / "context.json"
+        context_path.write_text(encode({
+            "mode": "environment", "environmentVersionId": version_id,
+            "environmentDirectory": str(env_root), "environment": public_settings,
+            "candidate": None, "parameters": {}, "seed": interface.get("defaultSeed", 0),
+        }), encoding="utf-8")
+    except BaseException:
+        rmtree(destination)
+        raise
+    return {"title": interface.get("title", f"{env['name']} viewer"),
+            "summary": options["environmentLabel"], "mode": "environment",
+            "command": {"executable": "python", "args": ["-E", "-s", "-B", str(env_root / interface["entrypoint"]),
+                                                          "--context", str(context_path)]},
+            "cwd": str(destination), "path": interface.get("path", "/"), "readyPath": interface.get("readyPath", "/"),
+            "contextFile": str(context_path), "environmentVersionId": version_id}
+
+
+def _prepare_replay(db, options, destination, task, env, settings):
+    interface = env["interface"]
+    replay_format = interface["replayFormat"]
+    trace = trial_replay(db, options["trialId"], replay_format)
+    identities = {key: options[key] for key in ("taskId", "candidateId", "instanceId", "trialId")}
+    destination.mkdir(mode=0o700)
+    try:
+        env_root = _stage_environment(db, env, destination)
+        trace_path = destination / "trace.json"
+        trace_path.write_bytes(trace)
+        trace_path.chmod(0o400)
+        context_path = destination / "context.json"
+        context_path.write_text(encode({
+            **identities, "mode": "replay", "traceFile": str(trace_path), "traceFormat": replay_format,
+            "seed": options["seed"], "parameters": options["values"], "environment": settings,
+            "environmentVersionId": task["dependencies"][0], "environmentDirectory": str(env_root),
+        }), encoding="utf-8")
+    except BaseException:
+        rmtree(destination)
+        raise
+    return {
+        "title": interface.get("title", f"{task['name']} viewer"),
+        "summary": f"{options['taskLabel']} / {options['candidateLabel']} / Recorded replay",
+        "mode": "replay",
+        "command": {"executable": "python", "args": ["-E", "-s", "-B", str(env_root / interface["entrypoint"]),
+                                                       "--context", str(context_path)]},
+        "cwd": str(destination), "path": interface.get("path", "/"), "readyPath": interface.get("readyPath", "/"),
+        "contextFile": str(context_path), **identities,
+    }
+
+
 def prepare_launch(store, selection, destination):
     """Stage a viewer and public context without importing or executing package code."""
     destination = Path(destination)
@@ -220,30 +311,28 @@ def prepare_launch(store, selection, destination):
         options = _resolve(db, selection)
         if options["availability"] != "ready":
             raise ValueError(options.get("reason", "Select a task, candidate and required parameters."))
+        if selection["kind"] == "environment":
+            return _prepare_environment_preview(db, options, destination)
         task_id, candidate_id = options["taskId"], options["candidateId"]
         task = _saved(db, "task", task_id)
-        candidate = _saved(db, "candidate", candidate_id)
         env = _environment(db, task)
         interface = env["interface"]
         values = checked_values(options["values"], task.get("parameters", {}), "Trial parameters")
         settings = dict(env.get("settings", {}))
         settings.update({key: values[param] for key, param in task.get("environmentParameters", {}).items()})
         public_settings = {key: settings[key] for key in interface.get("settings", []) if key in settings}
+        if selection.get("mode") == "replay":
+            return _prepare_replay(db, options, destination, task, env, public_settings)
+        candidate = _saved(db, "candidate", candidate_id)
         mode = None
         if options.get("trialId"):
             mode = "trial" if options.get("canReproduce") and options["originalSettings"] else "custom"
         title = interface.get("title", f"{task['name']} viewer")
-        allowed_files = {interface["entrypoint"], *interface.get("files", [])}
-        prefixes = tuple(path + "/" for path in interface.get("filePrefixes", []))
-        view_files = {path: ref for path, ref in env["fileRefs"].items()
-                      if path in allowed_files or path.startswith(prefixes)}
         destination.mkdir(mode=0o700)
         try:
-            env_root = destination / "environment"
+            env_root = _stage_environment(db, env, destination)
             candidate_root = destination / "candidate"
-            env_root.mkdir()
             candidate_root.mkdir()
-            materialize(db, env_root, [dict(env, fileRefs=view_files)])
             submission = {"format": candidate["format"]}
             if candidate["format"] == "program":
                 materialize(db, candidate_root, [candidate])
@@ -262,7 +351,11 @@ def prepare_launch(store, selection, destination):
         except BaseException:
             rmtree(destination)
             raise
-    summary = f"{options['taskLabel']} / {options['candidateLabel']}"
+    summary_parts = [options["taskLabel"]]
+    if options.get("instanceLabel"):
+        summary_parts.append(options["instanceLabel"])
+    summary_parts.extend([options["candidateLabel"], f"Seed {options['seed']}"])
+    summary = " / ".join(summary_parts)
     if mode:
         summary += " / Original trial settings" if mode == "trial" else " / Custom visual trial"
     return {"title": title, "summary": summary,
@@ -273,6 +366,8 @@ def prepare_launch(store, selection, destination):
 
 
 def save_preset(store, selection, label):
+    if selection.get("mode") == "replay":
+        raise ValueError("A recorded replay cannot be saved as a new task instance.")
     label = text_value(label, "Preset name").strip()
     if len(label) > 120:
         raise ValueError("Preset name must be at most 120 characters.")

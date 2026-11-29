@@ -36,9 +36,9 @@ jobs:
           /tmp/optpilot-core-check/bin/python -m pip install dist-check/optpilot-*.whl
           /tmp/optpilot-core-check/bin/optpilot --help
           /tmp/optpilot-core-check/bin/optpilot validate tests/fixtures/harbor/optpilot.experiment.yaml
-          /tmp/optpilot-core-check/bin/optpilot validate catalog/document_search/optpilot.experiment.yaml
+          /tmp/optpilot-core-check/bin/optpilot validate tests/fixtures/catalog/document_search/optpilot.experiment.yaml
           /tmp/optpilot-core-check/bin/optpilot experiment run \
-            --project catalog/document_search \
+            --project tests/fixtures/catalog/document_search \
             --suite help-questions \
             --candidate word-count \
             --candidate bm25 \
@@ -62,12 +62,6 @@ jobs:
           /tmp/optpilot-sdist-check/bin/python -m pip install dist-check/optpilot-*.tar.gz
           /tmp/optpilot-sdist-check/bin/optpilot --help
 
-      - name: Test production and AGV example
-        run: |
-          python catalog/production_agv_scheduling/scripts/run_package_tests.py
-          cd catalog/production_agv_scheduling
-          sha256sum --check UNITY_BUILD.sha256
-
       - name: Validate versioned experiment manifests
         run: |
           for manifest in catalog/*/optpilot.experiment.yaml; do
@@ -79,3 +73,24 @@ jobs:
 
       - name: Run smoke tests
         run: ./scripts/smoke_test.sh
+
+  asteria:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Run policy tests and compare a shared shift
+        working-directory: catalog/asteria_factory
+        run: |
+          uv sync --locked --python 3.12
+          uv run --locked pytest -q tests
+          uv run --locked optpilot experiment run --study compare-normal --store "$RUNNER_TEMP/asteria-records" > "$RUNNER_TEMP/asteria-result.json"
+          uv run --locked python - "$RUNNER_TEMP/asteria-result.json" <<'PYTHON'
+          import json
+          import sys
+          from pathlib import Path
+
+          result = json.loads(Path(sys.argv[1]).read_text())
+          assert result["state"] == "succeeded"
+          assert result["completedTrials"] == result["plannedTrials"] == 15
+          PYTHON

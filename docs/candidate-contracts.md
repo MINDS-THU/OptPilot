@@ -46,7 +46,7 @@ The grader chooses what the Candidate sees in its arguments and what evidence be
 
 ## Harbor agent Candidates
 
-A Harbor Task declares `decisionContract: {format: agent}` and a local `harborTask` directory. The Candidate supplies the built-in Harbor agent `name`. It can include `model_name`, positive `override_timeout_sec` and `override_setup_timeout_sec`, and a restricted `kwargs` mapping. Each selected configuration must be distinct. This record from the bundled Harbor fixture illustrates the minimum.
+A Harbor Task declares `decisionContract: {format: agent}` and a local `harborTask` directory. The Candidate supplies the built-in Harbor agent `name`. It can include `model_name`, positive `override_timeout_sec` and `override_setup_timeout_sec`, and a restricted `kwargs` mapping. Each selected configuration must be distinct. For the minimum configuration, supply the agent name.
 
 ```yaml
 candidates:

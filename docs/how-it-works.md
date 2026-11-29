@@ -2,7 +2,7 @@
 
 ## Review the inputs
 
-When you discover or review a project, Core reads `optpilot.experiment.yaml` and saves the selected artifacts' definitions, declared files and dependencies in the project ledger. A Study review resolves Suites into Instance versions, removes overlapping cases, checks that each fixed Candidate satisfies the selected Tasks, and records the runner and settings.
+When you discover or review a project, Core reads `optpilot.experiment.yaml` and saves the current artifact definitions, declared files and dependencies in the project ledger. A Study review pins the versions used for that comparison. It resolves Suites into Instance versions, removes overlapping cases, checks that each fixed Candidate satisfies the selected Tasks, and records the runner and settings.
 
 For a fixed comparison, the number of planned Trials is the number of Candidates multiplied by distinct Instances and repetitions. With a Generator, the calculation also allows for each Candidate in its generation budget. The Generator may stop early. The review ID identifies this saved selection across subsequent source edits.
 

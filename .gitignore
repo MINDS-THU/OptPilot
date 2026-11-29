@@ -8,8 +8,6 @@ __pycache__/
 .coverage
 htmlcov/
 build/
-!catalog/production_agv_scheduling/environments/production_agv_scheduling/unity_webgl/Build/
-!catalog/production_agv_scheduling/environments/production_agv_scheduling/unity_webgl/Build/**
 dist/
 site/
 resource/*

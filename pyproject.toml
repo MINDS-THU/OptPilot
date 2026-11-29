@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "optpilot"
 version = "0.2.0"
-description = "An orchestrator for AI-assisted iterative optimization over measured objectives"
+description = "Versioned experiments for evaluating and improving candidate solutions"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
@@ -64,8 +64,8 @@ Issues = "https://github.com/MINDS-THU/OptPilot/issues"
 optpilot = "optpilot.cli:main"
 
 [tool.setuptools]
-# Catalog packages are source-checkout examples and are published separately;
-# the core distribution contains only the optpilot package under src/.
+# The Core distribution contains the optpilot package under src/.
+# Tutorial projects and test fixtures run from a source checkout.
 package-dir = {"" = "src"}
 packages = [
   "optpilot",

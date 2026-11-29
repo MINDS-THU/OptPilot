@@ -15,13 +15,13 @@ uv run optpilot experiment run --project tests/fixtures/harbor \
 
 The verifier checks that a file in the container has the expected text. Both agents complete, with rewards of `1` for `oracle` and `0` for `nop`. Inspect `runnerDirectory` for Harbor's job folder, `external.jobId` for the original job, and `trials[].externalTrialId` for the matching trial. A verifier reward of zero is a valid measurement. An agent exception makes the trial fail and leaves its raw reward, if any, in the evidence.
 
-To evaluate your own agent, declare `runner: harbor`, a relative `harborTask` directory and `decisionContract: {format: agent}` on the Task. A `format: agent` candidate identifies the agent and optional model. The frozen task package contains the instructions, environment and verifier. Configure the provider account in the runner environment. Desktop provides the Harbor executable and local authentication choices in **Settings**. From the CLI, `OPTPILOT_HARBOR_CODEX_LOGIN=1` and `OPTPILOT_HARBOR_CLAUDE_SETTINGS=1` explicitly select their respective local credentials. See the supported non-secret agent settings in the manifest reference. [Candidate contracts](candidate-contracts.md) · [Configuration](configuration.md)
+To evaluate your own agent, declare `runner: harbor`, a relative `harborTask` directory and `decisionContract: {format: agent}` on the Task. A `format: agent` candidate identifies the agent and optional model. The frozen task package contains the instructions, environment and verifier. Configure the provider account in the runner environment. Set `OPTPILOT_HARBOR_CODEX_LOGIN=1` or `OPTPILOT_HARBOR_CLAUDE_SETTINGS=1` to select the corresponding local credentials. See the supported non-secret agent settings in the manifest reference. [Candidate contracts](candidate-contracts.md) · [Configuration](configuration.md)
 
 For a previously completed managed job, `uv run optpilot experiment refresh-results RUN_ID --project PROJECT` rereads the original reports after a Core update. It uses the existing Harbor receipts and runs no agent.
 
 ## Import a completed job
 
-Importing needs a completed report and a matching Study review. It runs locally without Harbor, Docker or provider credentials. In Desktop, choose **设置评测**, review the exact versions, then choose **Import results from another runner**. Open a job folder or JSON export, match the candidate and instance names, confirm any Suite you know was used, and choose **Import results**.
+Importing needs a completed report and a matching Study review. It runs locally without Harbor, Docker or provider credentials. Create the matching Study review, inspect the report, bind its candidate and instance names to the reviewed versions, then import the results with the CLI commands below.
 
 For a CLI example, use the bundled job folder `tests/fixtures/harbor/results`. It contains an earlier `nop` run with one measured zero. From the Core checkout, create a review for the single candidate and case in this job. Use a temporary directory for the preview and mappings.
 

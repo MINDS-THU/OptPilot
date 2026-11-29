@@ -33,6 +33,7 @@ CORE_FORBIDDEN_SDIST_PREFIXES = (
     "site/",
     "desktop/",
     "tests/",
+    "test_catalog/",
     "workspace/",
     *RESEARCH_SCRATCH_PREFIXES,
 )
@@ -107,12 +108,6 @@ def _artifact_executable_path_allowed(path: str) -> bool:
 
 
 ALLOWED_EXECUTABLE_PATHS = {
-    "catalog/display_calibration/open_desktop.command",
-    "catalog/display_calibration/重跑演示.command",
-    "catalog/devs_gallery/resources/devs-gen-interface/_optpilot_launch_interface.sh",
-    "catalog/or_solving/methods/coopa_solver/launch_console.sh",
-    "catalog/devs_gallery/resources/devs-gen-interface/_start_backend.sh",
-    "catalog/devs_gallery/resources/devs-gen-interface/_start_frontend.sh",
     "scripts/smoke_test.sh",
     "tests/fixtures/harbor/help-topic/solution/solve.sh",
     "tests/fixtures/harbor/help-topic/tests/test.sh",

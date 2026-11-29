@@ -23,4 +23,4 @@ A Study selects Tasks served by one compatible runner. Both native paths support
 
 An external result can be imported into a reviewed Study with explicit bindings for the reported Candidates and Instances. The resulting record preserves the source, external job identity and reported coverage. This lets you inspect an outside measurement alongside other results even when only a job summary is available. [Import external results](external-results.md)
 
-The CLI and Desktop use the same project manifest and experiment ledger. Choose the CLI to script reviews and execution, or open a project in Desktop to inspect versions, work orders and relationships visually. [Project operations](operations.md) · [Desktop workflow](ui.md)
+Core's CLI reads the project manifest and experiment ledger. Use it to script reviews and execution, and inspect saved versions, work orders and result relationships. [Project operations](operations.md)

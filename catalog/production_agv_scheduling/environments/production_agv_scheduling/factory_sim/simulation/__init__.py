@@ -1,2 +1,0 @@
-"""Discrete-event simulation model."""
-

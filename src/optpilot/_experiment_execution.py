@@ -13,12 +13,13 @@ from tempfile import TemporaryDirectory
 import time
 
 from ._experiment_store import (encode, get_run, get_trials, materialize, metric_names, now,
-                                persist_version, put_trial, transaction, version_spec)
+                                persist_version, put_trial, put_trial_replay, transaction, version_spec)
 from ._experiment_study import candidate_value, schedule
 from .realm.refs import request_digest
 from . import experiment_resource_plan as resources
 
 WORKER = str(Path(__file__).with_name("_experiment_worker.py").resolve())
+MAX_REPLAY_BYTES = 2 * 1024 * 1024
 
 
 class Cancelled(Exception):
@@ -125,6 +126,16 @@ def evaluate(db, run_id, study, trial, attempt_number, on_launch, bindings=()):
     result = {"metrics": metrics, "evidence": value.get("evidence")} if "metrics" in value else {"metrics": metrics}
     if logs:
         result["logs"] = logs
+    replay_format = environments[0].get("interface", {}).get("replayFormat") if environments else None
+    if replay_format is not None and "metrics" in value and "replay" in value:
+        replay = value["replay"]
+        if (not isinstance(replay, dict) or replay.get("format") != replay_format
+                or not isinstance(replay.get("data"), (dict, list)) or not replay["data"]):
+            raise ValueError("A recorded replay must provide nonempty public JSON data in the declared format.")
+        trace = encode(replay["data"]).encode("utf-8")
+        if len(trace) > MAX_REPLAY_BYTES:
+            raise ValueError("The recorded replay exceeded the 2 MiB limit.")
+        result["replay"] = (replay_format, trace)
     return result
 
 
@@ -133,9 +144,11 @@ def checkpoint(db, run_id, trial):
         put_trial(db, run_id, trial)
 
 
-def _finish_attempt(db, run_id, trial, handle, attempt):
+def _finish_attempt(db, run_id, trial, handle, attempt, replay=None):
     with transaction(db):
         put_trial(db, run_id, trial)
+        if replay is not None:
+            put_trial_replay(db, trial["id"], replay)
         resources.finish_resources(db, handle, attempt["state"], started=bool(attempt.get("usedVersionIds")),
                                    elapsed_seconds=attempt.get("elapsedSeconds"))
     resources.recover_settlements(db, run_id)
@@ -178,6 +191,7 @@ def execute_trial(db, run_id, study, trial):
             attempt["usedVersionIds"] = trial["usedVersionIds"]
             checkpoint(db, run_id, trial)
 
+        replay = None
         try:
             result = evaluate(db, run_id, study, trial, number, record_submission, handle["items"])
         except resources.ResourceWait:
@@ -197,6 +211,7 @@ def execute_trial(db, run_id, study, trial):
             attempt.update(state="failed", finishedAt=now(), error=str(exc))
             trial.update(state="queued" if len(attempts) <= study["retries"] else "failed", error=str(exc))
         else:
+            replay = result.pop("replay", None)
             attempt.update(state="succeeded", finishedAt=now(), **result)
             trial.pop("error", None)
             trial.update(state="succeeded", **result)
@@ -206,7 +221,7 @@ def execute_trial(db, run_id, study, trial):
                 attempt["elapsedSeconds"] = elapsed
         elif start_time is not None:
             attempt["elapsedSeconds"] = time.monotonic() - start_time
-        _finish_attempt(db, run_id, trial, handle, attempt)
+        _finish_attempt(db, run_id, trial, handle, attempt, replay)
         if trial["state"] == "succeeded":
             break
 

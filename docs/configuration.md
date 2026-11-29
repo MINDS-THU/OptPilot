@@ -1,10 +1,10 @@
 # Experiment manifest reference
 
-Place `optpilot.experiment.yaml` in the project root. The CLI and Desktop both read this file. It contains JSON-compatible values written in YAML. Run these commands from the checkout to print the schema and validate a project, including its file references, dependency versions and authored Studies.
+Place `optpilot.experiment.yaml` in the project root. It contains JSON-compatible values written in YAML. Run these commands from the checkout to print the schema and validate a project, including its file references, dependency versions and authored Studies.
 
 ```sh
 uv run optpilot schema
-uv run optpilot validate catalog/document_search/optpilot.experiment.yaml --json
+uv run optpilot validate PROJECT_DIR/optpilot.experiment.yaml --json
 ```
 
 ## Top-level fields and saved files
@@ -15,17 +15,12 @@ The first six groups contain versioned artifacts. Each artifact requires an `id`
 
 `files` lists individual paths relative to the manifest. Use forward slashes and regular files inside the project. Absolute paths, parent traversal and symlinks are rejected. The limit is 32 MiB per file and 128 MiB of declared files per artifact. Python evaluator and callable entrypoint files are included automatically. Declare local helper modules and data explicitly. A native grader combines Environment, Task and Instance files in one workspace. Keep distinct content at distinct paths there. The candidate program gets its own files in a separate directory. Third-party Python packages must be installed on the machine executing that code.
 
-## Environments and graphical interfaces
+## Environments
 
 | Field | Meaning |
 | --- | --- |
 | `settings` | Object containing reusable environmental values, available to the native grader in `context["environment"]`. |
 | `entrypoint` | Optional callable reference in `file.py:function` form. Its file is saved with the Environment. The Task's `evaluator` selects the callable to run for grading. |
-| `interface` | Optional Desktop graphical viewer definition. Requires a Python **script path** as its `entrypoint`. |
-
-A viewer may set `title`, `path` (local page) and `readyPath` (local health check). Both paths default to `/`. The script receives `--context` with the path of the JSON launch context and listens on loopback at `OPTPILOT_INTERFACE_PORT`. Use `interface.files` for viewer assets and `filePrefixes` to select groups of files already saved with the Environment. List the Environment setting names the viewer needs in `interface.settings`.
-
-`defaultSeed` sets the visual session's default. Set `supportsTrialSettings: true` for a viewer that can honor the recorded public Trial parameters, settings and seed. Desktop can offer those original settings for a compatible completed execution. The graphical session produces no scored Trial. The AGV scheduling project includes a working example. [Example projects](catalog.md)
 
 ## Tasks
 
@@ -63,7 +58,7 @@ The same typed definitions apply to Task parameters and to `decisionContract.sch
 
 An Instance requires `id` and `task`. Optional `parameters` set the case values. Optional `private` holds grader-only data such as reference answers. An Instance may also declare `files` and `resourceRequirements`. A Harbor Instance obtains its case data from the Task package. Put grading inputs there.
 
-`visualSeed` stores a visual preset seed in the range 0–9007199254740991. Study repetitions use the reviewed Study seed. A Suite requires `id` and a nonempty `instances` list of distinct Instance IDs. Saving the Suite records the corresponding Instance versions.
+Study repetitions use the reviewed Study seed. A Suite requires `id` and a nonempty `instances` list of distinct Instance IDs. Saving the Suite records the corresponding Instance versions.
 
 ## Candidates and Generators
 

@@ -13,10 +13,10 @@ Look at `state`, `error`, `reviewId` and the latest attempt for the affected tri
 Once the stated condition is satisfied, resume with both original identifiers.
 
 ```sh
-optpilot experiment run --review STUDY_ID --run-id RUN_ID
+optpilot experiment run --review REVIEW_ID --run-id RUN_ID
 ```
 
-Completed trials retain their results. To repeat the comparison from the beginning, use the same review and omit `--run-id` to get a new run. To stop work on a particular run, use `optpilot experiment cancel RUN_ID` and check its detail. Cancellation is terminal once confirmed.
+Completed trials retain their results. To repeat the comparison from the beginning, use the same review and omit `--run-id` to get a new run. To stop work on a particular run, use `optpilot experiment cancel RUN_ID` and check its detail. A cancelled run is terminal. A native run with failed trials can also finish in the terminal `failed` state. Inspect the trial records to see which measurements succeeded.
 
 ## Register a shared supply
 
@@ -65,7 +65,7 @@ To withdraw an offer, use `optpilot experiment resource-delete RESOURCE_ID` afte
 Review the study after saving its requirements. Inspect its plan before you start the run.
 
 ```sh
-optpilot experiment resource-plan STUDY_ID
+optpilot experiment resource-plan REVIEW_ID
 ```
 
 `canStartNext` describes whether the next planned work can start. Inspect `items` and `coverageIssues` for claims and gaps across the study. A projection for the whole study can exceed the remaining inventory even if the next trial fits. A preview makes no reservation. At execution time the registry checks the supply again.
@@ -73,11 +73,11 @@ optpilot experiment resource-plan STUDY_ID
 If a requirement has a matching resource under a different capability name, verify that it is the same pool, with compatible units and properties. The plan can return `linkCandidates`. To confirm a match, pass the item's `key`, `capability` and the selected resource ID.
 
 ```sh
-optpilot experiment resource-link STUDY_ID CLAIM_KEY CAPABILITY RESOURCE_ID
-optpilot experiment resource-plan STUDY_ID
+optpilot experiment resource-link REVIEW_ID CLAIM_KEY CAPABILITY RESOURCE_ID
+optpilot experiment resource-plan REVIEW_ID
 ```
 
-Use `--claim-index N` when the same key and capability occur several times. In Desktop, open **资源** (Resources) to inspect supply. The run plan under **设置评测** (evaluation setup) can register a missing supply or link an existing one.
+Use `--claim-index N` when the same key and capability occur several times. The resource inventory and plan commands report current supply, gaps and compatible resources.
 
 Read the allocations and observations after a run has started. For an outstanding consumable or quota measurement, take the `owner` and `key` from the relevant allocation. Here the recorded withdrawal is seven units and `receipt-17` is the source measurement's identifier.
 
@@ -119,7 +119,7 @@ optpilot experiment ssh-register target.json
 optpilot experiment ssh-probe lab-worker
 ```
 
-When the probe returns `"ready": true`, add `sshTarget: lab-worker` to the authored study and review it, or select the registered target during Desktop evaluation setup. The controller sends the selected frozen files and grading inputs, including any grader-private instance data, to the worker. The controller and generator stay on the local machine. If the connection drops, reconnect and resume the same run so Core can collect the existing remote job's receipt. Remote job data lives under `~/.local/share/optpilot/ssh-trials` in the worker account.
+When the probe returns `"ready": true`, add `sshTarget: lab-worker` to the authored study and review it. The controller sends the selected frozen files and grading inputs, including any grader-private instance data, to the worker. The controller and generator stay on the local machine. If the connection drops, reconnect and resume the same run so Core can collect the existing remote job's receipt. Remote job data lives under `~/.local/share/optpilot/ssh-trials` in the worker account.
 
 ## Back up project and resource records
 
@@ -133,6 +133,6 @@ The default project ledger lives in `.optpilot/experiments` inside the project d
 
 If `OPTPILOT_DATA_DIR` is set, its `experiment-resources` subdirectory supplies the default. An explicit `OPTPILOT_RESOURCE_STORE` takes precedence.
 
-Stop active controllers and close Desktop before making a filesystem backup. Copy the project and its complete ledger, the registry used by those runs, and any external stores or device receipts needed to interpret them. To preserve Desktop conversations, include its user-data workspace. Restore the corresponding directories together and use `experiment detail RUN_ID` to inspect a known run before starting new work.
+Stop active controllers before making a filesystem backup. Copy the project and its complete ledger, the registry used by those runs, and any external stores or device receipts needed to interpret them. Restore the corresponding directories together and use `experiment detail RUN_ID` to inspect a known run before starting new work.
 
 Local Python executes with the permissions of the current user. Use it for trusted projects. For agent evaluations that require a sandbox, choose a Harbor task and configure its environment and credentials. [Execution options](capabilities.md) · [CLI reference](cli.md)

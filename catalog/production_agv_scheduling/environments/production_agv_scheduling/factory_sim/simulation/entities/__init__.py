@@ -1,2 +1,0 @@
-"""Factory simulation entities."""
-

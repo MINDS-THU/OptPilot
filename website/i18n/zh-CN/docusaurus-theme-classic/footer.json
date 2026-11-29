@@ -16,24 +16,12 @@
     "description": "The label of footer link with label=Overview"
   },
   "link.item.label.OptPilot Desktop": {
-    "message": "OptPilot Desktop",
+    "message": "OptPilot 桌面客户端",
     "description": "The label of footer link with label=OptPilot Desktop"
   },
-  "link.item.label.Research Packages": {
-    "message": "研究软件包",
-    "description": "The label of footer link with label=Research Packages"
-  },
   "link.item.label.Getting Started": {
-    "message": "开始使用",
+    "message": "开始使用（英文）",
     "description": "The label of footer link with label=Getting Started"
-  },
-  "link.item.label.Executable Capabilities": {
-    "message": "可执行能力",
-    "description": "The label of footer link with label=Executable Capabilities"
-  },
-  "link.item.label.Runs and Evidence": {
-    "message": "运行与证据",
-    "description": "The label of footer link with label=Runs and Evidence"
   },
   "link.item.label.GitHub": {
     "message": "GitHub",
@@ -48,7 +36,13 @@
     "description": "The label of footer link with label=Apache License 2.0"
   },
   "copyright": {
-    "message": "Copyright © 2026 OptPilot contributors · MINDS-THU.",
+    "message": "© OptPilot 贡献者 · MINDS-THU",
     "description": "The footer copyright"
+  },
+  "link.item.label.Choosing a Runner": {
+    "message": "选择执行方式（英文）"
+  },
+  "link.item.label.Results and Evidence": {
+    "message": "结果与证据（英文）"
   }
 }

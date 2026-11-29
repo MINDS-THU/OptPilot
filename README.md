@@ -4,15 +4,11 @@ An optimization score is useful only when you can tell what produced it. The can
 
 OptPilot makes those conditions explicit and keeps them with the observations, failures and evidence from each run. Review freezes the selected project versions before execution. The resulting record lets you inspect what was measured, compare candidates under shared conditions, and resume interrupted work without losing completed trials.
 
-OptPilot Core is an open-source Python package and CLI for versioned experiments. Define an evaluation in `optpilot.experiment.yaml`, then run it with the CLI or the separately distributed OptPilot Desktop client. Both use the same project contract and local experiment ledger.
+OptPilot Core is an open-source Python package and CLI for versioned experiments. Define the evaluation in `optpilot.experiment.yaml`, review the exact input versions, and use the CLI to run the evaluation and inspect its evidence.
 
-```sh
-uv sync
-uv run optpilot validate catalog/document_search/optpilot.experiment.yaml
-uv run optpilot experiment run --project catalog/document_search --suite help-questions --candidate word-count --candidate bm25
-```
+Use Python 3.10 or newer to install Core. The first experiment walks through a comparison and shows how to trace a score to its inputs. [Installation](docs/installation.md) · [First experiment](docs/getting-started.md)
 
-The document-search example compares two local ranking candidates on the same five questions. It shows how OptPilot records an evaluation; it is not evidence about a live assistant or service.
+The [factory dispatch example](catalog/asteria_factory/) compares three rules in a simulated three-floor production facility on matched random seeds. It reports throughput and on-time delivery separately.
 
 ## What OptPilot records
 
@@ -21,16 +17,12 @@ The document-search example compares two local ranking candidates on the same fi
 - Repetitions, retries and generated candidates under the same reviewed conditions. An interrupted run can resume with its original identity and completed trials.
 - Resource requirements, reservations and usage receipts when an experiment needs registered resources.
 
-These records make comparisons inspectable. They do not make an evaluator correct by themselves. The project author is responsible for choosing representative cases and a grading contract that measures the intended objective.
+The experiment author chooses representative cases and a grading contract that measures the intended objective.
 
-## Core and Desktop
+## Execution options
 
-The public repository contains the Python Core, CLI, schemas, examples and technical documentation. Desktop is a separately distributed client with private source. Installers for macOS, Windows and Linux are published as assets on the public [GitHub Releases](https://github.com/MINDS-THU/OptPilot/releases) page when a release is ready. Consult the release notes for signing and platform-specific installation status.
-
-Local Python execution runs trusted project code and is not a hostile-code sandbox. Harbor can delegate agent execution and grading to Docker. External results can be imported with explicit bindings to reviewed versions, while retaining their original job and trial identities.
+Run trusted Python graders locally or on a registered SSH worker, use Harbor for Docker-backed agent evaluations, or record operator measurements. Core can also import external results with explicit bindings to reviewed versions and retain the source job and trial identities. [Choosing a runner](docs/capabilities.md)
 
 ## Learn more
 
-[Project website](https://minds-thu.github.io/OptPilot/) · [Technical documentation](https://minds-thu.github.io/OptPilot/reference/) · [First experiment](docs/getting-started.md) · [Desktop](docs/ui.md) · [Experiment model](docs/concepts.md) · [Configuration](docs/configuration.md) · [Generators](docs/methods.md) · [External results](docs/external-results.md) · [Development](AGENTS.md)
-
-The maintained CLI workflow uses `optpilot.experiment.yaml` and `optpilot experiment ...`. The former `optpilot run`, standalone Assistant, web Studio and work-card workflow are retired. Legacy runtime modules and fixtures remain for regression coverage and are not a second public workflow.
+[Project website](https://minds-thu.github.io/OptPilot/) · [Technical documentation](https://minds-thu.github.io/OptPilot/reference/) · [First experiment](docs/getting-started.md) · [Experiment model](docs/concepts.md) · [Configuration](docs/configuration.md) · [Contributing](docs/development.md)

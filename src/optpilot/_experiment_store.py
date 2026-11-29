@@ -54,6 +54,10 @@ def database(store):
             UNIQUE(run,candidate,instance,repetition)
         );
         CREATE INDEX IF NOT EXISTS trials_by_run ON trials(run);
+        CREATE TABLE IF NOT EXISTS trial_replays (
+            trial TEXT PRIMARY KEY REFERENCES trials(id) ON DELETE CASCADE,
+            format TEXT NOT NULL, digest TEXT NOT NULL, bytes BLOB NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS resource_run_plans (
             run TEXT PRIMARY KEY REFERENCES runs(id), spec TEXT NOT NULL
         );
@@ -143,6 +147,8 @@ def version_info(row):
                        metricDirections=metric_directions(spec))
     if spec["kind"] == "environment" and spec.get("interface"):
         version["visual"] = True
+        if spec["interface"].get("supportsEnvironmentPreview"):
+            version["environmentPreview"] = True
     return version
 
 
@@ -188,6 +194,26 @@ def put_trial(db, run_id, trial):
         (trial["id"], run_id, trial["candidateVersionId"], trial["instanceVersionId"],
          trial["repetition"], encode(trial)),
     )
+
+
+def put_trial_replay(db, trial_id, replay):
+    format_id, payload = replay
+    db.execute(
+        "INSERT INTO trial_replays VALUES (?,?,?,?)",
+        (trial_id, format_id, str(BlobRef.from_bytes(payload)), payload),
+    )
+
+
+def trial_replay(db, trial_id, format_id):
+    row = db.execute(
+        "SELECT digest, bytes FROM trial_replays WHERE trial=? AND format=?",
+        (trial_id, format_id),
+    ).fetchone()
+    if row is None:
+        return None
+    if str(BlobRef.from_bytes(row["bytes"])) != row["digest"]:
+        raise ValueError("The recorded trial trace failed its integrity check.")
+    return row["bytes"]
 
 
 def materialize(db, directory, specs):

@@ -9,8 +9,6 @@ import yaml
 from optpilot.config import validate_authoring_config
 
 
-_REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-
 
 class ResourcePurposeTest(unittest.TestCase):
     def _write_manifest(self, root: Path, **updates: object) -> Path:
@@ -39,19 +37,6 @@ class ResourcePurposeTest(unittest.TestCase):
             result = validate_authoring_config(invalid)
             self.assertFalse(result["valid"])
             self.assertIn("purpose", " ".join(result["errors"]))
-
-    def test_devs_resource_declares_generator_purpose(self) -> None:
-        manifest_path = (
-            _REPOSITORY_ROOT
-            / "catalog"
-            / "devs_gallery"
-            / "resources"
-            / "devs-gen-interface"
-            / "optpilot.resource.yaml"
-        )
-        raw = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
-        self.assertEqual(raw["purpose"], "generator")
-        self.assertTrue(validate_authoring_config(manifest_path)["valid"])
 
 if __name__ == "__main__":
     unittest.main()

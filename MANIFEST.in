@@ -8,6 +8,7 @@ prune website
 prune resource
 prune scripts
 prune tests
+prune test_catalog
 prune .optpilot-ui
 prune .pytest_cache
 prune .venv

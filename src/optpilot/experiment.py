@@ -253,8 +253,13 @@ def detail(store, run_id):
         db.execute("BEGIN")
         result = run_summary(db, get_run(db, run_id))
         trials = get_trials(db, run_id)
+        replay_trials = {row[0] for row in db.execute(
+            "SELECT t.id FROM trials t JOIN trial_replays r ON r.trial=t.id WHERE t.run=?", (run_id,)
+        )}
         for trial in trials:
             trial.pop("coordinateVersionIds", None)
+            if trial["id"] in replay_trials:
+                trial["replay"] = True
         from .external_results import detail_metadata
         result.update(trials=trials, aggregates=aggregate(trials))
         result["resourceUsage"] = resources.run_resource_detail(db, run_id)
@@ -306,10 +311,17 @@ def graph(store):
                     "candidates": len({t["candidateVersionId"] for t in trials}),
                 }
             runs.append(result)
-        versions = [version_info(row) for row in db.execute("SELECT * FROM versions ORDER BY rowid")]
+        version_rows = db.execute("SELECT * FROM versions ORDER BY rowid").fetchall()
+        versions = [version_info(row) for row in version_rows]
         visual_envs = {item["id"] for item in versions if item.get("visual")}
         for item in versions:
             if item["kind"] == "task" and visual_envs.intersection(item["dependencies"]):
+                item["visual"] = True
+        visual_tasks = {item["id"] for item in versions if item["kind"] == "task" and item.get("visual")}
+        for item, row in zip(versions, version_rows):
+            if (item["kind"] == "instance" and not item["fileCount"]
+                    and visual_tasks.intersection(item["dependencies"])
+                    and not json.loads(row["spec"]).get("private")):
                 item["visual"] = True
         return {
             "versions": versions,

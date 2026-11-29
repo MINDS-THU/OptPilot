@@ -64,10 +64,9 @@ nav:
   - Overview: index.md
   - Install OptPilot: installation.md
   - Tutorials:
-      - Compare two search algorithms: getting-started.md
-      - Run the comparison in Desktop: ui.md
-      - Build a toy factory experiment: tutorial-package.md
-      - Share a simulated colorimeter: resource-tutorial.md
+      - Compare two document rankers: getting-started.md
+      - Build a factory staffing experiment: tutorial-package.md
+      - Share a colorimeter between trials: resource-tutorial.md
   - How-to guides:
       - Run a candidate search: generate-and-optimize.md
       - Manage runs, resources and workers: operations.md
@@ -82,11 +81,6 @@ nav:
       - Command-line interface: cli.md
       - Candidate contracts: candidate-contracts.md
       - Generator API: methods.md
-  - Example projects:
-      - Catalog: catalog.md
-      - DEVS simulation studies: devs-gallery.md
-      - Factory scheduling: llm-policy-search.md
-      - COOPA solver reports: or-solving.md
   - Contributing: development.md
 
 extra:

@@ -40,6 +40,9 @@ class ExperimentInterfaceTest(unittest.TestCase):
                 {"id": "example", "task": "task", "parameters": {"size": 4.0}},
                 {"id": "private", "task": "task", "private": {"expected": "do not expose"},
                  "files": ["instance-data.txt"]},
+                {"id": "private-values", "task": "task", "private": {"expected": "do not expose"}},
+                {"id": "private-files", "task": "task", "files": ["instance-data.txt"]},
+                {"id": "no-viewer", "task": "plain-task"},
             ],
             "candidates": [
                 {"id": "program", "format": "program", "entrypoint": "program.py:decide"},
@@ -61,6 +64,45 @@ class ExperimentInterfaceTest(unittest.TestCase):
 
     def _write_manifest(self):
         (self.source / "optpilot.experiment.yaml").write_text(json.dumps(self.manifest), encoding="utf-8")
+
+    def test_environment_preview_uses_only_the_selected_opted_in_version(self):
+        original = {"kind": "environment", "id": self.vid["grid"]}
+        self.assertEqual(launch_options(self.store, original)["availability"], "unavailable")
+        self.assertNotIn("environmentPreview", experiment.version(self.store, original["id"])["version"])
+
+        environment = self.manifest["environments"][0]
+        environment["interface"]["supportsEnvironmentPreview"] = True
+        environment["settings"]["graderSetting"] = "not public"
+        self._write_manifest()
+        preview_version = experiment.save(self.source, self.store, "grid")
+        selection = {"kind": "environment", "id": preview_version["id"]}
+        options = launch_options(self.store, selection)
+        self.assertEqual(options, {"availability": "ready", "environmentVersionId": preview_version["id"],
+                                   "environmentLabel": "grid · v2"})
+        self.assertTrue(preview_version["environmentPreview"])
+        self.assertTrue(next(item for item in experiment.graph(self.store)["versions"]
+                             if item["id"] == preview_version["id"])["environmentPreview"])
+
+        environment["settings"]["width"] = 5
+        self._write_manifest()
+        (self.source / "public.txt").write_text("newer public asset", encoding="utf-8")
+        experiment.save(self.source, self.store, "grid")
+        before = experiment.graph(self.store)
+        destination = self.root / "environment-preview"
+        launch = prepare_launch(self.store, selection, destination)
+        context = json.loads(Path(launch["contextFile"]).read_text(encoding="utf-8"))
+        self.assertEqual(launch["mode"], "environment")
+        self.assertEqual(context, {
+            "mode": "environment", "environmentVersionId": preview_version["id"],
+            "environmentDirectory": str(destination.resolve() / "environment"),
+            "environment": {"width": 3}, "candidate": None, "parameters": {}, "seed": 12,
+        })
+        self.assertEqual((destination / "environment/public.txt").read_text(), "original public asset")
+        self.assertFalse((destination / "environment/grader-data.txt").exists())
+        self.assertFalse((destination / "candidate").exists())
+        self.assertEqual(before, experiment.graph(self.store))
+        with self.assertRaisesRegex(ValueError, "only accepts a saved environment version"):
+            launch_options(self.store, dict(selection, candidateId=self.vid["program"]))
 
     def test_task_and_candidate_share_exact_inputs_and_public_files(self):
         chosen = {"kind": "task", "id": self.vid["task"]}
@@ -89,6 +131,12 @@ class ExperimentInterfaceTest(unittest.TestCase):
         self.assertEqual(before, experiment.graph(self.store))
         with self.assertRaisesRegex(ValueError, "below minimum"):
             prepare_launch(self.store, dict(chosen, values={"size": 0}), self.root / "invalid")
+
+    def test_graph_offers_visual_actions_only_for_public_instances_of_visual_tasks(self):
+        instances = {item["artifactId"]: item for item in experiment.graph(self.store)["versions"]
+                     if item["kind"] == "instance"}
+        self.assertEqual([key for key, item in instances.items() if item.get("visual")], ["example"])
+        self.assertNotIn("private", instances["private-values"])
 
     def test_evaluation_can_use_original_or_custom_inputs_and_save_preset(self):
         plan = experiment.review(self.source, self.store, {"candidateIds": ["program"], "instanceIds": ["example", "private"]})

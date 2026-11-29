@@ -6,11 +6,11 @@ Start in the root of the [Core checkout](installation.md). These commands use a 
 
 ## Connect the simulator to a grader
 
-Create an empty project and copy the toy factory's existing production model into it.
+Create an empty project and copy the supplied production model into it.
 
 ```sh
 mkdir my-factory
-cp catalog/optpilot_tutorial/environments/toy_factory/evaluator.py my-factory/factory_model.py
+cp tests/fixtures/catalog/optpilot_tutorial/environments/toy_factory/evaluator.py my-factory/factory_model.py
 ```
 
 The model calculates throughput and operating cost. Its `score` is throughput minus 0.55 times operating cost. Only staffing will vary between candidates. Save the following as `my-factory/grading.py`.
@@ -111,4 +111,4 @@ For each trial, read `evidence.demand` and `evidence.settings.workers` to locate
 
 On the quiet shift, both candidates meet demand, so lower labor cost wins. On the busy shift, six workers deliver more orders. Four workers score slightly higher when those shifts count equally. If you expect mostly busy shifts, the per-case results give you a reason to reconsider how often each shift should occur in a representative evaluation.
 
-To try automated proposals, open `catalog/optpilot_tutorial/optpilot.experiment.yaml`. Its `toy_factory-search` study starts with one fixed candidate and gives a seeded random generator a budget of five proposals. That example opens three decisions to search, including buffer capacity and operating mode. [Candidate generators](methods.md) · [Manifest reference](configuration.md)
+To try automated proposals, open `tests/fixtures/catalog/optpilot_tutorial/optpilot.experiment.yaml`. Its `toy_factory-search` study starts with one fixed candidate and gives a seeded random generator a budget of five proposals. That example opens three decisions to search, including buffer capacity and operating mode. [Candidate generators](methods.md) · [Manifest reference](configuration.md)

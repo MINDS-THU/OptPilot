@@ -1401,24 +1401,12 @@ class CoreIntegrationTest(unittest.TestCase):
         self.assertIn(("environment", "job-shop-rule-parameters"), entry_ids)
         self.assertIn(("method", "tune-dispatch-weights"), entry_ids)
 
-    def test_core_package_validate_indexes_devs_gen_interface_resource(self) -> None:
-        repo_root = Path(__file__).resolve().parents[2]
-        package = repo_root / "catalog" / "devs_gallery"
-
-        result = validate_package(package)
-        entry_ids = {(entry["config"], entry["id"]) for entry in result["entries"]}
-
-        self.assertTrue(result["valid"], result)
-        self.assertGreaterEqual(result["counts"]["resource"], 1)
-        self.assertIn(("resource", "devs-gen-interface"), entry_ids)
-
     def test_core_package_roots_expand_catalog_folder_to_packages(self) -> None:
         repo_root = Path(__file__).resolve().parents[2]
 
         roots = expand_package_roots([repo_root / "catalog"])
 
-        self.assertIn(repo_root / "catalog" / "production_agv_scheduling", roots)
-        self.assertIn(repo_root / "catalog" / "optpilot_tutorial", roots)
+        self.assertEqual(roots, [repo_root / "catalog" / "asteria_factory"])
         # test_catalog/ is deliberately not a default root: it holds test-only
         # fixtures that must never be offered to users.
         self.assertNotIn(repo_root / "test_catalog" / "example_package", roots)

@@ -4,6 +4,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const siteUrl = process.env.SITE_URL ?? 'https://minds-thu.github.io';
 const baseUrl = process.env.SITE_BASE_URL ?? '/OptPilot/';
+const referenceUrl = new URL(baseUrl + 'reference/', siteUrl).href;
 
 const config: Config = {
   title: 'OptPilot',
@@ -17,6 +18,7 @@ const config: Config = {
 
   url: siteUrl,
   baseUrl,
+  customFields: {referenceUrl},
 
   organizationName: 'MINDS-THU',
   projectName: 'OptPilot',
@@ -50,7 +52,7 @@ const config: Config = {
           showReadingTime: true,
           blogTitle: 'Engineering Notes',
           blogDescription:
-            'Release notes, architecture decisions, research context, and field notes from the OptPilot project.',
+            'Technical notes on how OptPilot works and how it changes.',
           blogSidebarTitle: 'All engineering notes',
           blogSidebarCount: 0,
         },
@@ -71,7 +73,7 @@ const config: Config = {
       respectPrefersColorScheme: false,
     },
     navbar: {
-          title: 'OptPilot',
+      title: 'OptPilot',
       logo: {
         alt: 'MINDS-THU',
         src: 'img/MINDS-THU.png',
@@ -83,10 +85,9 @@ const config: Config = {
           label: 'Overview',
         },
         {to: '/docs/demo', label: 'Desktop', position: 'left'},
-        {to: '/docs/use-cases', label: 'Research Packages', position: 'left'},
         {to: '/blog', label: 'Engineering Notes', position: 'left'},
         {
-          href: 'https://minds-thu.github.io/OptPilot/reference/',
+          href: referenceUrl,
           label: 'Documentation',
           position: 'right',
         },
@@ -115,10 +116,6 @@ const config: Config = {
               label: 'OptPilot Desktop',
               to: '/docs/demo',
             },
-            {
-              label: 'Research Packages',
-              to: '/docs/use-cases',
-            },
           ],
         },
         {
@@ -126,15 +123,15 @@ const config: Config = {
           items: [
             {
               label: 'Getting Started',
-            href: 'https://minds-thu.github.io/OptPilot/reference/getting-started/',
+              href: referenceUrl + 'getting-started/',
             },
             {
-              label: 'Executable Capabilities',
-            href: 'https://minds-thu.github.io/OptPilot/reference/capabilities/',
+              label: 'Choosing a Runner',
+              href: referenceUrl + 'capabilities/',
             },
             {
-              label: 'Runs and Evidence',
-            href: 'https://minds-thu.github.io/OptPilot/reference/evidence/',
+              label: 'Results and Evidence',
+              href: referenceUrl + 'evidence/',
             },
           ],
         },
@@ -156,7 +153,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} OptPilot contributors · MINDS-THU.`,
+      copyright: '© OptPilot contributors · MINDS-THU',
     },
     prism: {
       theme: prismThemes.github,

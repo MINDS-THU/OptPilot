@@ -1,0 +1,16 @@
+[project]
+name = "optpilot-asteria-factory-example"
+version = "0.1.0"
+description = "OptPilot dispatch policy study for the Asteria multi-floor factory simulation"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy==2.4.6",
+  "gymnasium==1.2.3",
+  "pytest==8.3.5",
+  "optpilot==0.2.0",
+  "simforge-worlds==0.1.0",
+]
+
+[tool.uv.sources]
+optpilot = { path = "../..", editable = true }
+simforge-worlds = { git = "https://github.com/cyrilli/SimCraft.git", rev = "096e6808e16ba156b2a1a26ee3fa6748ec68bec4" }

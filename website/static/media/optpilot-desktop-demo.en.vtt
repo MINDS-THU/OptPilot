@@ -1,0 +1,50 @@
+WEBVTT
+
+00:00:00.310 --> 00:00:04.178 line:85% position:50% size:82% align:center
+This is Asteria, a simulation of a
+fictional three-floor factory.
+
+00:00:05.143 --> 00:00:08.255 line:85% position:50% size:82% align:center
+A cart frees up.
+Does it take the closest pickup
+
+00:00:08.265 --> 00:00:10.502 line:85% position:50% size:82% align:center
+or go to another floor for a rush order?
+
+00:00:11.435 --> 00:00:15.964 line:85% position:50% size:82% align:center
+In OptPilot Desktop, the conversation
+links to the rules and their results.
+
+00:00:16.935 --> 00:00:19.698 line:85% position:50% size:82% align:center
+I’ll test three rules over the same
+one-hour shift.
+
+00:00:19.708 --> 00:00:23.982 line:85% position:50% size:82% align:center
+Each gets the same five seeds. OptPilot
+saves the exact versions.
+
+00:00:24.935 --> 00:00:27.150 line:85% position:50% size:82% align:center
+Urgency first ships the most per hour.
+
+00:00:27.160 --> 00:00:31.255 line:85% position:50% size:82% align:center
+Balanced ships fewer lots. A larger share
+of them goes out on time.
+
+00:00:32.185 --> 00:00:34.147 line:85% position:50% size:82% align:center
+Here’s one run of Urgency first.
+
+00:00:34.157 --> 00:00:36.770 line:85% position:50% size:82% align:center
+It shipped twenty-five lots.
+Three were late.
+
+00:00:37.727 --> 00:00:41.094 line:14% position:50% size:82% align:center
+I’ll attach that run and ask the
+assistant what held those three up.
+
+00:00:42.060 --> 00:00:46.165 line:85% position:50% size:82% align:center
+What happens on a busier shift? I can
+pick a rule and run it in 3D.
+
+00:00:47.102 --> 00:00:50.770 line:14% position:50% size:82% align:center
+I follow the carts and check the event
+log to see where work backs up.

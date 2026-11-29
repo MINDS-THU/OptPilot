@@ -11,7 +11,7 @@ In a source checkout, prefix the commands on this page with `uv run`. Use `optpi
 
 ## Address a project and ledger
 
-All commands below begin with `optpilot experiment` and accept `--project DIR` and `--store DIR` after the subcommand. The project defaults to the current directory. The ledger defaults to `PROJECT/.optpilot/experiments`. A process bound to a Desktop project can inherit that project's ledger. An explicit `--store` takes precedence.
+All commands below begin with `optpilot experiment` and accept `--project DIR` and `--store DIR` after the subcommand. The project defaults to the current directory. The ledger defaults to `PROJECT/.optpilot/experiments`. An explicit `--store` selects another ledger.
 
 Experiment commands write JSON to standard output. Review returns an `id` for a frozen Study revision. Run returns an `id` for the execution and `reviewId` for its review. Copy the appropriate ID from the response when supplying a positional argument or flag.
 
@@ -22,7 +22,7 @@ Experiment commands write JSON to standard output. Review returns an `id` for a 
 | `discover` | Reads the working project, saves versions, and lists them by group alongside authored Studies. |
 | `save ARTIFACT_ID` | Returns the current saved version of an artifact from the working project. |
 | `version VERSION_ID` | Returns the saved definition, dependencies, manifest digests and file metadata. Inline private Instance data is omitted. |
-| `version-file VERSION_ID PATH` | Reads the exact saved path. Returns content for UTF-8 text up to 512 KiB, or an `unavailable` reason (`binary` or `too-large`). Includes size and SHA-256 in either case. |
+| `version-file VERSION_ID PATH` | Reads the exact saved path. Returns content for UTF-8 text without NUL bytes up to 512 KiB, or an `unavailable` reason (`binary` or `too-large`). Includes size and SHA-256 in either case. |
 | `graph` | Lists version summaries, derivations and Run summaries in the ledger. |
 
 ## Review and run
@@ -30,9 +30,9 @@ Experiment commands write JSON to standard output. Review returns an `id` for a 
 Review accepts exactly one selection source. Choose an authored Study, a YAML or JSON selection file, or a group of individual selection flags.
 
 ```sh
-optpilot experiment review --project catalog/optpilot_tutorial --study toy_factory-search
-optpilot experiment review --project catalog/document_search \
-  --suite help-questions --candidate word-count --candidate bm25
+optpilot experiment review --project PROJECT_DIR --study STUDY_ID
+optpilot experiment review --project PROJECT_DIR \
+  --suite SUITE_ID --candidate BASELINE_ID --candidate CANDIDATE_ID
 ```
 
 | Selection options for `review` and `run` | Meaning |

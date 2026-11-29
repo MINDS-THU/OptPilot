@@ -1,14 +1,10 @@
-const documentation = 'https://minds-thu.github.io/OptPilot/reference/';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 
 export const projectLinks = {
-  documentation,
-  gettingStarted: documentation + 'getting-started/',
-  resources: documentation + 'resource-tutorial/',
-  generators: documentation + 'generate-and-optimize/',
-  evidence: documentation + 'evidence/',
-  catalog: documentation + 'catalog/',
-  desktop: '/docs/demo',
-  researchPackages: '/docs/use-cases',
   code: 'https://github.com/MINDS-THU/OptPilot',
-  releases: 'https://github.com/MINDS-THU/OptPilot/releases',
 };
+
+export function useGettingStartedUrl(): string {
+  const {siteConfig} = useDocusaurusContext();
+  return new URL('getting-started/', siteConfig.customFields?.referenceUrl as string).href;
+}

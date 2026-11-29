@@ -1,0 +1,72 @@
+environments:
+  - id: simulated-panel
+    name: Simulated display with a fixed color bias
+    settings:
+      panel_bias: [1.10, 0.94, 1.05]
+
+tasks:
+  - id: measure-gray
+    name: Measure grayscale RGB error
+    description: Measure the three color channels and calculate mean absolute error against the target gray level.
+    environment: simulated-panel
+    evaluator: grading.py:evaluate
+    files: [bench_client.py, bench_server.py, connection.json]
+    decisionContract:
+      format: parameters
+      schema:
+        channel_gains:
+          valueType: array
+          items: {valueType: float, min: 0, max: 2}
+          minItems: 3
+          maxItems: 3
+    parameters:
+      gray_level: {valueType: int, min: 0, max: 255}
+    metrics:
+      - name: rgb_mae
+        description: Mean absolute error across the red, green and blue channels.
+        unit: RGB code values
+        direction: minimize
+    resourceRequirements:
+      - capability: demo.display.colorimeter
+        resourceId: demo.display.colorimeter
+        mode: capacity
+        unit: seat
+        minimum: 1
+
+instances:
+  - id: gray-64
+    name: Dark gray (64)
+    task: measure-gray
+    parameters: {gray_level: 64}
+  - id: gray-192
+    name: Light gray (192)
+    task: measure-gray
+    parameters: {gray_level: 192}
+
+suites:
+  - id: gray-levels
+    name: Two gray levels
+    instances: [gray-64, gray-192]
+
+candidates:
+  - id: factory
+    name: Factory settings
+    format: parameters
+    value: {channel_gains: [1.0, 1.0, 1.0]}
+  - id: compensated
+    name: Compensated settings
+    format: parameters
+    value: {channel_gains: [0.91, 1.06, 0.95]}
+
+studies:
+  - id: calibration
+    title: Compare grayscale calibration settings
+    suiteIds: [gray-levels]
+    candidateIds: [factory, compensated]
+    metric: rgb_mae
+    direction: minimize
+    repetitions: 1
+    retries: 0
+    timeoutSeconds: 30
+    resourceBudgets:
+      - {capability: demo.display.colorimeter, unit: seat, limit: 1}

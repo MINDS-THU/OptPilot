@@ -1,0 +1,10 @@
+apiVersion: optpilot.io/v1
+config: package
+# Do not delete the line -- a package without this cannot be read.
+identity: 5e2b46a2a9734f5c926aa28fb42ca34a
+title: Asteria multi-floor factory dispatch
+category: research
+description: >-
+  A multi-floor factory simulation with 13 mobile vehicles, finite buffers,
+  production queues, lift scheduling, charging, faults, repair and rework.
+  Compare dispatch policies under matched random seeds and separate workloads.

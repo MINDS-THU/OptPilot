@@ -17,7 +17,7 @@ from optpilot import experiment
 from optpilot.cli import main
 from optpilot.config import validate_authoring_config
 
-SOURCE = Path(__file__).resolve().parents[2] / "catalog/document_search"
+SOURCE = Path(__file__).resolve().parents[2] / "tests/fixtures/catalog/document_search"
 
 
 class VersionedStudiesTest(unittest.TestCase):

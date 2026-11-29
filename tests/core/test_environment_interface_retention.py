@@ -14,39 +14,9 @@ from optpilot.config import (
 
 
 _FIXTURE_ROOT = Path(__file__).resolve().parent.parent / "fixtures" / "catalog"
-_REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 
 
 class EnvironmentInterfaceRetentionTest(unittest.TestCase):
-    def test_example_resource_interfaces_use_the_target_profile_contract(self) -> None:
-        resources = _REPOSITORY_ROOT / "catalog" / "devs_gallery" / "resources"
-        for path in resources.glob("*/optpilot.resource.yaml"):
-            with self.subTest(path=path):
-                raw = yaml.safe_load(path.read_text(encoding="utf-8"))
-                validation = validate_authoring_config(path)
-                profiles = compile_interface_launch_profiles(
-                    raw["interface"], component_kind="resource"
-                )
-
-                self.assertTrue(validation["valid"], validation)
-                self.assertEqual(len(profiles), 1)
-                self.assertEqual(profiles[0].profile_id, "default")
-                self.assertTrue(profiles[0].outputs)
-                self.assertEqual(profiles[0].accepts.selection_kinds, ("workspace",))
-                self.assertEqual(profiles[0].grants.network, "enabled")
-                self.assertEqual(
-                    profiles[0].grants.env_from_host,
-                    (
-                        "DEVS_DISPLAY_MODEL_ID",
-                        "DEVS_INTERFACE_MODEL_ID",
-                        "DEVS_INTERFACE_STRONG_MODEL_ID",
-                    ),
-                )
-                self.assertEqual(
-                    profiles[0].grants.secrets_from_host,
-                    ("OPENROUTER_API_KEY",),
-                )
-
     def test_public_environment_interface_compiles_to_one_contextual_profile(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
