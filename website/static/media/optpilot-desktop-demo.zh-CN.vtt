@@ -20,27 +20,27 @@ WEBVTT
 三种规则都用同一组五个随机种子。
 OptPilot 会保存评测所用的版本。
 
-00:00:24.935 --> 00:00:27.150 line:85% position:50% size:82% align:center
-急单优先每小时出货最多。
+00:00:24.935 --> 00:00:27.006 line:85% position:50% size:82% align:center
+距离优先每小时出货最多。
 
-00:00:27.160 --> 00:00:31.255 line:85% position:50% size:82% align:center
+00:00:27.016 --> 00:00:31.111 line:85% position:50% size:82% align:center
 均衡策略出货更少。
 发出的货里，准时的比例更高。
 
-00:00:32.185 --> 00:00:34.147 line:85% position:50% size:82% align:center
+00:00:32.060 --> 00:00:34.022 line:85% position:50% size:82% align:center
 这是急单优先的一条试验记录。
 
-00:00:34.157 --> 00:00:36.770 line:85% position:50% size:82% align:center
-这次出了 25 批，有 3 批晚了。
+00:00:34.032 --> 00:00:36.517 line:85% position:50% size:82% align:center
+这次出了 28 批，有 3 批晚了。
 
-00:00:37.727 --> 00:00:41.094 line:14% position:50% size:82% align:center
+00:00:37.477 --> 00:00:40.844 line:14% position:50% size:82% align:center
 我把这条记录附上，接着问助手：
 那三批卡在哪儿了？
 
-00:00:42.060 --> 00:00:46.165 line:85% position:50% size:82% align:center
+00:00:41.810 --> 00:00:45.915 line:85% position:50% size:82% align:center
 如果进货更多呢？
 我可以选一条规则，在三维仿真里跑一遍。
 
-00:00:47.102 --> 00:00:50.770 line:14% position:50% size:82% align:center
+00:00:46.852 --> 00:00:50.520 line:14% position:50% size:82% align:center
 跟着搬运车走，再翻事件日志，
 看看是从哪儿开始积压的。

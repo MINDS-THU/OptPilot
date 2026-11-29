@@ -23,28 +23,28 @@ one-hour shift.
 Each gets the same five seeds. OptPilot
 saves the exact versions.
 
-00:00:24.935 --> 00:00:27.150 line:85% position:50% size:82% align:center
-Urgency first ships the most per hour.
+00:00:24.935 --> 00:00:27.006 line:85% position:50% size:82% align:center
+Travel first ships the most per hour.
 
-00:00:27.160 --> 00:00:31.255 line:85% position:50% size:82% align:center
+00:00:27.016 --> 00:00:31.111 line:85% position:50% size:82% align:center
 Balanced ships fewer lots. A larger share
 of them goes out on time.
 
-00:00:32.185 --> 00:00:34.147 line:85% position:50% size:82% align:center
+00:00:32.060 --> 00:00:34.022 line:85% position:50% size:82% align:center
 Here’s one run of Urgency first.
 
-00:00:34.157 --> 00:00:36.770 line:85% position:50% size:82% align:center
-It shipped twenty-five lots.
+00:00:34.032 --> 00:00:36.517 line:85% position:50% size:82% align:center
+It shipped twenty-eight lots.
 Three were late.
 
-00:00:37.727 --> 00:00:41.094 line:14% position:50% size:82% align:center
+00:00:37.477 --> 00:00:40.844 line:14% position:50% size:82% align:center
 I’ll attach that run and ask the
 assistant what held those three up.
 
-00:00:42.060 --> 00:00:46.165 line:85% position:50% size:82% align:center
+00:00:41.810 --> 00:00:45.915 line:85% position:50% size:82% align:center
 What happens on a busier shift? I can
 pick a rule and run it in 3D.
 
-00:00:47.102 --> 00:00:50.770 line:14% position:50% size:82% align:center
+00:00:46.852 --> 00:00:50.520 line:14% position:50% size:82% align:center
 I follow the carts and check the event
 log to see where work backs up.
