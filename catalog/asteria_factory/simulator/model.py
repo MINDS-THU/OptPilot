@@ -10,14 +10,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field, asdict
 from collections import deque
 from pathlib import Path
+from typing import TYPE_CHECKING
 import copy, hashlib, json, math
 import numpy as np
-from simforge.workbench.contracts import SessionContract, Publication, Stamp
-from simforge.workbench.runtime import Coordinator
-from simforge.workbench.decisions import DecisionGateway, PreparedDecision
-from simforge.workbench.entities import Entity, Aspect, Control
-from simforge.workbench.ports import PortSpec
-from simforge.research.build import BuiltSimulation, MetricSource, MetricSample, BuildContext
+
+if TYPE_CHECKING:
+    from simforge.research.build import BuildContext
 
 ROOT = Path(__file__).parent
 DT = 1.0
@@ -26,7 +24,9 @@ TASK_SLOTS = 16
 DISPATCH_N = 1 + MOBILE_COUNT * TASK_SLOTS + MOBILE_COUNT
 LIFT_SLOTS = 12
 LIFT_N = 37
+MAINTENANCE_SLOTS = 16
 MAINT_N = 65
+DECISION_PERIODS = {'dispatch': 2, 'lift_scheduler': 3, 'maintenance': 5}
 STAGES = ('receiving','warehouse','machining','assembly','inspection','packaging','outbound','shipping')
 STATIONS = {
     'receiving': (0,-29.,-19.), 'warehouse': (0,-17.,-13.),
@@ -593,11 +593,60 @@ def maintenance_policy(observation):
     return best[1]
 
 
+def dispatch_command(world, action):
+    if action == 0:
+        return {'kind': 'hold'}
+    charge_start = 1 + MOBILE_COUNT * TASK_SLOTS
+    if action >= charge_start:
+        return {'kind': 'charge', 'agent': world.agents[action - charge_start].id}
+    vehicle, task = divmod(action - 1, TASK_SLOTS)
+    return {'kind': 'assign', 'agent': world.agents[vehicle].id,
+            'task': world.task_candidates()[task].id}
+
+
+def lift_command(world, action):
+    if action == 0:
+        return None
+    lift_index, request = divmod(action - 1, LIFT_SLOTS)
+    lift = world.lifts[lift_index]
+    return {'lift': lift.id, 'agent': lift.queue[request]}
+
+
+def maintenance_command(world, action):
+    if action == 0:
+        return None
+    worker, machine = divmod(action - 1, MAINTENANCE_SLOTS)
+    return {'worker': world.operators[worker].id, 'machine': world.machines[machine].id}
+
+
+def advance_dispatch_episode(world, start, stop, dispatch):
+    """Apply decisions in [start, stop) and advance to stop, in episode seconds."""
+    for second in range(start, stop):
+        world.advance(world.epoch + second)
+        if second % DECISION_PERIODS['dispatch'] == 0:
+            observation = world.dispatch_observation()
+            action = dispatch(observation)
+            if (isinstance(action, (bool, np.bool_)) or not isinstance(action, (int, np.integer))
+                    or not 0 <= action < DISPATCH_N or not observation['action_mask'][action]):
+                raise ValueError('Action unavailable in declared action mask')
+            world.assign(dispatch_command(world, action))
+        if second % DECISION_PERIODS['lift_scheduler'] == 0:
+            action = lift_policy(world.lift_observation())
+            world.schedule_lift(lift_command(world, action))
+        if second % DECISION_PERIODS['maintenance'] == 0:
+            action = maintenance_policy(world.maintenance_observation())
+            world.repair_assign(maintenance_command(world, action))
+    world.advance(world.epoch + stop)
+
+
 class FactorySession:
     def __init__(self,**kwargs):self.world=Factory(**kwargs);self.time=self.world.time
     def describe(self):
+        from simforge.workbench.contracts import SessionContract
         return SessionContract('factory-logistics',{'dispatch':'event','lift_service':'event','repair':'event','control':'event'}, {'telemetry':'signal'},time_quantum=1.)
-    def initialize(self,at=0.):return (Publication('telemetry',self.world.metrics(),'signal',time=at),)
+    def initialize(self,at=0.):
+        from simforge.workbench.contracts import Publication
+        return (Publication('telemetry',self.world.metrics(),'signal',time=at),)
     def next_boundary(self):return math.floor(self.time+1e-8)+1.
     def acceptance_time(self,requested):return requested
     def advance_to(self,target):
@@ -626,6 +675,13 @@ class FactorySession:
 
 
 def build_world(seed=42,demand=1.,dispatch='deadline',faults=True,external=None,rng_factory=None):
+    from simforge.research.build import BuiltSimulation, MetricSource, MetricSample
+    from simforge.workbench.contracts import Publication, Stamp
+    from simforge.workbench.decisions import DecisionGateway, PreparedDecision
+    from simforge.workbench.entities import Entity, Aspect, Control
+    from simforge.workbench.ports import PortSpec
+    from simforge.workbench.runtime import Coordinator
+
     owner=FactorySession(seed=seed,demand=demand,dispatch=dispatch,faults=faults,rng_factory=rng_factory)
     runtime=Coordinator(capture_diagnostics=False);runtime.add_session('factory',owner)
     policies={'dispatch':lambda observation:dispatch_policy(observation,owner.world.config['dispatch']),
@@ -635,30 +691,18 @@ def build_world(seed=42,demand=1.,dispatch='deadline',faults=True,external=None,
                   'maintenance':lambda:owner.world.maintenance_observation()}
     ports={'dispatch':'dispatch','lift_scheduler':'lift_service','maintenance':'repair'}
     counts={'dispatch':DISPATCH_N,'lift_scheduler':LIFT_N,'maintenance':MAINT_N}
+    commands={'dispatch':dispatch_command,'lift_scheduler':lift_command,'maintenance':maintenance_command}
     def prepare_for(cid,action,request):
         if isinstance(action,(bool,np.bool_)) or not isinstance(action,(int,np.integer)):raise ValueError('Action must be an integer')
         action=int(action);obs=request.observation
         if not 0<=action<counts[cid] or not obs['action_mask'][action]:raise ValueError('Action unavailable in declared action mask')
-        w=owner.world
-        if cid=='dispatch':
-            payload={'kind':'hold'}
-            if action>=1+MOBILE_COUNT*TASK_SLOTS:payload={'kind':'charge','agent':w.agents[action-1-MOBILE_COUNT*TASK_SLOTS].id}
-            elif action:
-                i,k=divmod(action-1,TASK_SLOTS);payload={'kind':'assign','agent':w.agents[i].id,'task':w.task_candidates()[k].id}
-        elif cid=='lift_scheduler':
-            payload=None
-            if action:
-                i,k=divmod(action-1,12);payload={'lift':w.lifts[i].id,'agent':w.lifts[i].queue[k]}
-        else:
-            payload=None
-            if action:
-                i,k=divmod(action-1,16);payload={'worker':w.operators[i].id,'machine':w.machines[k].id}
+        payload=commands[cid](owner.world,action)
         return PreparedDecision((Publication('command',payload,'event'),),accepted_action=action)
     gateways={}
     for cid,policy in policies.items():
         gateway=DecisionGateway(cid,outputs={'command':'event'},observe=lambda _,cid=cid:observations[cid](),
             prepare=lambda action,request,cid=cid:prepare_for(cid,action,request),
-            policy=lambda request,policy=policy:policy(request.observation),external=external==cid,period=2 if cid=='dispatch' else 3 if cid=='lift_scheduler' else 5)
+            policy=lambda request,policy=policy:policy(request.observation),external=external==cid,period=DECISION_PERIODS[cid])
         gateways[cid]=gateway;runtime.add_session(cid,gateway)
         runtime.bind(cid+'.command',cid,'command',spec=PortSpec(kind='event',schema={'title':cid.replace('_',' ').title()+' decision','description':'A validated assignment applied by the factory owner.'}))
         runtime.bind('factory.'+ports[cid],'factory',ports[cid]);runtime.connect(cid+'.command','factory.'+ports[cid])
@@ -689,12 +733,15 @@ def build_world(seed=42,demand=1.,dispatch='deadline',faults=True,external=None,
 
 class ControlRelay:
     def __init__(self,kind):self.kind=kind;self.time=0.
-    def describe(self):return SessionContract('operator-control',{'request':'event'},{'command':'event'})
+    def describe(self):
+        from simforge.workbench.contracts import SessionContract
+        return SessionContract('operator-control',{'request':'event'},{'command':'event'})
     def initialize(self,at=0.):self.time=at;return ()
     def next_boundary(self):return None
     def acceptance_time(self,requested):return requested
     def advance_to(self,target):self.time=target;return ()
     def react(self,at,batch):
+        from simforge.workbench.contracts import Publication
         self.time=at;return tuple(Publication('command',{'kind':self.kind,'value':p.value},'event') for p in batch)
     def inspect(self,binding=None):return {'control':self.kind}
     def close(self):pass

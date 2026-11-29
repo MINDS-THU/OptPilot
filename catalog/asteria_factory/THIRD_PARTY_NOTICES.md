@@ -5,10 +5,9 @@ and redistributed under Apache-2.0 with the project owner's explicit
 authorization. The package-specific modifications are described in
 `SOURCE_PROVENANCE.md`; the model source also carries a modification notice.
 
-The simulation runtime imports `simforge-worlds` from the SimCraft repository,
-pinned to commit `096e6808e16ba156b2a1a26ee3fa6748ec68bec4`. SimCraft is licensed
-under Apache-2.0. The exact dependency source and revision are recorded in
-`SOURCE_PROVENANCE.md`.
+The optional workbench entry points use `simforge-worlds` from the SimCraft
+repository. SimCraft is licensed under Apache-2.0. The OptPilot study uses an
+in-process driver over the Asteria model.
 
 `simulator/workbench.json` is example runtime metadata adapted for this package.
 It sets the one-hour headless run configuration and is not part of the

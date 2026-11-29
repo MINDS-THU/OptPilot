@@ -9,7 +9,9 @@ native processes continue to run in the same world.
 
 ## Run
 
-Use Python 3.11 or newer and uv. Run these commands from the OptPilot Core checkout:
+Use Python 3.11 or newer and uv. The headless comparison runs with the
+dependencies listed in `pyproject.toml`. Run these commands from the OptPilot
+Core checkout.
 
 ```sh
 uv sync --locked --project catalog/asteria_factory

@@ -34,8 +34,8 @@
   },
   "files": {
     "simulator/model.py": {
-      "sha256": "f980766846da811122dde8e7394ed02e94848e84a65304661e58094c7aee0a95",
-      "size_bytes": 39100,
+      "sha256": "e85e9ac6ae5b8ac5e798de93e1feaeb33684d2452b208908d4b8eb3c455b101a",
+      "size_bytes": 40977,
       "based_on": "adaptation_base.files.simulator/model.py",
       "modified": true
     },
@@ -53,6 +53,6 @@
   },
   "reference_candidate_sources": {
     "policies.py": "a8ddfbbd19e8eba8c9bb5c01dc6fa77692f017fd4ca6d23f5d530a66d64a45ba",
-    "grading.py": "12706622ba86f755517a1c85d6aec54fde99fa3219307dd947b63d017a58fef5"
+    "grading.py": "342d18cfda5e8665dbc74d845ca25e6b8e0aa899112c3213093841a8057fc42e"
   }
 }

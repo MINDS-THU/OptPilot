@@ -16,7 +16,9 @@ a legacy external-dispatch guard and applies two comparison controls: the task
 observation exposes the 16 oldest unassigned tasks regardless of dispatch
 policy, and candidate observations omit the built-in dispatch-mode field. The
 package uses a one-hour horizon while retaining the source model's arrival,
-process, fault and quality random streams. `source-manifest.json` records hashes
+process, fault and quality random streams. Its headless driver applies the
+model's two-, three- and five-second decision schedules to the same factory
+state used by the workbench integration. `source-manifest.json` records hashes
 for the root sources, experiment adapter and packaged files.
 
 `simulator/workbench.json` is example runtime metadata adapted for a headless
@@ -24,9 +26,9 @@ one-hour OptPilot run. It points to `model:build`, references the packaged
 research contract and omits the upstream visualizer path. It is not represented
 as one of the two authorized simulation source files.
 
-The runtime dependency `simforge-worlds` comes from SimCraft commit
-`096e6808e16ba156b2a1a26ee3fa6748ec68bec4`, which is licensed under Apache-2.0.
-The commit is pinned in `pyproject.toml` and `uv.lock` for reproducible runs.
+The model retains optional SimCraft workbench entry points for the original
+simulation integration. The OptPilot command-line studies use the headless
+driver directly.
 
 This is a queue, capacity and kinematic model. Its energy values are authored
 estimates. It is not calibrated plant data, rigid-body physics, collision
