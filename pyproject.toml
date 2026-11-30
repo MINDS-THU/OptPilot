@@ -44,6 +44,9 @@ examples = [
   "job-shop-lib>=1.7.0",
   "stable-baselines3>=2.3,<3",
 ]
+optuna = [
+    "optuna>=4.0,<6",
+]
 
 [dependency-groups]
 docs = [
@@ -54,9 +57,14 @@ examples = [
   "job-shop-lib>=1.7.0",
   "stable-baselines3>=2.3,<3",
 ]
+quality = [
+    "ruff>=0.17.6",
+]
 
 [project.urls]
-Homepage = "https://github.com/MINDS-THU/OptPilot"
+Homepage = "https://minds-thu.github.io/OptPilot/"
+Documentation = "https://minds-thu.github.io/OptPilot/reference/"
+Changelog = "https://github.com/MINDS-THU/OptPilot/blob/main/CHANGELOG.md"
 Repository = "https://github.com/MINDS-THU/OptPilot.git"
 Issues = "https://github.com/MINDS-THU/OptPilot/issues"
 
@@ -77,6 +85,23 @@ packages = [
 ]
 
 [tool.setuptools.package-data]
-"optpilot" = ["authoring/contract.json", "authoring/optpilot-evaluation/SKILL.md"]
+"optpilot" = ["authoring/contract.json", "authoring/optpilot-evaluation/SKILL.md", "_starter/document_search/*"]
 "optpilot.schemas" = ["*.json", "defs/*.json"]
 "optpilot.realm" = ["migrations/*.sql"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 110
+# Gate the active runtime first; retained controllers have a separate migration backlog.
+include = [
+  "src/optpilot/cli.py", "src/optpilot/experiment*.py", "src/optpilot/_experiment*.py",
+  "src/optpilot/starter.py", "src/optpilot/diagnostics.py", "src/optpilot/comparison_report.py",
+  "src/optpilot/_comparison_analysis.py", "src/optpilot/_content_identity.py", "src/optpilot/optuna_generator.py",
+  "src/optpilot/_active_schemas.py", "src/optpilot/_database_migrations.py",
+  "src/optpilot/_runtime_receipt.py", "src/optpilot/_worker_process.py",
+  "src/optpilot/_ssh_trial_worker.py", "src/optpilot/_harbor*.py", "src/optpilot/harbor_runner.py",
+  "src/optpilot/resource_commands.py", "src/optpilot/schema_validation.py", "src/optpilot/parameter_values.py",
+]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

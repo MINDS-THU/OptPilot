@@ -33,7 +33,7 @@ class RunSetupNamesTest(unittest.TestCase):
     def test_there_are_shipped_run_setups_to_check(self) -> None:
         self.assertEqual(
             {study["id"] for _, study in _shipped_studies()},
-            {"compare-normal", "compare-stress"},
+            {"compare-normal", "compare-stress", "tune"},
         )
 
     def test_every_shipped_run_setup_has_a_distinct_title(self) -> None:
