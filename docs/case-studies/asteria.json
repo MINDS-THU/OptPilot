@@ -1,0 +1,574 @@
+{
+  "schema": "optpilot.case-study-evidence.v1",
+  "kind": "local-development-verification",
+  "runId": "readiness-normal-20261201",
+  "reviewId": "study-d2d6bd03a54094d0aa6001ede9a7d0765fabf29409f242377cf78a7f4bfa84b0",
+  "state": "succeeded",
+  "completedTrials": 15,
+  "plannedTrials": 15,
+  "studySeed": 0,
+  "repetitions": 5,
+  "rawResultSha256": "a60ad65377a7fbc1254d63c8e82037e2581eb072612a1f38e273164e2efa2a04",
+  "manifestSha256": "94e6ddb930fa897802045ae14c1b8c06233c13b9d46e29ff484353e9454b62b6",
+  "sourceFilesSha256": {
+    "LICENSE-ASTERIA.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "SOURCE_PROVENANCE.md": "b28d31c99445834ab17906fb926f52faba16c44d09e96716a381a2c02fbd5492",
+    "THIRD_PARTY_NOTICES.md": "843e54ad238bbe6a23f9cabef67882d9a6c0afda7d3801d64108cce3c9ed285d",
+    "grading.py": "342d18cfda5e8665dbc74d845ca25e6b8e0aa899112c3213093841a8057fc42e",
+    "policies.py": "a8ddfbbd19e8eba8c9bb5c01dc6fa77692f017fd4ca6d23f5d530a66d64a45ba",
+    "simulator/__init__.py": "7958726cf75e89c58b03a8c07ca00ca36450115a4d5e2c1b34330005451df76e",
+    "simulator/model.py": "e85e9ac6ae5b8ac5e798de93e1feaeb33684d2452b208908d4b8eb3c455b101a",
+    "simulator/research.json": "38f70b67e397c251525d734f715eb4cc618435bc2c4ed9af66481c905bb40a56",
+    "simulator/workbench.json": "fad8ff8360eef088980fdc41d6751a4baad1244d947c0f674a4f71fb12cf68dd",
+    "source-manifest.json": "c55d412b127642bd10c7dbecf987dd376174fe828fdefc13415ee96fe52b57f3"
+  },
+  "runtime": {
+    "core": {
+      "delivery": "bundled-worker",
+      "version": "0.2.0",
+      "workerSha256": "1693619b5ad19fee48db87b15b646a9f2be7c180f4f8d66633183ba729212306"
+    },
+    "python": {
+      "implementation": "CPython",
+      "version": "3.12.12"
+    },
+    "platform": {
+      "machine": "arm64",
+      "release": "25.5.0",
+      "system": "Darwin"
+    },
+    "dependencies": {
+      "incomplete": false,
+      "limit": 256,
+      "scope": "installed-distribution-metadata",
+      "versions": {
+        "attrs": "26.1.0",
+        "iniconfig": "2.3.1",
+        "jsonschema": "4.26.0",
+        "jsonschema-specifications": "2025.9.1",
+        "numpy": "2.4.6",
+        "optpilot": "0.2.0",
+        "packaging": "26.4",
+        "pluggy": "1.7.0",
+        "pytest": "8.3.5",
+        "pyyaml": "6.0.4",
+        "referencing": "0.37.0",
+        "rpds-py": "2026.9.1",
+        "typing-extensions": "4.16.0"
+      }
+    }
+  },
+  "candidateNames": {
+    "v-976ee98a8ce30012c93e8c15edd77b76fd990788987b60e188ca3fa54ab4ad68": "Urgency first",
+    "v-65e40425dc51e50414dacf452924b81a147996e1d276016ae085a47df6d1610f": "Travel first",
+    "v-11c9d281662e0632c44aaca3f8d546dd42037f591027d2247310ccce9f78daec": "Balanced service"
+  },
+  "aggregates": [
+    {
+      "candidateVersionId": "v-976ee98a8ce30012c93e8c15edd77b76fd990788987b60e188ca3fa54ab4ad68",
+      "taskVersionId": "v-da5fcb165a9b4b165bc4285d76f67c483ec8cff88091e616a28f9ba59ecfebec",
+      "totalTrials": 5,
+      "validTrials": 5,
+      "metrics": {
+        "buffer_wait_seconds": {
+          "mean": 9540.6,
+          "min": 6224.0,
+          "max": 14625.0,
+          "count": 5
+        },
+        "congestion_seconds": {
+          "mean": 228.4,
+          "min": 88.0,
+          "max": 311.0,
+          "count": 5
+        },
+        "energy_kwh_estimate": {
+          "mean": 17.799596000003838,
+          "min": 14.786710000003799,
+          "max": 19.692347500003557,
+          "count": 5
+        },
+        "late_shipments": {
+          "mean": 3.2,
+          "min": 0,
+          "max": 6,
+          "count": 5
+        },
+        "machine_faults": {
+          "mean": 37.8,
+          "min": 36,
+          "max": 39,
+          "count": 5
+        },
+        "on_time_pct": {
+          "mean": 81.32234432234432,
+          "min": 66.66666666666667,
+          "max": 100.0,
+          "count": 5
+        },
+        "reworks": {
+          "mean": 2,
+          "min": 1,
+          "max": 3,
+          "count": 5
+        },
+        "shipped": {
+          "mean": 16.6,
+          "min": 11,
+          "max": 21,
+          "count": 5
+        },
+        "throughput_per_hour": {
+          "mean": 16.6,
+          "min": 11.0,
+          "max": 21.0,
+          "count": 5
+        },
+        "wip": {
+          "mean": 49.8,
+          "min": 45,
+          "max": 55,
+          "count": 5
+        }
+      }
+    },
+    {
+      "candidateVersionId": "v-65e40425dc51e50414dacf452924b81a147996e1d276016ae085a47df6d1610f",
+      "taskVersionId": "v-da5fcb165a9b4b165bc4285d76f67c483ec8cff88091e616a28f9ba59ecfebec",
+      "totalTrials": 5,
+      "validTrials": 5,
+      "metrics": {
+        "buffer_wait_seconds": {
+          "mean": 10963.6,
+          "min": 1146.0,
+          "max": 21939.0,
+          "count": 5
+        },
+        "congestion_seconds": {
+          "mean": 277.0,
+          "min": 99.0,
+          "max": 466.0,
+          "count": 5
+        },
+        "energy_kwh_estimate": {
+          "mean": 18.06945150000264,
+          "min": 9.322600000002097,
+          "max": 25.399970000001503,
+          "count": 5
+        },
+        "late_shipments": {
+          "mean": 1.6,
+          "min": 0,
+          "max": 3,
+          "count": 5
+        },
+        "machine_faults": {
+          "mean": 37.8,
+          "min": 36,
+          "max": 39,
+          "count": 5
+        },
+        "on_time_pct": {
+          "mean": 92.83181818181818,
+          "min": 81.25,
+          "max": 100.0,
+          "count": 5
+        },
+        "reworks": {
+          "mean": 2.6,
+          "min": 2,
+          "max": 4,
+          "count": 5
+        },
+        "shipped": {
+          "mean": 19.2,
+          "min": 5,
+          "max": 33,
+          "count": 5
+        },
+        "throughput_per_hour": {
+          "mean": 19.2,
+          "min": 5.0,
+          "max": 33.0,
+          "count": 5
+        },
+        "wip": {
+          "mean": 47.2,
+          "min": 33,
+          "max": 63,
+          "count": 5
+        }
+      }
+    },
+    {
+      "candidateVersionId": "v-11c9d281662e0632c44aaca3f8d546dd42037f591027d2247310ccce9f78daec",
+      "taskVersionId": "v-da5fcb165a9b4b165bc4285d76f67c483ec8cff88091e616a28f9ba59ecfebec",
+      "totalTrials": 5,
+      "validTrials": 5,
+      "metrics": {
+        "buffer_wait_seconds": {
+          "mean": 18201.8,
+          "min": 8818.0,
+          "max": 23871.0,
+          "count": 5
+        },
+        "congestion_seconds": {
+          "mean": 193.0,
+          "min": 105.0,
+          "max": 303.0,
+          "count": 5
+        },
+        "energy_kwh_estimate": {
+          "mean": 12.053472500002526,
+          "min": 7.528350000001605,
+          "max": 19.778962500003466,
+          "count": 5
+        },
+        "late_shipments": {
+          "mean": 1.8,
+          "min": 0,
+          "max": 8,
+          "count": 5
+        },
+        "machine_faults": {
+          "mean": 37.8,
+          "min": 36,
+          "max": 39,
+          "count": 5
+        },
+        "on_time_pct": {
+          "mean": 90.84249084249085,
+          "min": 61.904761904761905,
+          "max": 100.0,
+          "count": 5
+        },
+        "reworks": {
+          "mean": 1.4,
+          "min": 1,
+          "max": 2,
+          "count": 5
+        },
+        "shipped": {
+          "mean": 9.6,
+          "min": 2,
+          "max": 21,
+          "count": 5
+        },
+        "throughput_per_hour": {
+          "mean": 9.6,
+          "min": 2.0,
+          "max": 21.0,
+          "count": 5
+        },
+        "wip": {
+          "mean": 56.8,
+          "min": 45,
+          "max": 65,
+          "count": 5
+        }
+      }
+    }
+  ],
+  "trials": [
+    {
+      "id": "trial-f9d98f6eec56f1d706087e803051e57bb2a7f0f47d2f7902313d14353bedd2d2",
+      "candidateVersionId": "v-976ee98a8ce30012c93e8c15edd77b76fd990788987b60e188ca3fa54ab4ad68",
+      "instanceVersionId": "v-7b014f6e5c8663241c35ab39d3addb031cfa202d06cf79315cf94cea28073a77",
+      "repetition": 1,
+      "seed": 230837801358850,
+      "state": "succeeded",
+      "metrics": {
+        "buffer_wait_seconds": 6483.0,
+        "congestion_seconds": 303.0,
+        "energy_kwh_estimate": 19.487280000003558,
+        "late_shipments": 3,
+        "machine_faults": 38,
+        "on_time_pct": 85.0,
+        "reworks": 2,
+        "shipped": 20,
+        "throughput_per_hour": 20.0,
+        "wip": 46
+      }
+    },
+    {
+      "id": "trial-467b1e0316eaa457751c0c74300416a458d58f92717431ed6eaa8ade68f14c09",
+      "candidateVersionId": "v-976ee98a8ce30012c93e8c15edd77b76fd990788987b60e188ca3fa54ab4ad68",
+      "instanceVersionId": "v-7b014f6e5c8663241c35ab39d3addb031cfa202d06cf79315cf94cea28073a77",
+      "repetition": 2,
+      "seed": 91571808596291,
+      "state": "succeeded",
+      "metrics": {
+        "buffer_wait_seconds": 6224.0,
+        "congestion_seconds": 311.0,
+        "energy_kwh_estimate": 19.692347500003557,
+        "late_shipments": 3,
+        "machine_faults": 36,
+        "on_time_pct": 85.71428571428571,
+        "reworks": 3,
+        "shipped": 21,
+        "throughput_per_hour": 21.0,
+        "wip": 45
+      }
+    },
+    {
+      "id": "trial-45937fc64a58610a5bf8854d1ff20cf39ef501a302e2c413f65cc5daa56a6b1c",
+      "candidateVersionId": "v-976ee98a8ce30012c93e8c15edd77b76fd990788987b60e188ca3fa54ab4ad68",
+      "instanceVersionId": "v-7b014f6e5c8663241c35ab39d3addb031cfa202d06cf79315cf94cea28073a77",
+      "repetition": 3,
+      "seed": 52071338073544,
+      "state": "succeeded",
+      "metrics": {
+        "buffer_wait_seconds": 14625.0,
+        "congestion_seconds": 88.0,
+        "energy_kwh_estimate": 14.786710000003799,
+        "late_shipments": 0,
+        "machine_faults": 39,
+        "on_time_pct": 100.0,
+        "reworks": 1,
+        "shipped": 11,
+        "throughput_per_hour": 11.0,
+        "wip": 55
+      }
+    },
+    {
+      "id": "trial-77d8045298de43cb0a6b0adbb128c9fe0ff0175fd739d688e6e4981a82377202",
+      "candidateVersionId": "v-976ee98a8ce30012c93e8c15edd77b76fd990788987b60e188ca3fa54ab4ad68",
+      "instanceVersionId": "v-7b014f6e5c8663241c35ab39d3addb031cfa202d06cf79315cf94cea28073a77",
+      "repetition": 4,
+      "seed": 129573599566127,
+      "state": "succeeded",
+      "metrics": {
+        "buffer_wait_seconds": 11579.0,
+        "congestion_seconds": 165.0,
+        "energy_kwh_estimate": 16.694460000004256,
+        "late_shipments": 4,
+        "machine_faults": 38,
+        "on_time_pct": 69.23076923076923,
+        "reworks": 2,
+        "shipped": 13,
+        "throughput_per_hour": 13.0,
+        "wip": 55
+      }
+    },
+    {
+      "id": "trial-20eac77827a7f928b83fc4c57e2bb50f61992fb094aa64ec3e805c48dd59288d",
+      "candidateVersionId": "v-976ee98a8ce30012c93e8c15edd77b76fd990788987b60e188ca3fa54ab4ad68",
+      "instanceVersionId": "v-7b014f6e5c8663241c35ab39d3addb031cfa202d06cf79315cf94cea28073a77",
+      "repetition": 5,
+      "seed": 239181621056454,
+      "state": "succeeded",
+      "metrics": {
+        "buffer_wait_seconds": 8792.0,
+        "congestion_seconds": 275.0,
+        "energy_kwh_estimate": 18.337182500004015,
+        "late_shipments": 6,
+        "machine_faults": 38,
+        "on_time_pct": 66.66666666666667,
+        "reworks": 2,
+        "shipped": 18,
+        "throughput_per_hour": 18.0,
+        "wip": 48
+      }
+    },
+    {
+      "id": "trial-15711e0925e3008d1199195de566b6c1abb9bcc3c64fa033148cc46294caeb87",
+      "candidateVersionId": "v-65e40425dc51e50414dacf452924b81a147996e1d276016ae085a47df6d1610f",
+      "instanceVersionId": "v-7b014f6e5c8663241c35ab39d3addb031cfa202d06cf79315cf94cea28073a77",
+      "repetition": 1,
+      "seed": 230837801358850,
+      "state": "succeeded",
+      "metrics": {
+        "buffer_wait_seconds": 11436.0,
+        "congestion_seconds": 213.0,
+        "energy_kwh_estimate": 18.54001000000286,
+        "late_shipments": 3,
+        "machine_faults": 38,
+        "on_time_pct": 81.25,
+        "reworks": 2,
+        "shipped": 16,
+        "throughput_per_hour": 16.0,
+        "wip": 50
+      }
+    },
+    {
+      "id": "trial-6b0d4b727a342a498cc05c2567d9518ada101c64ee5e587bfc4a6eaa8d022b03",
+      "candidateVersionId": "v-65e40425dc51e50414dacf452924b81a147996e1d276016ae085a47df6d1610f",
+      "instanceVersionId": "v-7b014f6e5c8663241c35ab39d3addb031cfa202d06cf79315cf94cea28073a77",
+      "repetition": 2,
+      "seed": 91571808596291,
+      "state": "succeeded",
+      "metrics": {
+        "buffer_wait_seconds": 7094.0,
+        "congestion_seconds": 259.0,
+        "energy_kwh_estimate": 20.825877500003244,
+        "late_shipments": 2,
+        "machine_faults": 36,
+        "on_time_pct": 92.0,
+        "reworks": 3,
+        "shipped": 25,
+        "throughput_per_hour": 25.0,
+        "wip": 41
+      }
+    },
+    {
+      "id": "trial-9496cc4f3b811fdea57ab56dc5d05e6f3b39f52bf3f1f1aef7c7b643e7b0e88a",
+      "candidateVersionId": "v-65e40425dc51e50414dacf452924b81a147996e1d276016ae085a47df6d1610f",
+      "instanceVersionId": "v-7b014f6e5c8663241c35ab39d3addb031cfa202d06cf79315cf94cea28073a77",
+      "repetition": 3,
+      "seed": 52071338073544,
+      "state": "succeeded",
+      "metrics": {
+        "buffer_wait_seconds": 13203.0,
+        "congestion_seconds": 348.0,
+        "energy_kwh_estimate": 16.2588000000035,
+        "late_shipments": 0,
+        "machine_faults": 39,
+        "on_time_pct": 100.0,
+        "reworks": 2,
+        "shipped": 17,
+        "throughput_per_hour": 17.0,
+        "wip": 49
+      }
+    },
+    {
+      "id": "trial-55bbc974c73db34d72ff06e38a34a718be3e88b7dfecb73fff4edac49c9a3006",
+      "candidateVersionId": "v-65e40425dc51e50414dacf452924b81a147996e1d276016ae085a47df6d1610f",
+      "instanceVersionId": "v-7b014f6e5c8663241c35ab39d3addb031cfa202d06cf79315cf94cea28073a77",
+      "repetition": 4,
+      "seed": 129573599566127,
+      "state": "succeeded",
+      "metrics": {
+        "buffer_wait_seconds": 21939.0,
+        "congestion_seconds": 99.0,
+        "energy_kwh_estimate": 9.322600000002097,
+        "late_shipments": 0,
+        "machine_faults": 38,
+        "on_time_pct": 100.0,
+        "reworks": 2,
+        "shipped": 5,
+        "throughput_per_hour": 5.0,
+        "wip": 63
+      }
+    },
+    {
+      "id": "trial-3d65d80322f3adc8f989d77e87d97626da29c86a6f7a7de45e7a8c79852fbab1",
+      "candidateVersionId": "v-65e40425dc51e50414dacf452924b81a147996e1d276016ae085a47df6d1610f",
+      "instanceVersionId": "v-7b014f6e5c8663241c35ab39d3addb031cfa202d06cf79315cf94cea28073a77",
+      "repetition": 5,
+      "seed": 239181621056454,
+      "state": "succeeded",
+      "metrics": {
+        "buffer_wait_seconds": 1146.0,
+        "congestion_seconds": 466.0,
+        "energy_kwh_estimate": 25.399970000001503,
+        "late_shipments": 3,
+        "machine_faults": 38,
+        "on_time_pct": 90.9090909090909,
+        "reworks": 4,
+        "shipped": 33,
+        "throughput_per_hour": 33.0,
+        "wip": 33
+      }
+    },
+    {
+      "id": "trial-f7c0bf5945299ab537329a21f704cf6a87691b9453b78080b2f49db476de4a83",
+      "candidateVersionId": "v-11c9d281662e0632c44aaca3f8d546dd42037f591027d2247310ccce9f78daec",
+      "instanceVersionId": "v-7b014f6e5c8663241c35ab39d3addb031cfa202d06cf79315cf94cea28073a77",
+      "repetition": 1,
+      "seed": 230837801358850,
+      "state": "succeeded",
+      "metrics": {
+        "buffer_wait_seconds": 23871.0,
+        "congestion_seconds": 135.0,
+        "energy_kwh_estimate": 7.528350000001605,
+        "late_shipments": 0,
+        "machine_faults": 38,
+        "on_time_pct": 100.0,
+        "reworks": 1,
+        "shipped": 2,
+        "throughput_per_hour": 2.0,
+        "wip": 64
+      }
+    },
+    {
+      "id": "trial-f7dfbcf3d896f57f24090ac2d3413cc5571a8b5d8492ebbf0bc1ca2d6fa9ef17",
+      "candidateVersionId": "v-11c9d281662e0632c44aaca3f8d546dd42037f591027d2247310ccce9f78daec",
+      "instanceVersionId": "v-7b014f6e5c8663241c35ab39d3addb031cfa202d06cf79315cf94cea28073a77",
+      "repetition": 2,
+      "seed": 91571808596291,
+      "state": "succeeded",
+      "metrics": {
+        "buffer_wait_seconds": 16199.0,
+        "congestion_seconds": 204.0,
+        "energy_kwh_estimate": 14.020900000003135,
+        "late_shipments": 1,
+        "machine_faults": 36,
+        "on_time_pct": 92.3076923076923,
+        "reworks": 1,
+        "shipped": 13,
+        "throughput_per_hour": 13.0,
+        "wip": 53
+      }
+    },
+    {
+      "id": "trial-8cfa992db28d9d50812d838f72bfbd812df30a0010be8e71698ad1bfd70efc07",
+      "candidateVersionId": "v-11c9d281662e0632c44aaca3f8d546dd42037f591027d2247310ccce9f78daec",
+      "instanceVersionId": "v-7b014f6e5c8663241c35ab39d3addb031cfa202d06cf79315cf94cea28073a77",
+      "repetition": 3,
+      "seed": 52071338073544,
+      "state": "succeeded",
+      "metrics": {
+        "buffer_wait_seconds": 19112.0,
+        "congestion_seconds": 218.0,
+        "energy_kwh_estimate": 11.16130000000266,
+        "late_shipments": 0,
+        "machine_faults": 39,
+        "on_time_pct": 100.0,
+        "reworks": 1,
+        "shipped": 9,
+        "throughput_per_hour": 9.0,
+        "wip": 57
+      }
+    },
+    {
+      "id": "trial-e6a5394b733ec2de3e7ce49af4d7ae2a639c25927400f0f4d87bed86ab569b6a",
+      "candidateVersionId": "v-11c9d281662e0632c44aaca3f8d546dd42037f591027d2247310ccce9f78daec",
+      "instanceVersionId": "v-7b014f6e5c8663241c35ab39d3addb031cfa202d06cf79315cf94cea28073a77",
+      "repetition": 4,
+      "seed": 129573599566127,
+      "state": "succeeded",
+      "metrics": {
+        "buffer_wait_seconds": 23009.0,
+        "congestion_seconds": 105.0,
+        "energy_kwh_estimate": 7.777850000001761,
+        "late_shipments": 0,
+        "machine_faults": 38,
+        "on_time_pct": 100.0,
+        "reworks": 2,
+        "shipped": 3,
+        "throughput_per_hour": 3.0,
+        "wip": 65
+      }
+    },
+    {
+      "id": "trial-21ddf5640c20030519d6b29392d1148c8f7b4c3d42160103ea618f9762994cb1",
+      "candidateVersionId": "v-11c9d281662e0632c44aaca3f8d546dd42037f591027d2247310ccce9f78daec",
+      "instanceVersionId": "v-7b014f6e5c8663241c35ab39d3addb031cfa202d06cf79315cf94cea28073a77",
+      "repetition": 5,
+      "seed": 239181621056454,
+      "state": "succeeded",
+      "metrics": {
+        "buffer_wait_seconds": 8818.0,
+        "congestion_seconds": 303.0,
+        "energy_kwh_estimate": 19.778962500003466,
+        "late_shipments": 8,
+        "machine_faults": 38,
+        "on_time_pct": 61.904761904761905,
+        "reworks": 2,
+        "shipped": 21,
+        "throughput_per_hour": 21.0,
+        "wip": 45
+      }
+    }
+  ]
+}

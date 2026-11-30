@@ -1,0 +1,227 @@
+{
+  "python": "3.12.12",
+  "sqlite": "3.50.4",
+  "schemaVersion": 6,
+  "platform": "Darwin",
+  "architecture": "arm64",
+  "method": "Wall time includes opening/validating the store, projection and JSON serialization. Synthetic local temporary SQLite stores; no service calls.",
+  "cases": [
+    {
+      "runs": 1000,
+      "trials": 10000,
+      "versions": 1013,
+      "seedSeconds": 0.601,
+      "databaseBytes": 22175744,
+      "history50": {
+        "firstMs": 1.48,
+        "medianMs": 1.285,
+        "maxMs": 1.48,
+        "payloadBytes": 20356,
+        "samples": 3
+      },
+      "graph50": {
+        "firstMs": 4.465,
+        "medianMs": 4.465,
+        "maxMs": 4.851,
+        "payloadBytes": 117297,
+        "samples": 3
+      },
+      "focusedGraph": {
+        "firstMs": 1.157,
+        "medianMs": 1.157,
+        "maxMs": 1.161,
+        "payloadBytes": 3772,
+        "samples": 3
+      },
+      "focusedVersion": {
+        "firstMs": 1.182,
+        "medianMs": 1.19,
+        "maxMs": 1.386,
+        "payloadBytes": 3782,
+        "samples": 3
+      },
+      "trials50": {
+        "firstMs": 0.952,
+        "medianMs": 0.924,
+        "maxMs": 0.952,
+        "payloadBytes": 3511,
+        "samples": 3
+      },
+      "summary": {
+        "firstMs": 1.024,
+        "medianMs": 1.024,
+        "maxMs": 1.027,
+        "payloadBytes": 1529,
+        "samples": 3
+      },
+      "selectedTrial": {
+        "firstMs": 0.821,
+        "medianMs": 0.821,
+        "maxMs": 0.916,
+        "payloadBytes": 491,
+        "samples": 3
+      },
+      "versions100": {
+        "firstMs": 1.06,
+        "medianMs": 1.06,
+        "maxMs": 1.071,
+        "payloadBytes": 17222,
+        "samples": 3
+      },
+      "historyNext50": {
+        "firstMs": 1.289,
+        "medianMs": 1.224,
+        "maxMs": 1.289,
+        "payloadBytes": 20356,
+        "samples": 3
+      },
+      "fullGraphExport": {
+        "firstMs": 64.194,
+        "medianMs": 64.194,
+        "maxMs": 64.194,
+        "payloadBytes": 1518167,
+        "samples": 1
+      }
+    },
+    {
+      "runs": 10000,
+      "trials": 100000,
+      "versions": 10013,
+      "seedSeconds": 6.834,
+      "databaseBytes": 221577216,
+      "history50": {
+        "firstMs": 1.755,
+        "medianMs": 1.352,
+        "maxMs": 1.755,
+        "payloadBytes": 20358,
+        "samples": 3
+      },
+      "graph50": {
+        "firstMs": 4.718,
+        "medianMs": 4.718,
+        "maxMs": 4.745,
+        "payloadBytes": 117299,
+        "samples": 3
+      },
+      "focusedGraph": {
+        "firstMs": 1.278,
+        "medianMs": 1.201,
+        "maxMs": 1.278,
+        "payloadBytes": 3772,
+        "samples": 3
+      },
+      "focusedVersion": {
+        "firstMs": 1.168,
+        "medianMs": 1.123,
+        "maxMs": 1.168,
+        "payloadBytes": 3782,
+        "samples": 3
+      },
+      "trials50": {
+        "firstMs": 1.019,
+        "medianMs": 0.898,
+        "maxMs": 1.019,
+        "payloadBytes": 3511,
+        "samples": 3
+      },
+      "summary": {
+        "firstMs": 1.059,
+        "medianMs": 1.121,
+        "maxMs": 1.271,
+        "payloadBytes": 1529,
+        "samples": 3
+      },
+      "selectedTrial": {
+        "firstMs": 0.808,
+        "medianMs": 0.782,
+        "maxMs": 0.808,
+        "payloadBytes": 491,
+        "samples": 3
+      },
+      "versions100": {
+        "firstMs": 1.098,
+        "medianMs": 1.011,
+        "maxMs": 1.098,
+        "payloadBytes": 17225,
+        "samples": 3
+      },
+      "historyNext50": {
+        "firstMs": 1.256,
+        "medianMs": 1.265,
+        "maxMs": 1.4,
+        "payloadBytes": 20358,
+        "samples": 3
+      },
+      "fullGraphExport": {
+        "firstMs": 643.914,
+        "medianMs": 643.914,
+        "maxMs": 643.914,
+        "payloadBytes": 15162167,
+        "samples": 1
+      }
+    },
+    {
+      "runs": 1,
+      "trials": 100000,
+      "versions": 100004,
+      "seedSeconds": 8.566,
+      "databaseBytes": 245432320,
+      "history50": {
+        "firstMs": 11.495,
+        "medianMs": 11.372,
+        "maxMs": 11.495,
+        "payloadBytes": 465,
+        "samples": 3
+      },
+      "graph50": {
+        "firstMs": 131.676,
+        "medianMs": 129.946,
+        "maxMs": 131.676,
+        "payloadBytes": 56867,
+        "samples": 3
+      },
+      "focusedGraph": {
+        "firstMs": 140.368,
+        "medianMs": 140.922,
+        "maxMs": 142.76,
+        "payloadBytes": 56891,
+        "samples": 3
+      },
+      "focusedVersion": {
+        "firstMs": 140.479,
+        "medianMs": 140.735,
+        "maxMs": 141.754,
+        "payloadBytes": 56901,
+        "samples": 3
+      },
+      "trials50": {
+        "firstMs": 1.472,
+        "medianMs": 1.275,
+        "maxMs": 1.472,
+        "payloadBytes": 17457,
+        "samples": 3
+      },
+      "summary": {
+        "firstMs": 141.892,
+        "medianMs": 141.892,
+        "maxMs": 147.12,
+        "payloadBytes": 11979,
+        "samples": 3
+      },
+      "selectedTrial": {
+        "firstMs": 1.071,
+        "medianMs": 0.9,
+        "maxMs": 1.071,
+        "payloadBytes": 491,
+        "samples": 3
+      },
+      "versions100": {
+        "firstMs": 3.657,
+        "medianMs": 3.657,
+        "maxMs": 3.733,
+        "payloadBytes": 33233,
+        "samples": 3
+      }
+    }
+  ]
+}

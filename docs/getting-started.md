@@ -2,7 +2,25 @@
 
 Which search algorithm puts the right help article first? In this tutorial you will run two Python ranking functions over the same six articles and five labeled questions, then use one question to explain the difference in their scores. Both functions run locally.
 
-## Review the comparison
+## Run the bundled starter from the development checkout
+
+After [installing the checkout](installation.md), run this command from its root:
+
+```sh
+uv run optpilot demo ./my-first-experiment
+```
+
+This creates a project, reviews its `compare-rankers` study and runs 10 trials. The summary should report `succeeded`, 10 completed trials, word count's mean reciprocal rank of `0.7667` and BM25's mean of `1.0000`. No model API or container service is involved.
+
+Use the `experiment detail` command printed at the end to inspect the complete retained result. Copy its run ID exactly and keep the `--project` path. The created directory contains the manifest, article data, two ranking programs and the grader. Edit a ranker and rerun `demo` on the same directory to record a new comparison without discarding earlier runs.
+
+To create the project without executing it, use `uv run optpilot init ./another-experiment` with a new or empty directory.
+
+**Version note:** `init` and `demo` are development features, not commands in the published Core 0.2.0 package. The explicit workflow below works with 0.2.0 and shows the review and execution steps separately.
+
+## Manual workflow for Core 0.2.0
+
+### Review the comparison
 
 [Install Core from the checkout](installation.md) and start in its root directory. Change into the test fixture and validate its manifest.
 
@@ -21,7 +39,7 @@ uv run optpilot experiment review --suite help-questions \
 
 Find `plannedTrials` in the JSON. The two candidates each run once on all five questions, giving **10 trials**. The `id` beginning with `study-` identifies this review. It pins the selected versions, including the grader and its declared files. Later edits to the working project can be evaluated under a new review.
 
-## Run the reviewed versions
+### Run the reviewed versions
 
 Replace `REVIEW_ID` with the full `id` from the review. Give this run a name so you can reopen it later.
 

@@ -1,0 +1,139 @@
+{
+  "python": "3.12.12",
+  "sqlite": "3.50.4",
+  "platform": "Darwin",
+  "architecture": "arm64",
+  "method": "Wall time includes opening/validating the store, projection and JSON serialization. Synthetic local temporary SQLite stores; no service calls.",
+  "cases": [
+    {
+      "runs": 1000,
+      "trials": 10000,
+      "versions": 1013,
+      "seedSeconds": 0.16,
+      "history50": {
+        "firstMs": 1.862,
+        "medianMs": 1.609,
+        "maxMs": 1.862,
+        "payloadBytes": 20356,
+        "samples": 3
+      },
+      "graph50": {
+        "firstMs": 7.008,
+        "medianMs": 7.008,
+        "maxMs": 7.534,
+        "payloadBytes": 117297,
+        "samples": 3
+      },
+      "focusedGraph": {
+        "firstMs": 1.092,
+        "medianMs": 1.026,
+        "maxMs": 1.092,
+        "payloadBytes": 3772,
+        "samples": 3
+      },
+      "trials50": {
+        "firstMs": 0.772,
+        "medianMs": 0.803,
+        "maxMs": 0.83,
+        "payloadBytes": 3511,
+        "samples": 3
+      },
+      "historyNext50": {
+        "firstMs": 1.421,
+        "medianMs": 1.385,
+        "maxMs": 1.421,
+        "payloadBytes": 20356,
+        "samples": 3
+      },
+      "fullGraphExport": {
+        "firstMs": 63.616,
+        "medianMs": 63.616,
+        "maxMs": 63.616,
+        "payloadBytes": 1518167,
+        "samples": 1
+      }
+    },
+    {
+      "runs": 10000,
+      "trials": 100000,
+      "versions": 10013,
+      "seedSeconds": 1.704,
+      "history50": {
+        "firstMs": 1.914,
+        "medianMs": 1.731,
+        "maxMs": 1.914,
+        "payloadBytes": 20358,
+        "samples": 3
+      },
+      "graph50": {
+        "firstMs": 7.131,
+        "medianMs": 7.415,
+        "maxMs": 7.581,
+        "payloadBytes": 117299,
+        "samples": 3
+      },
+      "focusedGraph": {
+        "firstMs": 1.345,
+        "medianMs": 1.164,
+        "maxMs": 1.345,
+        "payloadBytes": 3772,
+        "samples": 3
+      },
+      "trials50": {
+        "firstMs": 0.78,
+        "medianMs": 0.78,
+        "maxMs": 0.812,
+        "payloadBytes": 3511,
+        "samples": 3
+      },
+      "historyNext50": {
+        "firstMs": 1.447,
+        "medianMs": 1.388,
+        "maxMs": 1.447,
+        "payloadBytes": 20358,
+        "samples": 3
+      },
+      "fullGraphExport": {
+        "firstMs": 708.227,
+        "medianMs": 708.227,
+        "maxMs": 708.227,
+        "payloadBytes": 15162167,
+        "samples": 1
+      }
+    },
+    {
+      "runs": 1,
+      "trials": 100000,
+      "versions": 100004,
+      "seedSeconds": 2.906,
+      "history50": {
+        "firstMs": 167.544,
+        "medianMs": 167.808,
+        "maxMs": 169.923,
+        "payloadBytes": 465,
+        "samples": 3
+      },
+      "graph50": {
+        "firstMs": 1087.573,
+        "medianMs": 1080.751,
+        "maxMs": 1087.573,
+        "payloadBytes": 56868,
+        "samples": 3
+      },
+      "focusedGraph": {
+        "firstMs": 1020.913,
+        "medianMs": 1016.932,
+        "maxMs": 1020.913,
+        "payloadBytes": 56892,
+        "samples": 3
+      },
+      "trials50": {
+        "firstMs": 1.279,
+        "medianMs": 0.993,
+        "maxMs": 1.279,
+        "payloadBytes": 17457,
+        "samples": 3
+      }
+    }
+  ]
+}

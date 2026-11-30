@@ -1,0 +1,218 @@
+{
+  "schema": "optpilot.case-study-evidence.v1",
+  "kind": "local-development-verification",
+  "runId": "run-523ded94-f40f-42b4-84b9-508068ca0932",
+  "reviewId": "study-7e680208209c401f40b9e53d2712607278bac6b89709af4bb77d93e848f9563b",
+  "state": "succeeded",
+  "completedTrials": 10,
+  "plannedTrials": 10,
+  "studySeed": 0,
+  "repetitions": 1,
+  "rawResultSha256": "5cc5a17998718d95960602a3c358315f95c3bb1938d5676038a332a00ed675d9",
+  "manifestSha256": "085f62db8da00c7a69bbec9a05fcb1823a000b490be9e5b86e8c2baf56021570",
+  "sourceFilesSha256": {
+    "bm25.py": "cacf5f9c040f91105b91417b7287d3b61f8d04b4752c69058f009ebab7ce756e",
+    "documents.json": "d6f51db75d1286d7dbf1c4e47d9dc269e2521e0d31f8a3b65ff0144c69fafa0e",
+    "grading.py": "adb99ff1b8da21a3565161c5d3271aa56963e0268316c2f3fc9dc330b61b8275",
+    "word_count.py": "6ece93831680bc771532c03e9981453cc00fd5c308ec520302e8f659f4fd392f"
+  },
+  "runtime": {
+    "core": {
+      "delivery": "bundled-worker",
+      "version": "0.2.0",
+      "workerSha256": "1693619b5ad19fee48db87b15b646a9f2be7c180f4f8d66633183ba729212306"
+    },
+    "python": {
+      "implementation": "CPython",
+      "version": "3.12.12"
+    },
+    "platform": {
+      "machine": "arm64",
+      "release": "25.5.0",
+      "system": "Darwin"
+    },
+    "dependencies": {
+      "incomplete": false,
+      "limit": 256,
+      "scope": "installed-distribution-metadata",
+      "versions": {
+        "attrs": "26.1.0",
+        "jsonschema": "4.26.0",
+        "jsonschema-specifications": "2025.9.1",
+        "optpilot": "0.2.0",
+        "pyyaml": "6.0.3",
+        "referencing": "0.37.0",
+        "rpds-py": "2026.5.1",
+        "typing-extensions": "4.15.0"
+      }
+    }
+  },
+  "candidateNames": {
+    "v-811dc81c16f4ab9de22e19682895ff209c277f5a497e11e8072d6b075acd53ef": "Word count",
+    "v-d3c6933d71acc0b36bc038057d476f484132fa84a10ac4b2ce5e3d6129d01406": "BM25"
+  },
+  "aggregates": [
+    {
+      "candidateVersionId": "v-811dc81c16f4ab9de22e19682895ff209c277f5a497e11e8072d6b075acd53ef",
+      "taskVersionId": "v-f1a0cb1dee4c25832be83a138ff2ec652265e00a12bcf2e5647d57de6e4f9862",
+      "totalTrials": 5,
+      "validTrials": 5,
+      "metrics": {
+        "reciprocal_rank": {
+          "mean": 0.7666666666666666,
+          "min": 0.3333333333333333,
+          "max": 1.0,
+          "count": 5
+        },
+        "top_one": {
+          "mean": 0.6,
+          "min": 0,
+          "max": 1,
+          "count": 5
+        }
+      }
+    },
+    {
+      "candidateVersionId": "v-d3c6933d71acc0b36bc038057d476f484132fa84a10ac4b2ce5e3d6129d01406",
+      "taskVersionId": "v-f1a0cb1dee4c25832be83a138ff2ec652265e00a12bcf2e5647d57de6e4f9862",
+      "totalTrials": 5,
+      "validTrials": 5,
+      "metrics": {
+        "reciprocal_rank": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0,
+          "count": 5
+        },
+        "top_one": {
+          "mean": 1,
+          "min": 1,
+          "max": 1,
+          "count": 5
+        }
+      }
+    }
+  ],
+  "trials": [
+    {
+      "id": "trial-ad8f4496301bd3c753ebf21b0cbe7898710a5727e9f3aeea6bfda6d3034a4659",
+      "candidateVersionId": "v-811dc81c16f4ab9de22e19682895ff209c277f5a497e11e8072d6b075acd53ef",
+      "instanceVersionId": "v-63af4a68b0e197837cf74f405540d75abc5d9ff83682bc01f0054740b28235d4",
+      "repetition": 1,
+      "seed": 152080653695475,
+      "state": "succeeded",
+      "metrics": {
+        "reciprocal_rank": 1.0,
+        "top_one": 1
+      }
+    },
+    {
+      "id": "trial-5080a4fc080e3d9f6d8e4becd812208dac459083c5bf3a3de0602d3a575b1ea7",
+      "candidateVersionId": "v-811dc81c16f4ab9de22e19682895ff209c277f5a497e11e8072d6b075acd53ef",
+      "instanceVersionId": "v-6d449619e7805d1eef1f7ec85cf990b6381ebe709438f4f6fe46a9e912e351e0",
+      "repetition": 1,
+      "seed": 3356746556582,
+      "state": "succeeded",
+      "metrics": {
+        "reciprocal_rank": 0.3333333333333333,
+        "top_one": 0
+      }
+    },
+    {
+      "id": "trial-78f2c0d92989688a836e4e5b2dd271c83357203f02e68e2b48a198ded5cfa199",
+      "candidateVersionId": "v-811dc81c16f4ab9de22e19682895ff209c277f5a497e11e8072d6b075acd53ef",
+      "instanceVersionId": "v-c63e47ed97ff9388197750ae9b815874232ab5e6fe8d9e1ce57be4e04ea6fbc3",
+      "repetition": 1,
+      "seed": 211864589197125,
+      "state": "succeeded",
+      "metrics": {
+        "reciprocal_rank": 1.0,
+        "top_one": 1
+      }
+    },
+    {
+      "id": "trial-76759f737a8a41b90edbc52c0068e9242f2ec678b53f110c328dfb3a6e32ee11",
+      "candidateVersionId": "v-811dc81c16f4ab9de22e19682895ff209c277f5a497e11e8072d6b075acd53ef",
+      "instanceVersionId": "v-b5679231843fc12bbbd37ff07575ef510535efa49ffcb4ed70ec13ac8363bb9e",
+      "repetition": 1,
+      "seed": 74095951287475,
+      "state": "succeeded",
+      "metrics": {
+        "reciprocal_rank": 0.5,
+        "top_one": 0
+      }
+    },
+    {
+      "id": "trial-240ef3ca33eb36ec04a9d6733c40c13f7ec3ceadd7a2bb8905a0bda41914eaea",
+      "candidateVersionId": "v-811dc81c16f4ab9de22e19682895ff209c277f5a497e11e8072d6b075acd53ef",
+      "instanceVersionId": "v-fd4c62aebaba560ba077051982c3e637e88e96d9470f206e0b6e22a0b2acb888",
+      "repetition": 1,
+      "seed": 176272335258369,
+      "state": "succeeded",
+      "metrics": {
+        "reciprocal_rank": 1.0,
+        "top_one": 1
+      }
+    },
+    {
+      "id": "trial-f422ef9159ffdeafce84cefbb7038b6070ae6137ef62b555e4840b4efeab17bf",
+      "candidateVersionId": "v-d3c6933d71acc0b36bc038057d476f484132fa84a10ac4b2ce5e3d6129d01406",
+      "instanceVersionId": "v-63af4a68b0e197837cf74f405540d75abc5d9ff83682bc01f0054740b28235d4",
+      "repetition": 1,
+      "seed": 152080653695475,
+      "state": "succeeded",
+      "metrics": {
+        "reciprocal_rank": 1.0,
+        "top_one": 1
+      }
+    },
+    {
+      "id": "trial-4d3413585305a8d120aaf3f0bcfc7ceb7da9f12b783dcf9fc908862ec4542cfa",
+      "candidateVersionId": "v-d3c6933d71acc0b36bc038057d476f484132fa84a10ac4b2ce5e3d6129d01406",
+      "instanceVersionId": "v-6d449619e7805d1eef1f7ec85cf990b6381ebe709438f4f6fe46a9e912e351e0",
+      "repetition": 1,
+      "seed": 3356746556582,
+      "state": "succeeded",
+      "metrics": {
+        "reciprocal_rank": 1.0,
+        "top_one": 1
+      }
+    },
+    {
+      "id": "trial-4b325ae8c9727788e6a36828672e9461b15d8624ced82b12b0027bf056358955",
+      "candidateVersionId": "v-d3c6933d71acc0b36bc038057d476f484132fa84a10ac4b2ce5e3d6129d01406",
+      "instanceVersionId": "v-c63e47ed97ff9388197750ae9b815874232ab5e6fe8d9e1ce57be4e04ea6fbc3",
+      "repetition": 1,
+      "seed": 211864589197125,
+      "state": "succeeded",
+      "metrics": {
+        "reciprocal_rank": 1.0,
+        "top_one": 1
+      }
+    },
+    {
+      "id": "trial-e09a8473e2c7bbf28cc7d7eb319be6a1d95fa98e2c0cc7376bc43ac4dbb813fd",
+      "candidateVersionId": "v-d3c6933d71acc0b36bc038057d476f484132fa84a10ac4b2ce5e3d6129d01406",
+      "instanceVersionId": "v-b5679231843fc12bbbd37ff07575ef510535efa49ffcb4ed70ec13ac8363bb9e",
+      "repetition": 1,
+      "seed": 74095951287475,
+      "state": "succeeded",
+      "metrics": {
+        "reciprocal_rank": 1.0,
+        "top_one": 1
+      }
+    },
+    {
+      "id": "trial-5772ff81c2ea868fe14a255fce1a42d2325129ac21c59ea8f09153d73cef42f5",
+      "candidateVersionId": "v-d3c6933d71acc0b36bc038057d476f484132fa84a10ac4b2ce5e3d6129d01406",
+      "instanceVersionId": "v-fd4c62aebaba560ba077051982c3e637e88e96d9470f206e0b6e22a0b2acb888",
+      "repetition": 1,
+      "seed": 176272335258369,
+      "state": "succeeded",
+      "metrics": {
+        "reciprocal_rank": 1.0,
+        "top_one": 1
+      }
+    }
+  ]
+}

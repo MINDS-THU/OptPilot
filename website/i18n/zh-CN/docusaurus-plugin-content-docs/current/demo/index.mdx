@@ -1,8 +1,82 @@
 ---
-title: OptPilot 桌面客户端
-description: 在 OptPilot 桌面客户端中管理项目文件、比较方案版本和查看评测结果。
+title: 下载 OptPilot 桌面客户端
+description: 在 macOS、Windows 或 Linux 安装 OptPilot，校验下载文件并打开内置示例。
 ---
 
-OptPilot 桌面客户端把项目文件、助手对话和评测结果放在同一个本地工作区。你可以从项目关系图查看评测用了哪些版本，在同一组任务实例上比较候选方案，再找到产生某项评分的具体试验。需要分析结果或修改方案时，可以把试验证据附到助手对话中。
+OptPilot Desktop 把项目文件、助手对话和评测结果放在同一个本地工作区。你可以检查比较所用的版本，打开产生某项评分的具体试验，并在需要分析结果或修改方案时，把证据附到助手对话中。
 
-[下载 OptPilot 桌面客户端](https://github.com/MINDS-THU/OptPilot/releases/latest)，支持 macOS（Apple 芯片）、Windows（x64）和 Linux（x64）。
+[下载最新发行版](https://github.com/MINDS-THU/OptPilot/releases/latest) · [运行第一个实验](../start.mdx)
+
+## 选择安装包
+
+当前发布的 Desktop 版本为 **0.2.0**。以下文件名对应此版本；平台相关变化以发行说明为准。
+
+| 平台 | 0.2.0 安装包 | 安装方式 |
+| --- | --- | --- |
+| macOS，Apple 芯片 | `OptPilot-0.2.0-macOS-arm64.dmg` | 打开磁盘映像，将 OptPilot 拖入 Applications。 |
+| Windows，x64 | `OptPilot-0.2.0-Windows-x64.exe` | 运行安装程序，按提示操作。 |
+| Linux，x64 | `OptPilot-0.2.0-Linux-x64.AppImage` | 赋予文件执行权限后启动。 |
+| Debian/Ubuntu，x64 | `OptPilot-0.2.0-Linux-x64.deb` | 使用软件包管理器安装。 |
+
+0.2.0 未提供 Intel Mac 或 ARM Windows/Linux 安装包。[Python Core（英文安装指南）](https://minds-thu.github.io/OptPilot/reference/installation/)可单独安装。
+
+启动 Linux AppImage：
+
+```sh
+chmod +x OptPilot-0.2.0-Linux-x64.AppImage
+./OptPilot-0.2.0-Linux-x64.AppImage
+```
+
+在 Debian/Ubuntu 的下载目录中安装：
+
+```sh
+sudo apt install ./OptPilot-0.2.0-Linux-x64.deb
+```
+
+## 校验下载文件
+
+从**同一发行版**下载 `SHA256SUMS.txt`，将安装包对应的条目与本地计算的哈希值比较。
+
+macOS：
+
+```sh
+shasum -a 256 OptPilot-0.2.0-macOS-arm64.dmg
+```
+
+Linux：
+
+```sh
+sha256sum OptPilot-0.2.0-Linux-x64.AppImage
+```
+
+Windows PowerShell：
+
+```powershell
+Get-FileHash .\OptPilot-0.2.0-Windows-x64.exe -Algorithm SHA256
+```
+
+哈希一致说明文件与发行资产一致，不能代替发布者签名，也不能代替你对软件来源的信任判断。
+
+## 签名状态与首次启动
+
+macOS 0.2.0 安装包使用 **ad hoc 签名**，尚未完成 Apple 公证。若 macOS 阻止打开已校验且你决定信任的应用，请参照 [Apple 的打开应用说明](https://support.apple.com/en-us/102445#openanyway)。不要全局关闭 Gatekeeper。
+
+Windows 0.2.0 安装包**尚未签名**，因此系统可能显示未知发布者或信誉提示。决定继续安装前，请核对发行来源和文件哈希。
+
+Desktop 自带托管 Python 及 Asteria 工厂示例所需依赖。在欢迎页面打开该示例，即可查看已保存的比较，无需配置助手。其他项目可以在设置中选用自己的 Python 解释器。内置 Asteria 查看器独立使用托管运行环境，不受该选择影响。
+
+## 界面语言与源码范围
+
+0.2.0 界面为中文。**中英文切换功能仍在开发中**，当前安装包尚不包含此功能。网站已提供中英文指南。
+
+Core 源码以 [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) 许可公开。Desktop 是在私有仓库中开发的闭源客户端。Core 许可和随附第三方声明适用于各自组件，不适用于 Desktop 客户端源码。
+
+## 故障排查
+
+- **架构不匹配：** 下载前核对平台表。
+- **AppImage 无法启动：** 确认执行权限，查看系统错误信息。若发行版无法运行 AppImage，可在兼容系统上使用 Debian 安装包。
+- **Python 报错：** 先使用托管 Python。使用自定义解释器时，检查项目依赖和 Python 版本。
+- **0.2.0 找不到英文设置：** 这是预期行为；语言切换尚未发布。
+- **运行失败：** 重试前先检查试验错误及执行器配置。
+
+参见[首次运行指南](../start.mdx)和[支持说明](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md)。报告问题时请提供安装包文件名、操作系统与架构、版本及已脱敏的错误信息，不要公开 API 密钥或整个设置目录。

@@ -1,29 +1,50 @@
 # Install OptPilot
 
-These guides use OptPilot Core 0.2.0. Clone the repository to follow tutorials that use files from the checkout.
+Choose the public Python Core for scripts and custom experiments, or [Desktop](https://minds-thu.github.io/OptPilot/docs/demo) for a graphical workspace. Core is Apache-2.0 licensed; Desktop is a separately distributed closed-source client.
 
-## Install Core
+## Development checkout: new first-run commands
 
-You need Git, Python 3.10 or newer, and uv. The checkout includes the project files used in the tutorials. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
+You need Git, Python 3.10 or newer and [uv](https://docs.astral.sh/uv/getting-started/installation/). Installing dependencies requires internet access; the bundled document-search experiment itself runs offline.
 
 ```sh
 git clone https://github.com/MINDS-THU/OptPilot.git
 cd OptPilot
 uv sync
 uv run optpilot --help
+uv run optpilot demo ./my-first-experiment
 ```
 
-The help lists `experiment`, `validate` and `schema`. Run `uv run optpilot --version` to check the installed Core version. In a Python virtual environment managed with pip, `python -m pip install .` from the checkout installs the same CLI as `optpilot`.
+The `init` and `demo` commands are new in the development checkout. They are **not in the published 0.2.0 package**. Run commands with `uv run` from the checkout so they use its environment. An existing installation elsewhere on your PATH may still be 0.2.0.
 
-You can now [compare two local document rankers](getting-started.md). The rankers and grading inputs are included in the checkout and run without a model account.
+The demo runs two local rankers on five shared questions and keeps the evidence in the created project. It needs no model account, API key or Docker. [Inspect the first result](getting-started.md)
 
-Install the 0.2 series CLI in an existing virtual environment with `python -m pip install "optpilot>=0.2,<0.3"`. [PyPI package](https://pypi.org/project/optpilot/)
+## Published Core 0.2.0
+
+Install in a Python virtual environment:
+
+```sh
+python -m pip install "optpilot==0.2.0"
+optpilot --version
+optpilot --help
+```
+
+The released CLI supports `experiment`, `validate` and `schema`. The [manual first-experiment workflow](getting-started.md#manual-workflow-for-core-020) uses commands available in that release and project files from a source checkout. [PyPI package](https://pypi.org/project/optpilot/)
+
+Do not assume a command shown in the development documentation exists in an installed release. Check command help and [release notes](https://github.com/MINDS-THU/OptPilot/blob/main/CHANGELOG.md) when versions differ.
+
+## Desktop installers
+
+[Download the current release](https://github.com/MINDS-THU/OptPilot/releases/latest) for macOS Apple Silicon, Windows x64 or Linux x64. Desktop 0.2.0 includes a managed Python runtime; installing Core separately is not required for the bundled example.
+
+Read the platform instructions and signing status before installing: [English](https://minds-thu.github.io/OptPilot/docs/demo) · [中文](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo). English/Chinese language selection is a development feature and is not included in the 0.2.0 installer.
 
 ## Requirements for other workflows
 
 | Workflow | What to prepare |
 | --- | --- |
 | Simulated display calibration | A macOS or Linux shell and the Core checkout. The bundled driver uses a POSIX file lock and starts the simulated instrument locally. [Resource tutorial](resource-tutorial.md) |
-| Harbor agent evaluation | A working Harbor executable, Docker, and the credentials required by your chosen agent and model. Hosted model calls can incur provider charges. [Execution options](capabilities.md) |
+| Harbor agent evaluation | A working Harbor executable, Docker and credentials required by your chosen agent/model. Hosted calls may incur provider charges. [Execution options](capabilities.md) |
 | Native grading on another machine | A reachable POSIX SSH host, a verified host key, non-interactive login, and Python with the grader's dependencies on that host. [Operations](operations.md) |
-| Project-specific dependencies | Check the project setup instructions for any simulator libraries, solvers or model credentials its grader or generator requires. |
+| Project-specific dependencies | Check the project's setup instructions for simulator libraries, solvers or model credentials its grader or generator requires. |
+
+Native graders execute project code with the permissions of their runtime. Use trusted projects and appropriate isolation. For setup failures or version mismatches, see [troubleshooting](troubleshooting.md).

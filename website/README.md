@@ -22,6 +22,7 @@ The default site URL is `http://localhost:3000/OptPilot/`. Use
 - `static/media/` contains the demo recording, poster and English and Chinese captions.
 - `content/docs/intro.mdx` and `src/components/OverviewPage/` explain the experiment model.
 - `content/docs/demo/` describes the Desktop client and links to public releases.
+- `content/docs/start.mdx` provides the first-run path; its Chinese counterpart lives under `i18n/zh-CN/docusaurus-plugin-content-docs/current/`.
 - `content/blog/` contains engineering notes.
 - `i18n/zh-CN/` contains Chinese pages and interface strings.
 
@@ -43,3 +44,11 @@ The build writes both locales to `build/`. The
 [Pages workflow](../.github/workflows/docs.yml) combines that directory with a
 strict MkDocs build. Set `SITE_URL` and `SITE_BASE_URL` when serving the
 combined build from a different host or path.
+
+After combining both outputs, check navigation, anchors and assets from the repository root:
+
+```sh
+uv run python scripts/check_site_links.py site --base-path /OptPilot/
+```
+
+Label development-only commands and Desktop features explicitly until the corresponding release is published. Core's Apache-2.0 license does not apply to the separately developed Desktop client. Verify installer filenames, signing state and checksum availability against the actual release assets when updating download instructions.

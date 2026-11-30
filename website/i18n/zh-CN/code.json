@@ -258,11 +258,11 @@
     "description": "The ARIA label for hamburger menu button of mobile navigation"
   },
   "theme.navbar.mobileDropdown.collapseButton.expandAriaLabel": {
-    "message": "Expand the dropdown",
+    "message": "展开下拉菜单",
     "description": "The ARIA label of the button to expand the mobile dropdown navbar item"
   },
   "theme.navbar.mobileDropdown.collapseButton.collapseAriaLabel": {
-    "message": "Collapse the dropdown",
+    "message": "收起下拉菜单",
     "description": "The ARIA label of the button to collapse the mobile dropdown navbar item"
   },
   "theme.docs.sidebar.expandButtonTitle": {
@@ -345,10 +345,10 @@
     "message": "新方案改进了什么？"
   },
   "homepage.hero.lead": {
-    "message": "OptPilot 是用于迭代优化的开源框架。你可以在相同条件下比较不同策略、程序或参数，再用每次试验留下的证据决定下一步怎么改。"
+    "message": "OptPilot Core 是用于迭代优化的开源 Python 库和命令行工具。在相同条件下比较策略、程序或参数，再检查每个分数背后的证据。"
   },
   "homepage.hero.getStarted": {
-    "message": "运行第一个实验（英文）"
+    "message": "运行第一个实验"
   },
   "homepage.workflow.title": {
     "message": "从基线方案到下一轮评测"
@@ -405,6 +405,6 @@
     "message": "OptPilot 指南"
   },
   "overview.next.start": {
-    "message": "运行一次本地比较（英文）"
+    "message": "运行一次本地比较"
   }
 }

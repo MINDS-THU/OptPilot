@@ -1,0 +1,54 @@
+---
+title: 运行第一个实验
+description: 选择 Desktop 或 Core，运行一次本地比较并检查证据，无需模型账号。
+---
+
+从一组能解释清楚的比较开始。文档检索示例使用两个排序算法，对六篇文章和五个带标签的问题进行评测。不需要模型账号、API 密钥或 Docker。
+
+## Core：运行离线示例
+
+以下命令适用于**开发分支**。当前发布的 Core 0.2.0 尚不包含 `init` 或 `demo`。
+
+安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)、Git 和 Python 3.10+，然后运行：
+
+```sh
+git clone https://github.com/MINDS-THU/OptPilot.git
+cd OptPilot
+uv sync
+uv run optpilot demo ./my-first-experiment
+```
+
+安装依赖需要联网，实验本身在本地运行。该命令会创建可编辑的项目，审阅输入版本并执行 10 次试验。
+
+| 候选方案 | 有效评分试验 | 平均倒数排名 |
+| --- | ---: | ---: |
+| 词频排序 | 5 / 5 | 0.7667 |
+| BM25 | 5 / 5 | 1.0000 |
+
+摘要会给出运行 ID 和查看证据的命令。对于问题 *how can I change files without changing the original?*，词频排序将目标文章排在第三位，BM25 将它排在第一位。每次试验都会保留这项差异的证据。
+
+修改 `my-first-experiment` 中的排序程序后，再次执行相同命令。此前的比较保留在该目录下的 `.optpilot/experiments` 中。这五个问题用于说明工作流程，不能作为一般检索质量的基准。
+
+使用已发布的 0.2.0 CLI 时，请参照[手动运行指南（英文）](https://minds-thu.github.io/OptPilot/reference/getting-started/#manual-workflow-for-core-020)。[技术指南（英文）](https://minds-thu.github.io/OptPilot/reference/getting-started/)分别解释了审阅和执行步骤。
+
+## Desktop：查看内置工厂示例
+
+1. 按操作系统[下载并安装桌面客户端](./demo/index.mdx)。
+2. 在欢迎页面打开内置的 Asteria 工厂示例。
+3. 查看已保存的比较，再打开单次试验，沿着指标查看证据。该示例在模拟工厂中比较调度策略，项目文件和记录的结果可作为探索的起点。
+4. 需要测试改动时，运行一轮新的比较；需要协助编辑或分析项目时，再连接助手。
+
+Desktop 0.2.0 自带托管 Python 和 Asteria 所需依赖。查看示例和运行仿真不需要模型账号。配置助手可能需要服务商凭据，并产生相应费用。
+
+Desktop 0.2.0 的界面为中文。中英文切换功能仍在开发中，将随之后的安装包提供。网站的语言选择器仅切换网站指南，两者相互独立。
+
+## 遇到问题时
+
+- **找不到 `demo` 命令：** 在开发分支根目录使用 `uv run`，或按 0.2.0 手动流程操作。
+- **`init` 提示目录非空：** 选择新的空目录。重复运行已有示例时使用 `demo`。
+- **系统阻止打开安装包：** 校验下载文件，阅读[平台签名说明](./demo/index.mdx)，不要全局关闭系统保护。
+- **试验失败或缺少评分：** 比较均值前，先检查试验错误及有效试验数量。
+
+更多帮助：[故障排查（英文）](https://minds-thu.github.io/OptPilot/reference/troubleshooting/) · [支持说明](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md) · [提交问题](https://github.com/MINDS-THU/OptPilot/issues)
+
+Core 源码以 Apache-2.0 许可公开。Desktop 源码在私有仓库中开发，不适用 Core 的源码许可。

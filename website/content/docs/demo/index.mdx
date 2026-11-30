@@ -1,8 +1,82 @@
 ---
-title: OptPilot Desktop
-description: Work with project files, compare candidate versions, and inspect evaluation results in OptPilot Desktop.
+title: Download OptPilot Desktop
+description: Install OptPilot Desktop on macOS, Windows or Linux, verify your download and open the bundled example.
 ---
 
-OptPilot Desktop brings project files, assistant conversations and evaluation results into one local workspace. Use the project graph to see which versions an evaluation used, compare candidates on the same cases and trace a score to the trial that produced it. Attach trial evidence to an assistant conversation when you want to investigate a result or revise a candidate.
+OptPilot Desktop brings project files, assistant conversations and evaluation results into a local workspace. Inspect the versions used by a comparison, open the trial behind a score, and attach evidence to an assistant conversation when you want to investigate or revise a candidate.
 
-[Download OptPilot Desktop](https://github.com/MINDS-THU/OptPilot/releases/latest) for macOS (Apple Silicon), Windows (x64), or Linux (x64).
+[Download the latest release](https://github.com/MINDS-THU/OptPilot/releases/latest) · [Run your first experiment](../start.mdx)
+
+## Choose an installer
+
+The current published Desktop release is **0.2.0**. These filenames refer to that release; use its release notes for platform-specific updates.
+
+| Platform | 0.2.0 asset | Installation |
+| --- | --- | --- |
+| macOS, Apple Silicon | `OptPilot-0.2.0-macOS-arm64.dmg` | Open the disk image and drag OptPilot to Applications. |
+| Windows, x64 | `OptPilot-0.2.0-Windows-x64.exe` | Run the installer and follow its prompts. |
+| Linux, x64 | `OptPilot-0.2.0-Linux-x64.AppImage` | Make the file executable, then launch it. |
+| Debian/Ubuntu, x64 | `OptPilot-0.2.0-Linux-x64.deb` | Install the package using your package manager. |
+
+Intel macOS and ARM Windows/Linux installers are not listed in 0.2.0. The public [Python Core](https://minds-thu.github.io/OptPilot/reference/installation/) is available separately.
+
+For the Linux AppImage:
+
+```sh
+chmod +x OptPilot-0.2.0-Linux-x64.AppImage
+./OptPilot-0.2.0-Linux-x64.AppImage
+```
+
+For Debian/Ubuntu, from the download directory:
+
+```sh
+sudo apt install ./OptPilot-0.2.0-Linux-x64.deb
+```
+
+## Verify the download
+
+Download `SHA256SUMS.txt` from the **same release** and compare the entry for your installer with a locally calculated hash.
+
+macOS:
+
+```sh
+shasum -a 256 OptPilot-0.2.0-macOS-arm64.dmg
+```
+
+Linux:
+
+```sh
+sha256sum OptPilot-0.2.0-Linux-x64.AppImage
+```
+
+Windows PowerShell:
+
+```powershell
+Get-FileHash .\OptPilot-0.2.0-Windows-x64.exe -Algorithm SHA256
+```
+
+A matching hash checks that your file matches the release asset. It does not replace publisher signing or a decision to trust the software.
+
+## Signing and first launch
+
+The 0.2.0 macOS package is **ad hoc signed**; Apple notarization is pending. If macOS blocks a download you have verified and chosen to trust, follow [Apple's instructions for opening an app](https://support.apple.com/en-us/102445#openanyway). Do not disable Gatekeeper globally.
+
+The 0.2.0 Windows installer is **unsigned**, so Windows may display an unknown-publisher or reputation warning. Check the release source and file hash before deciding whether to proceed.
+
+Desktop includes a managed Python runtime and the dependencies for the Asteria factory example. Open that example from the welcome screen to inspect saved comparisons without configuring an assistant. You can choose your own Python interpreter in Desktop settings for other projects. The bundled Asteria viewer uses the managed runtime independently of that choice.
+
+## Language and source availability
+
+The 0.2.0 interface is Chinese. **English/Chinese language selection is in development**, not in the current installer. The website already offers both languages.
+
+Core is public under [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE). Desktop is a closed-source client developed in a private repository. Core's license and bundled third-party notices apply to their respective components, not to the Desktop client source.
+
+## Troubleshooting
+
+- **Wrong architecture:** check the platform table before downloading.
+- **AppImage does not launch:** confirm executable permission and read the system error. If your distribution cannot run the AppImage, use the Debian package on a compatible system.
+- **Python errors:** begin with managed Python. If using a custom interpreter, check the project's dependencies and Python version.
+- **No English setting in 0.2.0:** this is expected; language selection is an unreleased feature.
+- **A run failed:** inspect the trial error and runner setup before retrying.
+
+See the [first-run guide](../start.mdx) and [support policy](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md). For a report, include the installer filename, OS/architecture, version and redacted error output; never post API keys or your entire settings directory.

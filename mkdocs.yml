@@ -67,21 +67,34 @@ nav:
       - Compare two document rankers: getting-started.md
       - Build a factory staffing experiment: tutorial-package.md
       - Share a colorimeter between trials: resource-tutorial.md
+  - Case studies:
+      - Inspect a document-search comparison: case-study-document-search.md
+      - Compare factory dispatch policies: case-study-asteria.md
   - How-to guides:
       - Run a candidate search: generate-and-optimize.md
       - Manage runs, resources and workers: operations.md
       - Run Harbor and import external results: external-results.md
+      - Troubleshoot installation and runs: troubleshooting.md
+      - Diagnose setup and export reports: diagnostics-and-reports.md
+      - Export and replay a portable experiment: portable-experiments.md
+      - Verify release provenance: release-provenance.md
   - Explanations:
       - The experiment model: concepts.md
       - What happens during a run: how-it-works.md
       - Choosing a runner: capabilities.md
       - Interpreting results and evidence: evidence.md
+      - Core architecture: architecture.md
+      - Query bounds and performance: query-performance.md
   - Reference:
       - Project manifest: configuration.md
       - Command-line interface: cli.md
       - Candidate contracts: candidate-contracts.md
       - Generator API: methods.md
-  - Contributing: development.md
+      - Optuna integration: optuna.md
+      - API and compatibility policy: api-contracts.md
+  - Contributing:
+      - Development and validation: development.md
+      - Scoped first contributions: contributor-starter-tasks.md
 
 extra:
   generator: false
