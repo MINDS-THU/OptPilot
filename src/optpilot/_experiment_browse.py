@@ -324,6 +324,19 @@ def _projections(db, rows, *, details=False, max_refs=300):
             by_id[run]["summary"]["activeTrials"].append(
                 dict(candidateVersionId=candidate, instanceVersionId=instance)
             )
+    from ._harbor_results import graph_usage
+    from .experiment_resources import graph_resources
+
+    # Only this page's runs; no full detail, journal or registry materialization.
+    resources = graph_resources(db, run_ids, max_items=100)
+    for run in runs:
+        usage = resources.get(run["id"], {"items": []})
+        run["summary"]["resources"] = usage
+        if usage.get("truncated"):
+            run["projectionTruncated"] = any_truncated = True
+        harbor = graph_usage(db, run)
+        if harbor:
+            usage["harbor"] = harbor
     return runs, any_truncated
 
 

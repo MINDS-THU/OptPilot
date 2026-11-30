@@ -553,68 +553,87 @@ def owner_records(owners):
         return {"allocations": _allocations(db, owners), "observations": _usage(db, owners)}
 
 
-def graph_resources(project_db):
-    """Read one registry snapshot for the activities identified by this project's journal."""
+def graph_resources(project_db, run_ids=None, *, max_items=None):
+    """Summarize scoped activities from one registry snapshot, without receipt bodies.
+
+    Read activities in fixed-size batches: a run can have arbitrarily many
+    attempts even when the requested page and returned resource cards are small.
+    The optional item budget is shared across the page; retained items still
+    accumulate complete quantities, and omitted resources are explicitly marked.
+    """
+    clause, args = _where("run", run_ids)
     activities = project_db.execute("""
         SELECT owner, run, json_extract(spec,'$.acquired') AND json_array_length(spec,'$.claims')>0,
                settled AND json_extract(settlement,'$.elapsedSeconds') IS NOT NULL
-        FROM resource_activities""")
-    owners, needs_allocation, needs_duration = {}, set(), set()
-    for owner, run, acquired, measured in activities:
-        owners[owner] = run
-        if acquired:
-            needs_allocation.add(owner)
-        if measured:
-            needs_duration.add(owner)
-    if not owners:
+        FROM resource_activities""" + clause + " ORDER BY run,stage,activity", args)
+    batch = activities.fetchmany(256)
+    if not batch:
         return {}
     items, elapsed = defaultdict(dict), defaultdict(Decimal)
+    missing, truncated, seen = set(), set(), set()
+    item_count = 0
     try:
         with _db() as registry:
-            clause, args = _where("a.owner", owners)
-            # The cached observed amount is updated atomically with each unique receipt.
-            # Receipt presence distinguishes an explicit zero from an unmeasured allocation.
-            allocations = registry.execute("""
-                SELECT a.owner,a.resource,a.amount,a.observed,a.state,
-                       json_extract(s.spec,'$.name') AS name, json_extract(s.spec,'$.mode') AS mode,
-                       json_extract(s.spec,'$.unit') AS unit,
-                       EXISTS(SELECT 1 FROM evidence e WHERE e.owner=a.owner AND e.key=a.key) AS measured
-                FROM allocations a JOIN offers s ON s.id=a.resource""" + clause, args)
-            for row in allocations:
-                owner, resource, mode = row["owner"], row["resource"], row["mode"]
-                needs_allocation.discard(owner)
-                item = items[owners[owner]].setdefault(resource, dict(
-                    resourceId=resource, name=row["name"], unit=row["unit"], mode=mode))
-                observed = Decimal(row["observed"])
-                state = row["state"]
-                if state in ("held", "pending"):
-                    hold = _remaining_hold(mode, Decimal(row["amount"]), observed)
-                    item[state] = item.get(state, _ZERO) + hold
-                elif state == "released":
-                    item["released"] = True
-                if row["measured"]:
-                    if mode == "capacity":
-                        item["observedPeak"] = max(item.get("observedPeak", _ZERO), observed)
-                    else:
-                        item["consumed"] = item.get("consumed", _ZERO) + observed
-            clause, args = _where("owner", owners)
-            for owner, amount in registry.execute("SELECT owner,amount FROM durations" + clause, args):
-                elapsed[owners[owner]] += Decimal(amount)
-                needs_duration.discard(owner)
+            while batch:
+                owners = {row[0]: row[1] for row in batch}
+                seen.update(owners.values())
+                needs_allocation = {row[0] for row in batch if row[2]}
+                needs_duration = {row[0] for row in batch if row[3]}
+                clause, args = _where("a.owner", owners)
+                # Receipt presence distinguishes explicit zero from unmeasured.
+                allocations = registry.execute("""
+                    SELECT a.owner,a.resource,a.amount,a.observed,a.state,
+                           json_extract(s.spec,'$.name') AS name, json_extract(s.spec,'$.mode') AS mode,
+                           json_extract(s.spec,'$.unit') AS unit,
+                           EXISTS(SELECT 1 FROM evidence e WHERE e.owner=a.owner AND e.key=a.key) AS measured
+                    FROM allocations a JOIN offers s ON s.id=a.resource""" + clause + " ORDER BY a.owner,a.key", args)
+                for row in allocations:
+                    owner, resource, mode = row["owner"], row["resource"], row["mode"]
+                    run = owners[owner]
+                    needs_allocation.discard(owner)
+                    if resource not in items[run]:
+                        if max_items is not None and item_count >= max_items:
+                            truncated.add(run)
+                            continue
+                        items[run][resource] = dict(resourceId=resource, name=row["name"], unit=row["unit"], mode=mode)
+                        item_count += 1
+                    item = items[run][resource]
+                    observed = Decimal(row["observed"])
+                    state = row["state"]
+                    if state in ("held", "pending"):
+                        hold = _remaining_hold(mode, Decimal(row["amount"]), observed)
+                        item[state] = item.get(state, _ZERO) + hold
+                    elif state == "released":
+                        item["released"] = True
+                    if row["measured"]:
+                        if mode == "capacity":
+                            item["observedPeak"] = max(item.get("observedPeak", _ZERO), observed)
+                        else:
+                            item["consumed"] = item.get("consumed", _ZERO) + observed
+                clause, args = _where("owner", owners)
+                for owner, amount in registry.execute("SELECT owner,amount FROM durations" + clause, args):
+                    elapsed[owners[owner]] += Decimal(amount)
+                    needs_duration.discard(owner)
+                missing.update(owners[owner] for owner in needs_allocation | needs_duration)
+                batch = activities.fetchmany(256)
     except (OSError, sqlite3.DatabaseError, DatabaseSchemaError):
-        # The project graph is still readable when its shared registry is unavailable.
-        return {run: {"items": [], "unavailable": True} for run in owners.values()}
+        # Do not return a partially read registry as complete evidence.
+        seen.update(row[1] for row in batch)
+        for row in activities:
+            seen.add(row[1])
+        return {run: {"items": [], "unavailable": True} for run in seen}
 
-    missing = {owners[owner] for owner in needs_allocation | needs_duration}
     summaries = {}
-    for run in items.keys() | elapsed.keys() | missing:
+    for run in items.keys() | elapsed.keys() | missing | truncated:
         entries = sorted(items[run].values(), key=lambda e: (e["name"], e["resourceId"]))
         summary = {"items": [{k: _public(v) if isinstance(v, Decimal) else v for k, v in entry.items()}
                              for entry in entries]}
         if run in elapsed:
             summary["elapsedSeconds"] = _public(elapsed[run])
-        if run in missing:
+        if run in missing or run in truncated:
             summary["unavailable"] = True
+        if run in truncated:
+            summary["truncated"] = True
         summaries[run] = summary
     return summaries
 

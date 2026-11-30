@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sqlite3
 import tempfile
 import unittest
@@ -11,7 +12,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 
-from optpilot import experiment
+from optpilot import experiment, experiment_resources as resources
 from optpilot._experiment_store import database, encode, transaction
 from optpilot import _experiment_browse as browse
 
@@ -398,3 +399,118 @@ class ExperimentBrowseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ResourceProjectionTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.store = self.root / "records"
+        environment = patch.dict(os.environ, {"OPTPILOT_RESOURCE_STORE": str(self.root / "registry")})
+        environment.start()
+        self.addCleanup(environment.stop)
+        benchmark.seed(self.store, 2, 1)
+
+    def seed_resources(self, *, owners=1, pools=1, unrelated=False):
+        with resources._db(write=True) as registry, database(self.store) as project, transaction(project):
+            for index in range(pools):
+                spec = dict(
+                    id=f"pool-{index}",
+                    name=f"Pool {index}",
+                    capability="solver",
+                    mode="capacity",
+                    unit="seat",
+                    capacity=1000,
+                )
+                registry.execute("INSERT INTO offers VALUES (?,?,?)", (spec["id"], encode(spec), "now"))
+            for index in range(owners):
+                owner = f"owner-{index:04}"
+                registry.execute("INSERT INTO owners VALUES (?,?,'{}','active',NULL,1)", (owner, "digest"))
+                project.execute(
+                    "INSERT INTO resource_activities VALUES (?,?,?,?,?,?,1)",
+                    (
+                        "run-000000",
+                        "trial",
+                        str(index),
+                        owner,
+                        encode({"acquired": True, "claims": [{}]}),
+                        encode({"elapsedSeconds": 0.01}),
+                    ),
+                )
+                registry.execute(
+                    "INSERT INTO durations VALUES (?,?,'history','{}','0.01','succeeded','now')",
+                    (owner, "receipt"),
+                )
+                for pool in range(pools):
+                    registry.execute(
+                        """INSERT INTO allocations VALUES
+                        (?,? ,?,'0.1','{}','history','now','held','0',0)""",
+                        (owner, f"claim-{pool}", f"pool-{pool}"),
+                    )
+            if unrelated:
+                registry.execute("INSERT INTO owners VALUES ('unrelated','digest','{}','active',NULL,1)")
+                registry.execute("""INSERT INTO allocations VALUES
+                    ('unrelated','claim','pool-0','invalid-unrelated-quantity','{}','history','now','held','0',0)""")
+                project.execute(
+                    "INSERT INTO resource_activities VALUES (?,?,?,?,?,NULL,0)",
+                    (
+                        "run-000001",
+                        "trial",
+                        "unrelated",
+                        "unrelated",
+                        encode({"acquired": True, "claims": [{}]}),
+                    ),
+                )
+
+    def test_resource_owner_reads_are_scoped_and_batched_with_exact_totals(self):
+        self.seed_resources(owners=600, unrelated=True)
+        batches = []
+        original_db = resources._db
+
+        class Registry:
+            def __init__(self, db):
+                self.db = db
+
+            def execute(self, sql, args=()):
+                if "FROM allocations" in sql or "FROM durations" in sql:
+                    scope = json.loads(args[0])
+                    batches.append(len(scope))
+                    self_test.assertNotIn("unrelated", scope)
+                return self.db.execute(sql, args)
+
+        self_test = self
+
+        @contextmanager
+        def scoped_registry():
+            with original_db() as db:
+                yield Registry(db)
+
+        with patch.object(resources, "_db", scoped_registry):
+            run = experiment.graph_page(self.store, focus_run="run-000000")["runs"][0]
+            summary = experiment.summary(self.store, "run-000000")
+        expected = {
+            "items": [dict(resourceId="pool-0", name="Pool 0", mode="capacity", unit="seat", held=60)],
+            "elapsedSeconds": 6,
+        }
+        self.assertEqual(run["summary"]["resources"], expected)
+        self.assertEqual(summary["summary"]["resources"], expected)
+        self.assertEqual(max(batches), 256)
+        self.assertIn(88, batches)
+        self.assertNotIn("invalid-unrelated", json.dumps(run))
+
+    def test_resource_card_budget_marks_truncation_without_partial_visible_quantities(self):
+        self.seed_resources(owners=2, pools=101)
+        full = experiment.graph(self.store)["runs"]
+        expected = next(run for run in full if run["id"] == "run-000000")["summary"]["resources"]
+        self.assertEqual(len(expected["items"]), 101)
+        page = experiment.graph_page(self.store, focus_run="run-000000")
+        run = page["runs"][0]
+        usage = run["summary"]["resources"]
+        self.assertEqual(len(usage["items"]), 100)
+        self.assertTrue(all(item["held"] == 0.2 for item in usage["items"]))
+        self.assertTrue(usage["truncated"])
+        self.assertTrue(usage["unavailable"])
+        self.assertTrue(run["projectionTruncated"])
+        self.assertTrue(page["page"]["truncated"])
+        self.assertEqual(experiment.summary(self.store, run["id"])["summary"]["resources"], usage)
