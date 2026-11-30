@@ -64,7 +64,7 @@ class WorkerProcessTests(unittest.TestCase):
         try:
             result = run_process(self.command(
                 "import os\nfor _ in range(4096): os.write(2, b'x'*8192)\n"
-                "os.write(2, b'last-log-line')\nprint('result')"), timeout=10)
+                "os.write(2, b'last-log-line')\nos.write(1, b'result\\n')"), timeout=10)
             _, peak = tracemalloc.get_traced_memory()
         finally:
             tracemalloc.stop()
