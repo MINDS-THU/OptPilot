@@ -13,7 +13,7 @@ from ._experiment_catalog import (DRAFT_MARKER, GROUPS, MANIFEST, entry_file, pr
                                   read_file, read_manifest, safe_path)
 from ._experiment_store import (database, derivation_info, encode, materialize, now,
                                 persist_version, transaction, version_info, version_row, version_spec)
-from .realm.refs import request_digest
+from ._content_identity import request_digest
 
 _GROUP = {kind: group for group, kind in GROUPS.items()}
 _GENERATED = {"generatorVersionId", "generatedByRunId", "generationId"}

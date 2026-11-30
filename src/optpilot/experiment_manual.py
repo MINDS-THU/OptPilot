@@ -6,15 +6,7 @@ from ._experiment_store import (database, encode, get_run, get_trials, metric_na
 from .experiment import TERMINAL, execute, run_lock
 
 
-def _schema(db):
-    db.execute("""CREATE TABLE IF NOT EXISTS manual_work (
-                  run TEXT NOT NULL REFERENCES runs(id), trial TEXT NOT NULL REFERENCES trials(id),
-                  state TEXT NOT NULL, operator TEXT, receipt TEXT, payload TEXT,
-                  PRIMARY KEY(run,trial), UNIQUE(run,receipt))""")
-
-
 def _work(db, run_id, trial_id):
-    _schema(db)
     row = db.execute("SELECT * FROM manual_work WHERE run=? AND trial=?", (run_id, trial_id)).fetchone()
     if row is None:
         raise ValueError("No work order for this trial. Start or resume the evaluation first.")
@@ -23,7 +15,6 @@ def _work(db, run_id, trial_id):
 
 def tasks(store, run_id):
     with database(store) as db:
-        _schema(db)
         get_run(db, run_id)
         rows = {r["trial"]: r for r in db.execute("SELECT * FROM manual_work WHERE run=?", (run_id,))}
         result = []
@@ -44,7 +35,6 @@ def tasks(store, run_id):
 
 def advance(db, store, run_id, study):
     from .experiment_resource_plan import begin_trial_resources, activity_for, finish_resources
-    _schema(db)
     for trial in get_trials(db, run_id):
         # A committed measurement may still need its shared reservation released after a crash.
         if trial["state"] == "succeeded":
@@ -116,7 +106,6 @@ def complete(store, run_id, trial_id, metrics, evidence, receipt):
 
 def cancel_work(db, run_id):
     from .experiment_resource_plan import activity_for, finish_resources
-    _schema(db)
     for row in db.execute("SELECT * FROM manual_work WHERE run=?", (run_id,)).fetchall():
         handle = activity_for(db, run_id, "manual", row["trial"] + "/1")
         if row["state"] == "completed":

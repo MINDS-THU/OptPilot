@@ -199,6 +199,8 @@ class VersionedStudiesTest(unittest.TestCase):
         self.assertEqual([t['metrics']['score'] for t in detail['trials']], [2,5,8])
         self.assertEqual(len(detail['generations']),2)
         first,second=detail['generations']
+        self.assertEqual(first['runtimeReceipt']['role'], 'generate')
+        self.assertEqual(second['runtimeReceipt']['origin'], 'local-python')
         self.assertEqual(second['input']['feedback'][-1]['candidateVersionId'],first['candidateVersionIds'][0])
         self.assertEqual(second['input']['feedback'][-1]['trialId'],detail['trials'][1]['id'])
         version=experiment.version(self.store,first['candidateVersionIds'][0])
@@ -243,7 +245,7 @@ class VersionedStudiesTest(unittest.TestCase):
     def test_launch_failure_records_attempt_without_claiming_inputs_reached_a_worker(self):
         self.fixture()
         plan = self.select()
-        with patch("optpilot._experiment_execution.subprocess.Popen", side_effect=OSError("cannot spawn")):
+        with patch("optpilot._worker_process.subprocess.Popen", side_effect=OSError("cannot spawn")):
             run = experiment.execute(self.store, plan["id"], "spawn-failed")
         self.assertEqual(run["state"], "failed")
         self.assertEqual(run["usedVersionIds"], [])

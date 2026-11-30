@@ -5,15 +5,19 @@ import json
 from pathlib import Path
 import re
 import shlex
-import sqlite3
 import subprocess
 import tarfile
 import time
 import uuid
 
 from ._experiment_execution import Cancelled
-from ._experiment_store import get_run, transaction
-from .realm.refs import request_digest
+from ._experiment_store import get_run, get_trials, put_trial, transaction
+from ._content_identity import request_digest
+from ._active_schemas import SSH_TARGET_SCHEMA
+from ._database_migrations import open_database
+from . import __version__
+from ._runtime_receipt import attach
+from ._worker_process import run_process
 
 DRIVER = Path(__file__).with_name("_ssh_trial_worker.py")
 WORKER = Path(__file__).with_name("_experiment_worker.py")
@@ -23,10 +27,7 @@ def _db():
     from .experiment_resources import registry_directory
     folder = registry_directory()
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
-    db = sqlite3.connect(folder / "ssh-targets.sqlite3", timeout=20)
-    db.row_factory = sqlite3.Row
-    db.execute("CREATE TABLE IF NOT EXISTS targets (id TEXT PRIMARY KEY, name TEXT, host TEXT, python TEXT)")
-    return db
+    return open_database(folder / "ssh-targets.sqlite3", SSH_TARGET_SCHEMA, timeout=20)
 
 
 def targets():
@@ -66,9 +67,9 @@ def _target(identifier):
 
 def _invoke(target, action, identity="", data=None):
     command = shlex.join([target["python"], "-I", "-B", "-c", DRIVER.read_text(), action, identity])
-    reply = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=7",
+    reply = run_process(["ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=7",
                             "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=2", "-T", "--", target["host"], command],
-                           input=data or b"", capture_output=True, timeout=180 if data else 20)
+                        input=data or b"", timeout=180 if data else 20)
     if reply.returncode:
         raise OSError(reply.stderr.decode("utf-8", "replace")[-2500:] or f"SSH exited with status {reply.returncode}")
     try:
@@ -94,10 +95,13 @@ def _bundle(payload, grader, candidate_directory, timeout):
     with tarfile.open(fileobj=buf, mode="w:gz") as archive:
         archive.add(DRIVER, "driver.py")
         archive.add(WORKER, "worker.py")
+        for name in ("_worker_process.py", "_runtime_receipt.py"):
+            archive.add(WORKER.with_name(name), name)
         archive.add(grader, "grader")
         if candidate_directory is not None:
             archive.add(candidate_directory, "candidate")
-        contents = json.dumps({**payload, "_timeout": timeout}, allow_nan=False).encode()
+        contents = json.dumps({**payload, "_timeout": timeout,
+                               "_runtime": {"coreVersion": __version__, "origin": "ssh-python"}}, allow_nan=False).encode()
         info = tarfile.TarInfo("payload.json")
         info.size = len(contents)
         archive.addfile(info, io.BytesIO(contents))
@@ -106,14 +110,7 @@ def _bundle(payload, grader, candidate_directory, timeout):
     return buf.getvalue()
 
 
-def _schema(db):
-    db.execute("""CREATE TABLE IF NOT EXISTS ssh_attempts (run TEXT NOT NULL REFERENCES runs(id), trial TEXT NOT NULL,
-               attempt INTEGER NOT NULL, target TEXT NOT NULL, job TEXT NOT NULL UNIQUE, state TEXT NOT NULL,
-               PRIMARY KEY(run,trial,attempt))""")
-
-
 def _receipt(db, run_id, trial_id, attempt, target):
-    _schema(db)
     with transaction(db):
         db.execute("INSERT OR IGNORE INTO ssh_attempts VALUES (?,?,?,?,?,'new')",
                    (run_id, trial_id, attempt, target, request_digest(uuid.uuid4().hex)))
@@ -134,7 +131,7 @@ def _remote(target, action, job, data=None):
         raise ResourceWait(f"SSH {target['host']}, job {job}: reconnect and resume this same Run. {exc}") from exc
 
 
-def evaluate(db, run_id, study, trial, attempt_number, on_launch, payload, grader, candidate_directory=None):
+def evaluate(db, run_id, study, trial, attempt_number, on_launch, payload, grader, candidate_directory=None, on_runtime=None):
     from .experiment_resource_plan import ResourceWait
     try:
         target = _target(study["sshTarget"])
@@ -153,15 +150,21 @@ def evaluate(db, run_id, study, trial, attempt_number, on_launch, payload, grade
     on_launch()
     while True:
         state = reply["state"]
+        if reply.get("runtimeReceipt") is not None and on_runtime:
+            on_runtime(reply["runtimeReceipt"])
         _remember(db, job, state)
         if "elapsedSeconds" in reply:
             info["elapsedSeconds"] = reply["elapsedSeconds"]
         if state == "succeeded":
             return reply["value"], reply.get("logs", "")
         if state == "failed":
-            raise RuntimeError(reply.get("error", "Remote trial failed."))
+            error = RuntimeError(reply.get("error", "Remote trial failed."))
+            error.worker_logs = reply.get("logs", "")
+            raise error
         if state == "cancelled":
-            raise Cancelled("Remote trial cancelled.")
+            error = Cancelled("Remote trial cancelled.")
+            error.worker_logs = reply.get("logs", "")
+            raise error
         if state not in ("running", "queued"):
             raise ResourceWait(f"Verify the outcome of SSH job {job} on {target['host']} before continuing.")
         time.sleep(.5)
@@ -170,13 +173,19 @@ def evaluate(db, run_id, study, trial, attempt_number, on_launch, payload, grade
 
 def cancel_pending(db, run_id):
     from .experiment_resource_plan import ResourceWait
-    _schema(db)
     rows = db.execute("SELECT * FROM ssh_attempts WHERE run=? AND state NOT IN ('succeeded','failed','cancelled')", (run_id,)).fetchall()
     for row in rows:
         target, job = _target(row["target"]), row["job"]
         for _ in range(4):
             reply = _remote(target, "cancel", job)
             state = reply["state"]
+            if reply.get("runtimeReceipt") is not None:
+                trial = next(item for item in get_trials(db, run_id) if item["id"] == row["trial"])
+                attempt = next(item for item in trial["attempts"] if item["number"] == row["attempt"])
+                attach(attempt, reply["runtimeReceipt"], origin="ssh-python")
+                if reply.get("logs"):
+                    attempt["logs"] = reply["logs"]
+                put_trial(db, run_id, trial)
             if state in ("succeeded","failed","cancelled") or (state == "missing" and row["state"] == "new"):
                 db.execute("UPDATE ssh_attempts SET state=? WHERE job=?", ("cancelled" if state == "missing" else state, job))
                 break

@@ -4,19 +4,19 @@ from __future__ import annotations
 
 import json
 import math
-import os
 from pathlib import Path
-import signal
-import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import time
 
 from ._experiment_store import (encode, get_run, get_trials, materialize, metric_names, now,
-                                persist_version, put_trial, put_trial_replay, transaction, version_spec)
+                                put_trial, put_trial_replay, transaction, version_spec)
 from ._experiment_study import candidate_value, schedule
-from .realm.refs import request_digest
+from ._content_identity import request_digest
 from . import experiment_resource_plan as resources
+from . import __version__
+from ._runtime_receipt import attach, validate as validate_runtime
+from ._worker_process import run_process
 
 WORKER = str(Path(__file__).with_name("_experiment_worker.py").resolve())
 MAX_REPLAY_BYTES = 2 * 1024 * 1024
@@ -31,54 +31,47 @@ def check_cancelled(db, run_id):
         raise Cancelled("Evaluation cancelled.")
 
 
-def stop_process(process):
-    if os.name == "posix":
-        try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-    else:
-        process.kill()
-    process.communicate()
-
-
-def python_call(db, run_id, mode, payload, directory, timeout, on_launch):
+def python_call(db, run_id, mode, payload, directory, timeout, on_launch, on_runtime=None):
     check_cancelled(db, run_id)
-    process = subprocess.Popen(
-        [sys.executable, "-I", "-B", "-u", WORKER, mode],
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        text=True, encoding="utf-8", errors="replace", cwd=directory,
-        start_new_session=os.name == "posix",
-    )
-    request = encode(payload) + "\n"
-    deadline = time.monotonic() + timeout
+    payload = {**payload, "_runtime": {"coreVersion": __version__, "origin": "local-python"}}
+    request = (encode(payload) + "\n").encode("utf-8")
+    if len(request) > 8 * 1024 * 1024:
+        raise ValueError("Worker request exceeded the 8 MiB limit.")
+    observed = None
+
+    def record_runtime(line):
+        nonlocal observed
+        frame = json.loads(line)
+        if not isinstance(frame, dict):
+            raise ValueError("Expected a runtime receipt frame.")
+        observed = validate_runtime(frame.get("runtimeReceipt"), origin="local-python")
+        if on_runtime:
+            on_runtime(observed)
+
+    output = run_process([sys.executable, "-I", "-B", "-u", WORKER, mode], input=request,
+                         cwd=directory, timeout=timeout, check=lambda: check_cancelled(db, run_id),
+                         on_launch=on_launch, on_first_line=record_runtime)
+    logs = output.logs
     try:
-        on_launch(process.pid)
-        while True:
-            check_cancelled(db, run_id)
-            left = deadline - time.monotonic()
-            if left <= 0:
-                raise TimeoutError(f"The {mode} worker exceeded {timeout} seconds.")
-            try:
-                stdout, stderr = process.communicate(request, timeout=min(left, 0.3))
-                break
-            except subprocess.TimeoutExpired:
-                request = None
-    except BaseException:
-        stop_process(process)
+        if output.returncode:
+            raise RuntimeError(logs or f"The {mode} worker exited with status {output.returncode}.")
+        frames = output.stdout.splitlines()
+        if observed is None or len(frames) != 2:
+            raise ValueError("Expected a runtime receipt and one worker result.")
+        response = json.loads(frames[1])
+        if "error" in response:
+            raise RuntimeError(str(response["error"]) + ("\n" + logs[-4000:] if logs else ""))
+        return response["value"], logs
+    except (ValueError, KeyError, TypeError) as error:
+        failure = RuntimeError("Invalid JSON response from worker: " + str(error))
+        failure.worker_logs = logs
+        raise failure from error
+    except RuntimeError as error:
+        error.worker_logs = logs
         raise
-    if process.returncode:
-        raise RuntimeError(stderr[-16000:] or f"The {mode} worker exited with status {process.returncode}.")
-    try:
-        response = json.loads(stdout)
-    except ValueError as exc:
-        raise RuntimeError("Invalid JSON response from worker: " + (stderr or stdout)[-2000:]) from exc
-    if "error" in response:
-        raise RuntimeError(response["error"] + ("\n" + stderr[-4000:] if stderr else ""))
-    return response["value"], stderr[-16000:]
 
 
-def evaluate(db, run_id, study, trial, attempt_number, on_launch, bindings=()):
+def evaluate(db, run_id, study, trial, attempt_number, on_launch, bindings=(), on_runtime=None):
     task = version_spec(db, trial["taskVersionId"])
     instance = version_spec(db, trial["instanceVersionId"])
     candidate = version_spec(db, trial["candidateVersionId"])
@@ -113,9 +106,10 @@ def evaluate(db, run_id, study, trial, attempt_number, on_launch, bindings=()):
         if study.get("sshTarget"):
             from .experiment_ssh import evaluate as evaluate_remote
             value, logs = evaluate_remote(db, run_id, study, trial, attempt_number, on_launch, payload,
-                                          grader, directory if candidate["format"] == "program" else None)
+                                          grader, directory if candidate["format"] == "program" else None,
+                                          on_runtime=on_runtime)
         else:
-            value, logs = python_call(db, run_id, "evaluate", payload, grader, study["timeoutSeconds"], on_launch)
+            value, logs = python_call(db, run_id, "evaluate", payload, grader, study["timeoutSeconds"], on_launch, on_runtime)
     if not isinstance(value, dict):
         raise ValueError("A Task evaluator must return a metric mapping or {metrics, evidence}.")
     metrics = value.get("metrics", value)
@@ -191,14 +185,20 @@ def execute_trial(db, run_id, study, trial):
             attempt["usedVersionIds"] = trial["usedVersionIds"]
             checkpoint(db, run_id, trial)
 
+        def record_runtime(receipt):
+            attach(attempt, receipt, origin="ssh-python" if study.get("sshTarget") else "local-python")
+            checkpoint(db, run_id, trial)
+
         replay = None
         try:
-            result = evaluate(db, run_id, study, trial, number, record_submission, handle["items"])
+            result = evaluate(db, run_id, study, trial, number, record_submission, handle["items"], record_runtime)
         except resources.ResourceWait:
             # Remote submission may have succeeded: retain its identity, capacity and Attempt.
             checkpoint(db, run_id, trial)
             raise
-        except Cancelled:
+        except Cancelled as exc:
+            if getattr(exc, "worker_logs", ""):
+                attempt["logs"] = exc.worker_logs
             if study.get("sshTarget"):
                 elapsed = attempt.get("remote", {}).get("elapsedSeconds")
                 if elapsed is not None:
@@ -208,6 +208,8 @@ def execute_trial(db, run_id, study, trial):
             checkpoint(db, run_id, trial)
             raise
         except (ValueError, RuntimeError, OSError, ArithmeticError) as exc:
+            if getattr(exc, "worker_logs", ""):
+                attempt["logs"] = exc.worker_logs
             attempt.update(state="failed", finishedAt=now(), error=str(exc))
             trial.update(state="queued" if len(attempts) <= study["retries"] else "failed", error=str(exc))
         else:
@@ -274,13 +276,17 @@ def generate(db, run_id, study, count):
         with transaction(db):
             db.execute("UPDATE runs SET generator_used=1 WHERE id=?", (run_id,))
             checkpoint_generation()
+    def record_runtime(runtime):
+        attach(receipt, runtime, origin="local-python")
+        with transaction(db):
+            checkpoint_generation()
     try:
         with TemporaryDirectory(prefix="optpilot-generator-") as temp:
             directory = Path(temp)
             materialize(db, directory, [generator])
             value, logs = python_call(db, run_id, "generate", {
                 "entrypoint": generator["entrypoint"], "context": dict(context, workspace=str(directory))},
-                directory, study["timeoutSeconds"], record_generator)
+                directory, study["timeoutSeconds"], record_generator, record_runtime)
             batch = value if isinstance(value, list) else [value]
             if len(batch) > remaining or not all(isinstance(v, dict) for v in batch):
                 raise ValueError(f"Generator must return up to {remaining} candidate submissions.")
@@ -314,6 +320,8 @@ def generate(db, run_id, study, count):
                 checkpoint_generation()
                 resources.finish_resources(db, handle, "succeeded", elapsed_seconds=time.monotonic() - start_time)
     except BaseException as exc:
+        if getattr(exc, "worker_logs", ""):
+            receipt["logs"] = exc.worker_logs
         receipt.update(state="cancelled" if isinstance(exc, Cancelled) else "failed",
                        finishedAt=now(), error=str(exc), candidateVersionIds=[])
         with transaction(db):

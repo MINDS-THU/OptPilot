@@ -13,7 +13,7 @@ import uuid
 
 from . import experiment_resources as ledger
 from ._experiment_store import database, encode, get_review, get_run, now, transaction, version_spec
-from .realm.refs import request_digest
+from ._content_identity import request_digest
 
 
 class ResourceWait(RuntimeError):
