@@ -25,7 +25,7 @@ from ._content_identity import BlobRef, request_digest
 
 from ._experiment_queries import (aggregate as aggregate, detail, graph, run_summary, version, version_file,
                                   history, graph_page, trial_page, run_references, version_page,
-                                  summary, trial_evidence, generation_page)
+                                  summary, trial_evidence, generation_page, selection_for_run as selection_for_run)
 
 TERMINAL = {"succeeded", "failed", "cancelled"}
 
@@ -55,10 +55,8 @@ def run_lock(store, run_id, *, blocking=True):
     with path.open("a+b") as handle:
         if os.name == "nt":
             import msvcrt
-            handle.seek(0)
-            if not handle.read(1):
-                handle.write(b"0")
-                handle.flush()
+            # Windows range locks also prevent reading another holder's byte.
+            # The CRT permits locking past EOF, including an empty lock file.
             handle.seek(0)
             try:
                 msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK if blocking else msvcrt.LK_NBLCK, 1)

@@ -19,6 +19,15 @@ trials = experiment.trial_page(store, "RUN_ID", limit=50)
 versions = experiment.version_page(store, limit=100)
 ```
 
+For an explicit **edit saved settings** action, use
+`experiment.selection_for_run(store, "RUN_ID")`. It reads the complete effective
+selection from the frozen review in one transaction, without trial bodies or
+logs. Graph and summary projections can omit inputs; never use their membership
+lists to author a replacement review. The selection API preserves case order,
+fixed baselines, generator settings, SSH target and resource budgets, and raises
+an error when the frozen review is missing or inconsistent. It does not recover
+the author's original alias names or redundant explicit-versus-suite syntax.
+
 | API | Default / maximum | Contents |
 | --- | --- | --- |
 | `history` | 50 / 100 runs | Run identity, review, state, timestamps, counts and comparison settings. No trial bodies. Optional state filter. |

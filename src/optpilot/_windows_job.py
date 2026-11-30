@@ -102,7 +102,9 @@ class WindowsJob:
                         if previous == 0xFFFFFFFF:
                             raise ctypes.WinError(ctypes.get_last_error())
                         if previous != 1:
-                            raise OSError("The worker thread did not have exactly one creation-time suspension.")
+                            raise OSError(
+                                "The worker thread did not have exactly one creation-time suspension."
+                            )
                         resumed = True
                     finally:
                         self.kernel.CloseHandle(thread)

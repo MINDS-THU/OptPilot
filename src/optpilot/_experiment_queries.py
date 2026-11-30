@@ -19,6 +19,7 @@ from ._experiment_store import (
     get_trials,
     version_info,
     version_row,
+    version_spec,
 )
 from . import experiment_resource_plan as resources
 from ._experiment_browse import (
@@ -31,6 +32,66 @@ from ._experiment_browse import (
     trial_evidence as trial_evidence,
     generation_page as generation_page,
 )
+
+
+def selection_for_run(store, run_id):
+    """Reconstruct the exact effective authoring selection from a frozen review.
+
+    This is an explicit full-selection read, not a clipped graph projection or
+    the original authored syntax. No trial, log, evidence or private input is
+    returned. Suite members come from frozen versions, never the working tree.
+    """
+    from ._experiment_study import prepare
+
+    with database(store) as db:
+        db.execute("BEGIN")
+        run = get_run(db, run_id)
+        try:
+            study = get_review(db, run["review"])
+            if not isinstance(study, dict) or study.get("id") != run["review"]:
+                raise ValueError("The saved review identity is invalid.")
+            fields = ("title", "repetitions", "seed", "retries", "timeoutSeconds")
+            selection = {key: study[key] for key in fields}
+            for key in ("metric", "direction", "sshTarget", "resourceBudgets"):
+                if key in study:
+                    selection[key] = study[key]
+            selection.update(
+                suiteIds=study["suiteVersionIds"],
+                instanceIds=study["instanceVersionIds"],
+                candidateIds=study["candidateVersionIds"],
+            )
+            if study.get("generatorVersionId"):
+                selection.update(
+                    generatorId=study["generatorVersionId"], generationBudget=study["generationBudget"]
+                )
+            # Resolve only the pinned versions. Revalidation catches missing or
+            # inconsistent reviews before the UI can author a reduced selection.
+            rebuilt = prepare(db, {"versions": []}, selection)
+            if any(study.get(key) != value for key, value in rebuilt.items()):
+                raise ValueError("The saved review does not match its frozen inputs.")
+
+            # Core appends suite members after explicit instances and dedupes in
+            # order. Keep the shortest explicit prefix that reproduces that
+            # order; a suite-only review therefore stays suite-only in the UI.
+            members = list(
+                dict.fromkeys(
+                    member
+                    for suite in study["suiteVersionIds"]
+                    for member in version_spec(db, suite)["dependencies"]
+                )
+            )
+            positions = {member: index for index, member in enumerate(members)}
+            prefix, after = len(study["instanceVersionIds"]), len(members)
+            for instance in reversed(study["instanceVersionIds"]):
+                position = positions.get(instance)
+                if position is None or position >= after:
+                    break
+                prefix -= 1
+                after = position
+            selection["instanceIds"] = study["instanceVersionIds"][:prefix]
+            return selection
+        except (ValueError, KeyError, TypeError, IndexError) as error:
+            raise ValueError(f"Run {run_id!r} has no valid frozen review selection: {error}") from error
 
 
 def run_summary(db, row, study=None):

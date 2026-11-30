@@ -15,6 +15,16 @@ OptPilot is pre-1.0. Public documentation describes the development checkout unl
 
 Read [architecture](architecture.md) for owners and [query performance](query-performance.md) for cursor, truncation and evidence-loading rules. Runtime receipt, diagnostic, comparison-report and bundle documents carry explicit schema/format identifiers. Do not infer a format version from the package version.
 
+`experiment.selection_for_run(store, run_id)` is the explicit full-selection read
+for editing a saved run's settings. It reconstructs the effective selection from
+the complete frozen review, including fixed candidates, generator/budget, cases,
+execution settings, SSH target and resource budgets. It returns no trial records,
+logs, evidence or private input values. The result is not the original authored
+syntax: it keeps the shortest explicit instance prefix that, with the frozen
+suites and deduplication, preserves the reviewed instance order. Suite-only
+selections remain suite-only. Missing or inconsistent frozen reviews are errors;
+clients must not fall back to clipped graph membership or current project files.
+
 ## Changing a contract
 
 Patch releases should preserve documented commands, parameter meanings, existing result fields and persisted identities. Adding optional fields is compatible: clients should read the fields they need and tolerate additional result fields. Deliberate breaking changes belong in a minor release with a changelog entry, affected examples and a migration or recovery path where stored data is involved. Pre-1.0 status does not justify silently discarding evidence.

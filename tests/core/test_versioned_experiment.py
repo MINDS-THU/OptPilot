@@ -75,7 +75,7 @@ class VersionedStudiesTest(unittest.TestCase):
         self.assertEqual(plan["plannedTrials"], 30)
         original = experiment.save(self.root, self.store, "bm25")
         source = self.root / "bm25.py"
-        original_content = source.read_text()
+        original_content = source.read_bytes().decode("utf-8")
         previous_digest = hashlib.sha256(source.read_bytes()).hexdigest()
         source.write_text("def rank(query, documents): raise RuntimeError('changed')\n")
         new = experiment.save(self.root, self.store, "bm25")
@@ -110,7 +110,7 @@ class VersionedStudiesTest(unittest.TestCase):
         self.fixture()
         self.data["candidates"][0]["files"] = ["notes.txt"]
         self.write_manifest()
-        (self.root / "notes.txt").write_text("saved notes\n", encoding="utf-8")
+        (self.root / "notes.txt").write_bytes(b"saved notes\n")
         candidate = experiment.save(self.root, self.store, "base")
         task = experiment.save(self.root, self.store, "score")
         self.assertIn("content", experiment.version_file(self.store, task["id"], "grade.py"))
@@ -131,6 +131,7 @@ class VersionedStudiesTest(unittest.TestCase):
         files = {
             "empty.txt": b"",
             "unicode.txt": "方案版本\n".encode("utf-8"),
+            "windows.txt": b"line one\r\nline two\r\n",
             "invalid.bin": b"\xff\xfe",
             "nul.bin": b"valid utf-8\0binary",
             "limit.txt": b"a" * (512 * 1024),
@@ -191,7 +192,7 @@ class VersionedStudiesTest(unittest.TestCase):
             "from pathlib import Path\ndef propose(ctx):\n"
             "    assert all(set(f['metrics']) == {'score'} for f in ctx['feedback'])\n"
             "    value=max(f['metrics']['score'] for f in ctx['feedback'])+3\n"
-            "    Path(ctx['workspace'],'next.py').write_text('def solve(): return '+str(value)+'\\n')\n"
+            "    Path(ctx['workspace'],'next.py').write_bytes(('def solve(): return '+str(value)+'\\n').encode('utf-8'))\n"
             "    return {'format':'program','entrypoint':'next.py:solve'}\n")
         plan=self.select(generatorId='adapt', generationBudget=2)
         experiment.execute(self.store,plan['id'],'programs')
@@ -241,6 +242,17 @@ class VersionedStudiesTest(unittest.TestCase):
         self.assertIn(plan["candidateVersionIds"][0], result["usedVersionIds"])
         self.assertNotIn(plan["candidateVersionIds"][1], result["usedVersionIds"])
         self.assertEqual([len(t["attempts"]) for t in result["trials"]], [1, 0])
+
+    def test_run_lock_nonblocking_contender_and_reacquisition(self):
+        self.store.mkdir()
+        with experiment.run_lock(self.store, "same-run") as acquired:
+            self.assertTrue(acquired)
+            with experiment.run_lock(self.store, "same-run", blocking=False) as contender:
+                self.assertFalse(contender)
+            with experiment.run_lock(self.store, "other-run", blocking=False) as independent:
+                self.assertTrue(independent)
+        with experiment.run_lock(self.store, "same-run", blocking=False) as reacquired:
+            self.assertTrue(reacquired)
 
     def test_launch_failure_records_attempt_without_claiming_inputs_reached_a_worker(self):
         self.fixture()
