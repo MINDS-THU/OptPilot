@@ -4,6 +4,9 @@ Start with the [first experiment](docs/getting-started.md), [installation guide]
 
 Use [GitHub Issues](https://github.com/MINDS-THU/OptPilot/issues) for reproducible bugs, usage questions and feature requests. English and Chinese reports are welcome. Support is provided through the public project; there is no guaranteed response time or private support service.
 
+**Chuanhao Li** owns release and support triage. Sensitive conduct concerns use
+the private contact in [the conduct policy](CODE_OF_CONDUCT.md).
+
 ## Include enough to reproduce the problem
 
 - Whether this concerns Core CLI, a specific runner, Desktop or the documentation.

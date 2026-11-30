@@ -21,7 +21,7 @@ These changes must be validated and released before they are available in publis
 
 ## Next: make releases and contributions dependable
 
-- Maintain GitHub private vulnerability reporting (enabled) and publish a verified private conduct-reporting route.
+- Maintain GitHub private vulnerability reporting (enabled) and the approved private conduct-reporting route.
 - Clarify the Desktop binary distribution terms separately from Core's Apache-2.0 license.
 - Keep Desktop source private; incorporate maintainer-approved binary terms before a new installer distribution.
 - Complete macOS signing/notarization and Windows signing; retain platform smoke tests and checksums.
