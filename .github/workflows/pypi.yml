@@ -2,6 +2,11 @@ name: Publish Core to PyPI
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing version tag on main to test and publish (for example v0.2.1)
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -14,27 +19,108 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      source_sha: ${{ steps.source.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ inputs.release_tag }}
+          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
+      - name: Verify the release tag and source commit
+        id: source
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          python - <<'PYTHON'
+          import os, pathlib, re, subprocess
+          tag = os.environ['RELEASE_TAG']
+          version = re.search(r'^version = "([^"]+)"', pathlib.Path('pyproject.toml').read_text(), re.M)[1]
+          if tag != 'v' + version:
+              raise SystemExit('Release tag must equal v plus the package version.')
+          if subprocess.check_output(['git', 'rev-parse', 'refs/tags/' + tag + '^{commit}'], text=True).strip() != subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip():
+              raise SystemExit('Checkout does not match the release tag.')
+          subprocess.check_call(['git', 'merge-base', '--is-ancestor', 'HEAD', 'origin/main'])
+          source_sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write('sha=' + source_sha + '\n')
+          PYTHON
       - name: Build and inspect distributions
         run: |
           python -m pip install build twine
           python -m build
           python scripts/check_release_artifacts.py dist
           python -m twine check --strict dist/*
-      - uses: actions/upload-artifact@v4
+      - name: Test the exact wheel before publication
+        env:
+          OPTPILOT_RESOURCE_STORE: ${{ runner.temp }}/optpilot-release-resources
+        run: |
+          python -m pip install dist/optpilot-*.whl
+          python -m unittest discover -s tests/core -p 'test_*.py'
+          python scripts/check_platform_install.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: core-distributions
           path: dist/
           if-no-files-found: error
 
-  publish:
+  attest:
     needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: core-distributions
+          path: dist/
+      - name: Record the verified release source
+        env:
+          SOURCE_SHA: ${{ needs.build.outputs.source_sha }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          python - <<'PYTHON'
+          import hashlib, json, os, pathlib, re
+          sha, tag = os.environ['SOURCE_SHA'], os.environ['RELEASE_TAG']
+          assert re.fullmatch(r'[0-9a-f]{40}', sha)
+          assert re.fullmatch(r'v[0-9A-Za-z.+-]+', tag)
+          predicate = {
+              'schema': 'optpilot.core-build.v1',
+              'source': {'repository': 'https://github.com/' + os.environ['GITHUB_REPOSITORY'],
+                         'commit': sha, 'ref': 'refs/tags/' + tag},
+              'builder': {'workflow': os.environ['GITHUB_WORKFLOW_REF'],
+                          'workflowCommit': os.environ['GITHUB_WORKFLOW_SHA'],
+                          'runId': os.environ['GITHUB_RUN_ID'], 'runAttempt': os.environ['GITHUB_RUN_ATTEMPT']},
+              'artifacts': [{'name': p.name, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}
+                            for p in sorted(pathlib.Path('dist').iterdir()) if p.is_file()],
+          }
+          pathlib.Path(os.environ['RUNNER_TEMP'], 'core-build.json').write_text(json.dumps(predicate), encoding='utf-8')
+          PYTHON
+      # workflow_dispatch runs on main, while the build checks out release_tag.
+      # Sign the actual checked-out source explicitly rather than treating the
+      # workflow's own main commit as the package's source commit.
+      - name: Attest the exact tested Core distributions
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: dist/*
+          predicate-type: https://optpilot.io/attestations/core-build/v1
+          predicate-path: ${{ runner.temp }}/core-build.json
+          create-storage-record: false
+      - name: Preserve the signed provenance bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: core-build-attestation
+          path: ${{ steps.provenance.outputs.bundle-path }}
+          if-no-files-found: error
+
+  publish:
+    needs: [build, attest]
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -42,7 +128,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: core-distributions
           path: dist/

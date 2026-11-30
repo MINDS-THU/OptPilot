@@ -1,0 +1,23 @@
+name: Feature request / 功能建议
+description: Describe an evaluation workflow and the capability it needs.
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Workflow and problem / 工作流程与问题
+      description: What are you trying to compare or inspect? Where does the current workflow fail?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior / 建议行为
+      description: Include a small example of inputs, actions and the expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and constraints / 替代方案与约束
+      description: Existing workarounds, required integrations, compatibility or privacy constraints.
