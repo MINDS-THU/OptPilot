@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -148,15 +152,20 @@ jobs:
       - run: python -m pip install build
       - run: python -m build --wheel --outdir dist-platform
       - name: Install the wheel
+        id: install
         shell: python
         run: |
           import pathlib, subprocess, sys
           wheel, = pathlib.Path('dist-platform').glob('*.whl')
           subprocess.check_call([sys.executable, '-m', 'pip', 'install', str(wheel)])
       - run: python scripts/check_platform_install.py
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - name: Validate migrations and active execution lifecycle
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python -m unittest discover -s tests/core -p 'test_versioned_experiment*.py'
       - name: Validate active database upgrades
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python -m unittest discover -s tests/core -p 'test_active_database*.py'
       - name: Validate bounded worker output and native process containment
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python -m unittest discover -s tests/core -p 'test_worker_*.py'

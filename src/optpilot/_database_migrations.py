@@ -184,7 +184,9 @@ def _backup(path: Path, version: int) -> Path:
                 source.backup(target)
                 if target.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                     raise DatabaseSchemaError("The pre-upgrade database backup failed its integrity check.")
-        with temporary.open("rb") as stream:
+        # Windows fsync uses _commit, which requires a writable descriptor.
+        # Reopen without truncating the verified SQLite backup.
+        with temporary.open("r+b") as stream:
             os.fsync(stream.fileno())
         os.replace(temporary, completed)
         if os.name == "posix":

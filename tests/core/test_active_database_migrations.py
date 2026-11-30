@@ -41,7 +41,7 @@ class ActiveDatabaseMigrationsTest(unittest.TestCase):
 
     def legacy(self, schema, *, optional=True):
         path = self.directory / (schema.name + ".sqlite3")
-        script = (FIXTURES / (schema.name + ".sql")).read_text()
+        script = (FIXTURES / (schema.name + ".sql")).read_text(encoding="utf-8")
         if schema is EXPERIMENT_SCHEMA and not optional:
             script = script[:script.index("CREATE TABLE IF NOT EXISTS manual_work")]
         with closing(sqlite3.connect(path)) as db, db:
@@ -115,7 +115,7 @@ class ActiveDatabaseMigrationsTest(unittest.TestCase):
         store = self.directory / "records"
         store.mkdir()
         with closing(sqlite3.connect(store / "experiments.sqlite3")) as db:
-            db.executescript((FIXTURES / "evaluation.sql").read_text())
+            db.executescript((FIXTURES / "evaluation.sql").read_text(encoding="utf-8"))
             before = snapshot(db)
         with patch.dict(os.environ, {"OPTPILOT_RESOURCE_STORE": str(self.directory / "resources")}):
             old = experiment.detail(store, "run-legacy-0-2")
@@ -196,7 +196,7 @@ class ActiveDatabaseMigrationsTest(unittest.TestCase):
 
     def test_rejects_incompatible_legacy_structure_without_stamping_or_backup(self):
         path = self.directory / "experiments.sqlite3"
-        script = (FIXTURES / "experiments.sql").read_text().replace(
+        script = (FIXTURES / "experiments.sql").read_text(encoding="utf-8").replace(
             "source_card TEXT, UNIQUE(artifact,revision)", "source_card TEXT"
         )
         with closing(sqlite3.connect(path)) as db:
