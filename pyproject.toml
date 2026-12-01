@@ -30,7 +30,7 @@ classifiers = [
 ]
 dependencies = [
   "jsonschema>=4.18",
-  "PyYAML>=6.0",
+  "PyYAML>=6.0.1",
   "referencing>=0.30",
   "tomli>=2; python_version < '3.11'",
 ]

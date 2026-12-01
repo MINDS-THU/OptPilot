@@ -148,11 +148,11 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "job-shop-lib", marker = "extra == 'examples'", specifier = ">=1.7.0" },
-    { name = "jsonschema", specifier = ">=4" },
+    { name = "jsonschema", specifier = ">=4.18" },
     { name = "mkdocs", marker = "extra == 'docs'", specifier = ">=1.6" },
     { name = "mkdocs-material", marker = "extra == 'docs'", specifier = ">=9.5" },
     { name = "optuna", marker = "extra == 'optuna'", specifier = ">=4.0,<6" },
-    { name = "pyyaml", specifier = ">=6.0" },
+    { name = "pyyaml", specifier = ">=6.0.1" },
     { name = "referencing", specifier = ">=0.30" },
     { name = "stable-baselines3", marker = "extra == 'examples'", specifier = ">=2.3,<3" },
     { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2" },
