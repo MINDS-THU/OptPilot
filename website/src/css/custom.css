@@ -96,6 +96,7 @@ a {
    Keep the mobile drawer and its backdrop attached to the viewport. */
 .navbar-sidebar--show {
   backdrop-filter: none;
+  --ifm-navbar-background-color: var(--ifm-background-surface-color);
 }
 
 .navbar__inner {

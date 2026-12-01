@@ -55,15 +55,21 @@ test('language selection preserves the current guide and the reference stays rea
   await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
   if (isMobile) {
     await page.getByRole('button', {name: 'Toggle navigation bar'}).click();
+    await expect(page.locator('.navbar-sidebar')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+    const secondary = page.locator('.navbar-sidebar__items--show-secondary');
+    if (await secondary.count()) await page.getByRole('button', {name: '← Back to main menu'}).click();
     const languageMenu = page.locator('li').filter({has: page.getByRole('button', {name: 'Languages', exact: true})});
     const toggle = languageMenu.getByRole('button', {name: /^(Expand|Collapse) the dropdown$/});
     await expect(toggle).toBeVisible();
+    await expect(toggle).toBeInViewport({ratio: 1});
     if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   } else {
     await page.getByRole('button', {name: 'English'}).click();
   }
-  await page.getByRole('link', {name: '中文', exact: true}).filter({visible: true}).click();
+  const chinese = page.getByRole('link', {name: '中文', exact: true}).filter({visible: true});
+  await expect(chinese).toBeInViewport({ratio: 1});
+  await chinese.click();
   await expect(page).toHaveURL(/\/OptPilot\/zh-CN\/docs\/start\/?$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
   const link = page.locator('article a[href="https://minds-thu.github.io/OptPilot/reference/getting-started/"]');
