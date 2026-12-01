@@ -16,9 +16,13 @@ Use the `experiment detail` command printed at the end to inspect the complete r
 
 To create the project without executing it, use `uv run optpilot init ./another-experiment` with a new or empty directory.
 
-**Version note:** `init` and `demo` are development features, not commands in the published Core 0.2.0 package. The explicit workflow below works with 0.2.0 and shows the review and execution steps separately.
+**Version note:** `init` and `demo` are development features, not commands in the published Core 0.2.0 package. The manual workflow below shows the review and execution steps separately.
 
-## Manual workflow for Core 0.2.0
+<a id="manual-workflow-for-core-020"></a>
+
+## Manual review-and-run workflow
+
+These commands are also available in published Core 0.2.0, but this guide shows them using the **development checkout**. `uv run` selects the checkout environment; it does not select a separately installed Core 0.2.0 environment or change that installation.
 
 ### Review the comparison
 
