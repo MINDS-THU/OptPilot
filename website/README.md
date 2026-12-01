@@ -51,4 +51,31 @@ After combining both outputs, check navigation, anchors and assets from the repo
 uv run python scripts/check_site_links.py site --base-path /OptPilot/
 ```
 
+The browser smoke suite uses Chromium at desktop and mobile sizes. It covers
+both localized first-result/download routes, keyboard access, a failed demo
+playback with a direct-file fallback, locale switching on the current guide and
+the combined reference route. After building both sites and combining them into
+`site/` as CI does, run from `website/`:
+
+```sh
+npx --no-install playwright install chromium
+npm run test:smoke
+```
+
+Set `SITE_SMOKE_ROOT` to an absolute combined-output directory for an isolated
+local build. The test server listens only on loopback and mounts `/OptPilot/`,
+matching GitHub Pages. Failed checks retain screenshots and traces in
+`test-results/`; CI uploads them without deploying a pull request.
+
 Label development-only commands and Desktop features explicitly until the corresponding release is published. Core's Apache-2.0 license does not apply to the separately developed Desktop client. Verify installer filenames, signing state and checksum availability against the actual release assets when updating download instructions.
+
+## Dependency maintenance
+
+The lockfile includes patched transitive build/development dependencies. Scoped
+`overrides` keep Docusaurus's worker pool, webpack serialization, Express query
+parser and SockJS UUID dependency on patched versions until their parents adopt
+them. Recheck the overrides when updating Docusaurus; do not use `npm audit fix
+--force` to downgrade the framework. Validate an update with `npm audit`, the
+bilingual build using `DOCUSAURUS_SSG_WORKER_THREADS=2` to exercise the pool, and
+the browser smoke suite. The development server's SockJS transport still uses
+the supported CommonJS `uuid.v4()` entry point.
