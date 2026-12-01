@@ -12,7 +12,7 @@ import yaml
 
 from ._experiment_store import database, metric_names, persist_version, transaction, version_info, version_row
 from .parameter_values import apply_parameter_defaults, validate_parameter_values
-from .realm.refs import BlobRef, canonical_json_bytes
+from ._content_identity import BlobRef, canonical_json_bytes
 from .schema_validation import validate_experiment_schema
 
 MANIFEST = "optpilot.experiment.yaml"

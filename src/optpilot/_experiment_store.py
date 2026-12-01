@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
-import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .realm.refs import BlobRef, canonical_json_bytes, request_digest
+from ._content_identity import BlobRef, canonical_json_bytes, request_digest
+from ._active_schemas import EXPERIMENT_SCHEMA
+from ._database_migrations import open_database
 
 
 def now():
@@ -19,69 +20,8 @@ def now():
 def database(store):
     directory = Path(store)
     directory.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(directory / "experiments.sqlite3", timeout=30)
-    db.row_factory = sqlite3.Row
+    db = open_database(directory / "experiments.sqlite3", EXPERIMENT_SCHEMA, wal=True)
     try:
-        db.execute("PRAGMA foreign_keys=ON")
-        db.execute("PRAGMA journal_mode=WAL")
-        db.executescript("""
-        CREATE TABLE IF NOT EXISTS blobs (
-            id TEXT PRIMARY KEY, bytes BLOB NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS versions (
-            id TEXT PRIMARY KEY, artifact TEXT NOT NULL, revision INTEGER NOT NULL,
-            spec TEXT NOT NULL, source_card TEXT, UNIQUE(artifact,revision)
-        );
-        CREATE TABLE IF NOT EXISTS version_manifests (
-            version TEXT NOT NULL REFERENCES versions(id), digest TEXT NOT NULL, PRIMARY KEY(version,digest)
-        );
-        CREATE TABLE IF NOT EXISTS version_derivations (
-            version TEXT PRIMARY KEY REFERENCES versions(id), base TEXT NOT NULL REFERENCES versions(id),
-            summary TEXT NOT NULL, created TEXT NOT NULL, CHECK(version <> base)
-        );
-        CREATE TABLE IF NOT EXISTS reviews (
-            id TEXT PRIMARY KEY, spec TEXT NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS runs (
-            id TEXT PRIMARY KEY, review TEXT NOT NULL REFERENCES reviews(id),
-            state TEXT NOT NULL, created TEXT NOT NULL, finished TEXT, error TEXT,
-            cancelled INTEGER NOT NULL DEFAULT 0, generator_used INTEGER NOT NULL DEFAULT 0,
-            generator_done INTEGER NOT NULL DEFAULT 0
-        );
-        CREATE TABLE IF NOT EXISTS trials (
-            id TEXT PRIMARY KEY, run TEXT NOT NULL REFERENCES runs(id), candidate TEXT NOT NULL,
-            instance TEXT NOT NULL, repetition INTEGER NOT NULL, spec TEXT NOT NULL,
-            UNIQUE(run,candidate,instance,repetition)
-        );
-        CREATE INDEX IF NOT EXISTS trials_by_run ON trials(run);
-        CREATE TABLE IF NOT EXISTS trial_replays (
-            trial TEXT PRIMARY KEY REFERENCES trials(id) ON DELETE CASCADE,
-            format TEXT NOT NULL, digest TEXT NOT NULL, bytes BLOB NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS resource_run_plans (
-            run TEXT PRIMARY KEY REFERENCES runs(id), spec TEXT NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS resource_project (
-            singleton INTEGER PRIMARY KEY CHECK(singleton=1), identity TEXT NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS resource_activities (
-            run TEXT NOT NULL REFERENCES runs(id), stage TEXT NOT NULL, activity TEXT NOT NULL,
-            owner TEXT NOT NULL UNIQUE, spec TEXT NOT NULL, settlement TEXT, settled INTEGER NOT NULL DEFAULT 0,
-            PRIMARY KEY(run,stage,activity)
-        );
-        CREATE TABLE IF NOT EXISTS harbor_jobs (
-            run TEXT PRIMARY KEY REFERENCES runs(id), job_id TEXT UNIQUE NOT NULL,
-            directory TEXT NOT NULL, report TEXT NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS proposals (
-            run TEXT NOT NULL REFERENCES runs(id), ordinal INTEGER NOT NULL,
-            candidate TEXT NOT NULL REFERENCES versions(id), PRIMARY KEY(run,ordinal),
-            UNIQUE(run,candidate)
-        );
-        CREATE TABLE IF NOT EXISTS generations (
-            id TEXT PRIMARY KEY, run TEXT NOT NULL REFERENCES runs(id), spec TEXT NOT NULL
-        );
-        """)
         yield db
     finally:
         db.close()

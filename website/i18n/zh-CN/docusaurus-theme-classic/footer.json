@@ -20,7 +20,7 @@
     "description": "The label of footer link with label=OptPilot Desktop"
   },
   "link.item.label.Getting Started": {
-    "message": "开始使用（英文）",
+    "message": "开始使用",
     "description": "The label of footer link with label=Getting Started"
   },
   "link.item.label.GitHub": {
@@ -31,10 +31,6 @@
     "message": "问题跟踪",
     "description": "The label of footer link with label=Issues"
   },
-  "link.item.label.Apache License 2.0": {
-    "message": "Apache 2.0 许可证",
-    "description": "The label of footer link with label=Apache License 2.0"
-  },
   "copyright": {
     "message": "© OptPilot 贡献者 · MINDS-THU",
     "description": "The footer copyright"
@@ -44,5 +40,9 @@
   },
   "link.item.label.Results and Evidence": {
     "message": "结果与证据（英文）"
+  },
+  "link.item.label.Core License (Apache-2.0)": {
+    "message": "Core 许可（Apache-2.0）",
+    "description": "The label of the Core source license link"
   }
 }

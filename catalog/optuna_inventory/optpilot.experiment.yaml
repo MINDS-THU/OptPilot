@@ -1,0 +1,86 @@
+name: Optuna inventory policy search
+description: Tune a reorder policy on synthetic training demand, then compare on separate synthetic demand draws.
+
+tasks:
+  - id: inventory-training
+    name: Inventory policy training
+    evaluator: inventory.py:evaluate
+    decisionContract:
+      format: parameters
+      schema:
+        reorder_point: {valueType: int, min: 0, max: 30}
+        order_quantity: {valueType: int, min: 1, max: 40}
+    metrics:
+      - {name: daily_cost, direction: minimize}
+      - {name: fill_rate, direction: maximize}
+    feedbackMetrics: [daily_cost]
+  - id: inventory-holdout
+    name: Inventory policy holdout
+    evaluator: inventory.py:evaluate
+    decisionContract:
+      format: parameters
+      schema:
+        reorder_point: {valueType: int, min: 0, max: 30}
+        order_quantity: {valueType: int, min: 1, max: 40}
+    metrics:
+      - {name: daily_cost, direction: minimize}
+      - {name: fill_rate, direction: maximize}
+    feedbackMetrics: []
+
+instances:
+  - id: train-low
+    name: Low training demand
+    task: inventory-training
+    private: {demand_mean: 3, demand_seed: 1101}
+  - id: train-medium
+    name: Medium training demand
+    task: inventory-training
+    private: {demand_mean: 5, demand_seed: 1102}
+  - id: train-high
+    name: High training demand
+    task: inventory-training
+    private: {demand_mean: 7, demand_seed: 1103}
+  - id: holdout-low
+    name: Low holdout demand
+    task: inventory-holdout
+    private: {demand_mean: 3, demand_seed: 2101}
+  - id: holdout-medium
+    name: Medium holdout demand
+    task: inventory-holdout
+    private: {demand_mean: 5, demand_seed: 2102}
+  - id: holdout-high
+    name: High holdout demand
+    task: inventory-holdout
+    private: {demand_mean: 7, demand_seed: 2103}
+
+suites:
+  - id: training
+    name: Three training demand scenarios
+    instances: [train-low, train-medium, train-high]
+  - id: holdout
+    name: Three holdout demand scenarios
+    instances: [holdout-low, holdout-medium, holdout-high]
+
+candidates:
+  - id: baseline
+    name: Fixed reorder policy
+    format: parameters
+    value: {reorder_point: 10, order_quantity: 15}
+
+generators:
+  - id: optuna-tpe
+    name: Optuna TPE
+    entrypoint: search.py:propose
+
+studies:
+  - id: tune
+    title: Tune inventory policy on synthetic training demand
+    suiteIds: [training]
+    candidateIds: [baseline]
+    generatorId: optuna-tpe
+    generationBudget: 16
+    metric: daily_cost
+    direction: minimize
+    repetitions: 1
+    seed: 42
+    timeoutSeconds: 30

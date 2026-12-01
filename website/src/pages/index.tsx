@@ -76,7 +76,7 @@ export default function Home(): ReactNode {
                 <Translate id="homepage.hero.title">Did the new solution improve?</Translate>
               </Heading>
               <p className={styles.heroLead}>
-                <Translate id="homepage.hero.lead">OptPilot is an open-source framework for iterative optimization. Compare policies, programs or parameters under the same conditions and use the evidence from each trial to decide what to change next.</Translate>
+                <Translate id="homepage.hero.lead">OptPilot Core is an open-source Python library and CLI for iterative optimization. Compare policies, programs or parameters under the same conditions, then inspect the evidence behind each score.</Translate>
               </p>
               <div className={styles.heroActions}>
                 <Link className="button button--primary" href={gettingStarted}><Translate id="homepage.hero.getStarted">Run your first experiment</Translate> →</Link>

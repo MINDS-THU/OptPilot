@@ -13,13 +13,20 @@ import traceback
 
 WORKER = str(Path(__file__).resolve())
 MAX_RESULT = 8 * 1024 * 1024
+# -I omits the script directory. Only add this shipped helper directory, before
+# loading project entrypoints. SSH bundles contain the same stdlib-only helper.
+sys.path.insert(0, str(Path(WORKER).parent))
+from _runtime_receipt import capture  # noqa: E402 -- -I bootstrap adds only the shipped helper directory.
 
 
 def send(stream, payload):
-    line = json.dumps(payload, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
-    if len(line) > MAX_RESULT:
-        raise ValueError("Worker response exceeded the size limit.")
-    stream.write(line + "\n")
+    chunks, size = [], 0
+    for chunk in json.JSONEncoder(ensure_ascii=True, allow_nan=False, separators=(",", ":")).iterencode(payload):
+        size += len(chunk)
+        if size > MAX_RESULT:
+            raise ValueError("Worker response exceeded the size limit.")
+        chunks.append(chunk)
+    stream.write("".join(chunks) + "\n")
     stream.flush()
 
 
@@ -95,6 +102,12 @@ def main():
                     send(output, {"error": traceback.format_exc(limit=8)[-16000:]})
             return
         payload = receive(sys.stdin)
+        runtime = payload.pop("_runtime", {})
+        receipt = capture(origin=runtime.get("origin", "local-python"),
+                          core_version=runtime.get("coreVersion", "unknown"), role=mode, worker_path=WORKER)
+        # The first bounded protocol frame precedes all project imports. The
+        # controller persists it even if evaluation later crashes or times out.
+        send(output, {"runtimeReceipt": receipt})
         try:
             function = entrypoint(payload["entrypoint"])
             if mode == "evaluate":

@@ -1,8 +1,135 @@
 ---
-title: OptPilot Desktop
-description: Work with project files, compare candidate versions, and inspect evaluation results in OptPilot Desktop.
+title: Download OptPilot Desktop
+description: Install OptPilot Desktop on macOS, Windows or Linux, verify your download and open the bundled example.
 ---
 
-OptPilot Desktop brings project files, assistant conversations and evaluation results into one local workspace. Use the project graph to see which versions an evaluation used, compare candidates on the same cases and trace a score to the trial that produced it. Attach trial evidence to an assistant conversation when you want to investigate a result or revise a candidate.
+OptPilot Desktop brings project files, assistant conversations and evaluation results into a local workspace. Inspect the versions used by a comparison, open the trial behind a score, and attach evidence to an assistant conversation when you want to investigate or revise a candidate.
 
-[Download OptPilot Desktop](https://github.com/MINDS-THU/OptPilot/releases/latest) for macOS (Apple Silicon), Windows (x64), or Linux (x64).
+[Download the latest release](https://github.com/MINDS-THU/OptPilot/releases/latest) · [Run your first experiment](../start.mdx)
+
+## Choose an installer
+
+The current published Desktop release is **0.2.0**. These filenames refer to that release; use its release notes for platform-specific updates.
+
+| Platform | 0.2.0 asset | Download | Installation |
+| --- | --- | ---: | --- |
+| macOS, Apple Silicon | `OptPilot-0.2.0-macOS-arm64.dmg` | 468.5 MiB | Open the disk image and drag OptPilot to Applications. |
+| Windows, x64 | `OptPilot-0.2.0-Windows-x64.exe` | 395.0 MiB | Run the installer and follow its prompts. |
+| Linux, x64 | `OptPilot-0.2.0-Linux-x64.AppImage` | 667.3 MiB | Make the file executable, then launch it. |
+| Debian/Ubuntu, x64 | `OptPilot-0.2.0-Linux-x64.deb` | 521.9 MiB | Install the package using your package manager. |
+
+Download sizes were checked against the [0.2.0 release assets](https://github.com/MINDS-THU/OptPilot/releases/tag/v0.2.0) on December 1, 2026; 1 MiB is 1,048,576 bytes. These are compressed download sizes, not installed sizes. Leave room for the extracted application, a backup, and your projects and results.
+
+Intel macOS and ARM Windows/Linux installers are not listed in 0.2.0. The public [Python Core](https://minds-thu.github.io/OptPilot/reference/installation/) is available separately.
+
+### Requirements and platform differences
+
+The 0.2.0 application bundles Electron 45.4.1. Its macOS package declares **macOS 13 Ventura or later**. Electron's [runtime platform baseline](https://github.com/electron/electron/blob/v45.4.1/README.md#platform-support) is Windows 10 or later and supported desktop Linux distributions; OptPilot ships only the architectures above. Linux needs a graphical desktop and the system libraries required by Electron. AppImage support varies by distribution; use the DEB on a compatible Debian/Ubuntu system when appropriate. These runtime requirements do not establish that every OS version or Linux distribution has passed an OptPilot installer walkthrough.
+
+The bundled example needs no separate Python, Node.js, Docker or model account. Other projects can require their own Python dependencies; Harbor tasks require Docker and their configured runner, while assistants require their own tools and authentication. Stored credentials require an available operating-system secure store; on Linux, configure an assistant's own authentication if secure storage is unavailable. No measured minimum RAM or free-disk specification has been established yet.
+
+The embedded CC Switch account, provider, skill and MCP manager is available in the **installed macOS application**. Windows, Linux and source development builds do not include that management surface. This does not prevent using separately configured coding assistants. The helper leaves standalone CC Switch configuration read-only while that application is running.
+
+For the Linux AppImage:
+
+```sh
+chmod +x OptPilot-0.2.0-Linux-x64.AppImage
+./OptPilot-0.2.0-Linux-x64.AppImage
+```
+
+For Debian/Ubuntu, from the download directory:
+
+```sh
+sudo apt install ./OptPilot-0.2.0-Linux-x64.deb
+```
+
+## Verify the download
+
+Download `SHA256SUMS.txt` from the **same release** and compare the entry for your installer with a locally calculated hash.
+
+macOS:
+
+```sh
+shasum -a 256 OptPilot-0.2.0-macOS-arm64.dmg
+```
+
+Linux:
+
+```sh
+sha256sum OptPilot-0.2.0-Linux-x64.AppImage
+```
+
+Windows PowerShell:
+
+```powershell
+Get-FileHash .\OptPilot-0.2.0-Windows-x64.exe -Algorithm SHA256
+```
+
+A matching hash checks that your file matches the release asset. It does not replace publisher signing or a decision to trust the software.
+
+## Signing and first launch
+
+The 0.2.0 macOS package is **ad hoc signed**; Apple notarization is pending. If macOS blocks a download you have verified and chosen to trust, follow [Apple's instructions for opening an app](https://support.apple.com/en-us/102445#openanyway). Do not disable Gatekeeper globally.
+
+The 0.2.0 Windows installer is **unsigned**, so Windows may display an unknown-publisher or reputation warning. Check the release source and file hash before deciding whether to proceed.
+
+Desktop includes a managed Python runtime and the dependencies for the Asteria factory example. The example opens automatically on first launch, so you can inspect saved comparisons without configuring an assistant. To reopen it later, choose the example-project option in the project picker. You can choose your own Python interpreter in Desktop settings for other projects. The bundled Asteria viewer uses the managed runtime independently of that choice.
+
+## Language and source availability
+
+The 0.2.0 interface is Chinese. **English/Chinese language selection is in development**, not in the current installer. The website already offers both languages.
+
+Core is public under [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE). Desktop is a closed-source client developed in a private repository. Core's license and bundled third-party notices apply to their respective components, not to the Desktop client source.
+
+## Find and back up your data
+
+Desktop settings and conversations are separate from the experiment records in your project. The 0.2.0 application's internal name is `@optpilot/desktop`; its normal profile locations follow [Electron's user-data directory convention](https://www.electronjs.org/docs/latest/api/app#appgetpathname):
+
+| Platform | Desktop profile directory |
+| --- | --- |
+| macOS | `~/Library/Application Support/@optpilot/desktop` |
+| Windows | `%APPDATA%\@optpilot\desktop` |
+| Linux | `$XDG_CONFIG_HOME/@optpilot/desktop`, normally `~/.config/@optpilot/desktop` |
+
+The `workspace` subdirectory contains `desktop.sqlite`, chat attachments, prepared runtimes and the editable bundled example under `examples/asteria_factory`. Projects you opened elsewhere stay in their original directories. Their default experiment ledger is `PROJECT/.optpilot/experiments`; a custom Core `--store` can place it elsewhere.
+
+The shared resource and SSH-target registry is separate again: normally `~/Library/Application Support/OptPilot/experiment-resources` on macOS, `%LOCALAPPDATA%\OptPilot\experiment-resources` on Windows, or `$XDG_DATA_HOME/OptPilot/experiment-resources` (usually `~/.local/share/OptPilot/experiment-resources`) on Linux. An explicit `OPTPILOT_RESOURCE_STORE` overrides that location. If you launch with `OPTPILOT_DATA_DIR`, Desktop uses that directory for its workspace and Core defaults its registry to the `experiment-resources` child; include the entire override directory in your backup.
+
+Before updating or changing stores:
+
+1. Save open files, stop evaluations and assistant sessions, and quit Desktop. Stop any Core processes using the same projects or registry.
+2. Copy the **whole Desktop profile**, each project directory including hidden `.optpilot` files, and the registry or custom stores those projects use to a dated backup outside the originals. Preserve SQLite `-wal` and `-shm` files if present; copying only `desktop.sqlite` or one experiment database is not a complete backup.
+3. Keep the backup private. It can contain conversation text, source files and encrypted credentials. Credentials may need fresh authentication when restored under another OS account or computer.
+
+Development builds can also export [portable experiment bundles](https://minds-thu.github.io/OptPilot/reference/portable-experiments/), which include explicitly reviewed frozen inputs and evidence. Bundles do not back up the Desktop profile, and an HTML comparison report is not a restorable backup. These new export commands are not included in Core 0.2.0.
+
+## Update and recover
+
+Desktop currently uses manual updates. Read the new release's compatibility and signing notes, make the backup above, verify its installer checksum, and quit the old app before replacing it:
+
+- **macOS:** open the new DMG and replace the application in Applications.
+- **Windows:** run the new installer under the same user account and follow its prompts.
+- **AppImage:** keep the old file separately, make the new file executable, and launch the new file.
+- **Debian/Ubuntu:** install the downloaded new DEB with `sudo apt install ./NEW_PACKAGE.deb`.
+
+Reopen the same project, inspect a known saved run and check settings before starting new work. The editable bundled example is retained after its first copy; updating the app does not reset your modified example directory.
+
+If an update fails, preserve the profile and project directories and record the version and error. Do not delete the ledger, change SQLite version fields or open an upgraded store with an older app to force it to work. Restore a copy of the complete **pre-update** backup into a separate recovery location and use a compatible application/Core version; keep the failed state for diagnosis. Core's development migration backups cover individual databases, not the entire workspace. See [storage recovery](https://minds-thu.github.io/OptPilot/reference/architecture/#active-storage-and-migration-recovery) and [support](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md).
+
+These are the documented update and recovery procedures. Clean installer installation, uninstallation and real version-to-version upgrades on every advertised platform remain release-validation gates; passing an unpacked-app test does not establish them.
+
+## Uninstall
+
+Quit Desktop and stop its running work first. On macOS, remove the application from Applications. On Windows, find OptPilot under **Settings → Apps** and choose **Uninstall**. For an AppImage, remove the downloaded AppImage file. For the DEB, run `sudo apt remove optpilot-desktop`.
+
+Removing the application is separate from removing research data. Keep the profile, registry and project backups if you may return. To erase local data intentionally, review the locations above after uninstalling and remove only the OptPilot directories and project copies you no longer need. Assistant tools, standalone CC Switch data, operating-system credentials and files outside these directories have their own lifecycle; uninstalling Desktop is not an account-revocation operation.
+
+## Troubleshooting
+
+- **Wrong architecture:** check the platform table before downloading.
+- **AppImage does not launch:** confirm executable permission and read the system error. If your distribution cannot run the AppImage, use the Debian package on a compatible system.
+- **Python errors:** begin with managed Python. If using a custom interpreter, check the project's dependencies and Python version.
+- **No English setting in 0.2.0:** this is expected; language selection is an unreleased feature.
+- **A run failed:** inspect the trial error and runner setup before retrying.
+
+See the [first-run guide](../start.mdx) and [support policy](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md). For a report, include the installer filename, OS/architecture, version and redacted error output; never post API keys or your entire settings directory.

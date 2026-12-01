@@ -85,16 +85,36 @@ class ExternalExperimentResultsTest(unittest.TestCase):
 
     def test_graph_harbor_usage_preserves_job_totals_and_partial_trial_receipts(self):
         report = {"format": "optpilot.results.v1", "jobId": "usage", "source": "Harbor",
-                  "state": "failed", "reportedTrials": 3, "summary": {"cost_usd": 0, "n_output_tokens": 65},
+                  "state": "failed", "reportedTrials": 3, "summary": {"cost_usd": 0, "n_output_tokens": 65,
+                                                                        "private": "private-marker" * 10000},
                   "trials": [{"id": "a", "instance": "question", "candidate": "answer", "state": "failed",
                               "evidence": {"agentExecution": {"cost_usd": 0.02, "n_output_tokens": 10,
-                                                              "n_input_tokens": 111, "n_cache_tokens": None}}}]}
+                                                              "n_input_tokens": 111, "n_cache_tokens": None,
+                                                              "model_usage": {"private": "private-marker" * 10000}}}}]}
         bindings = {"candidates": {"answer": self.by_name["oracle"]},
                     "instances": {"question": self.by_name["help-topic"]}}
         import_report(self.store, self.revision, report, bindings)
         import_report(self.store, self.revision, report, bindings)
-        summary = experiment.graph(self.store)["runs"][0]["summary"]["resources"]
+        run = experiment.graph(self.store)["runs"][0]
+        summary = run["summary"]["resources"]
+        self.assertEqual(experiment.graph_page(self.store)["runs"][0]["summary"]["resources"], summary)
+        self.assertEqual(experiment.summary(self.store, run["id"])["summary"]["resources"], summary)
         self.assertEqual(summary, {"items": [], "harbor": {
             "totalTrials": 3, "costUsd": {"amount": 0, "source": "job"},
             "outputTokens": {"amount": 65, "source": "job"},
             "inputTokens": {"amount": 111, "source": "trials", "reportedTrials": 1}}})
+
+
+    def test_harbor_projection_keeps_large_integer_counts_and_rejects_non_numeric_receipts(self):
+        huge = 123456789012345678901234567890
+        report = {"format": "optpilot.results.v1", "jobId": "large-usage", "source": "Harbor",
+                  "state": "failed", "reportedTrials": 1, "summary": {"n_input_tokens": huge},
+                  "trials": [{"id": "a", "instance": "question", "candidate": "answer", "state": "failed",
+                              "evidence": {"agentExecution": {"n_output_tokens": huge, "n_cache_tokens": True,
+                                                              "cost_usd": "private-marker" * 10000}}}]}
+        result = import_report(self.store, self.revision, report,
+                               {"candidates": {"answer": self.by_name["oracle"]},
+                                "instances": {"question": self.by_name["help-topic"]}})
+        usage = experiment.summary(self.store, result["runId"])["summary"]["resources"]["harbor"]
+        self.assertEqual(usage, {"totalTrials": 1, "inputTokens": {"amount": huge, "source": "job"},
+                                "outputTokens": {"amount": huge, "source": "trials", "reportedTrials": 1}})

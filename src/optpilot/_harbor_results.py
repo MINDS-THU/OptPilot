@@ -74,21 +74,38 @@ def graph_usage(db, run):
         if external.get("source") != "Harbor":
             return None
         table = "external_trials"
-        summary = db.execute("SELECT summary FROM external_reports WHERE run=?", (run["id"],)).fetchone()
+        summary_table, summary_column = "external_reports", "summary"
     else:
         if run.get("runner") != "harbor":
             return None
         table = "trials"
-        summary = db.execute("SELECT json_extract(report,'$.stats') FROM harbor_jobs WHERE run=?",
-                             (run["id"],)).fetchone()
-    stats = json.loads(summary[0]) if summary and summary[0] else {}
+        summary_table, summary_column = "harbor_jobs", "json_extract(report,'$.stats')"
     fields = {"n_input_tokens": "inputTokens", "n_output_tokens": "outputTokens",
               "n_cache_tokens": "cacheTokens", "cost_usd": "costUsd"}
 
     def valid(key, value):
         if key == "cost_usd":
-            return type(value) in (int, float) and math.isfinite(value) and value >= 0
+            try:
+                return type(value) in (int, float) and math.isfinite(value) and value >= 0
+            except OverflowError:
+                return False
         return type(value) is int and value >= 0
+
+    def projection(column):
+        # SQLite selects only the four receipt scalars: large model_usage maps,
+        # unrelated report summaries and private evidence never enter Python.
+        return ",".join(
+            f"CASE WHEN json_type({column}, '$.{key}') IN ('integer','real') "
+            # Multiple paths return JSON text, preserving integers beyond SQLite's
+            # signed 64-bit range instead of silently converting them to floats.
+            f"THEN json_extract({column}, '$.{key}', '$.{key}') END" for key in fields)
+
+    def values_from(row):
+        return {key: json.loads(value)[0] if value is not None else None for key, value in zip(fields, row)}
+
+    summary = db.execute(f"SELECT {projection(summary_column)} FROM {summary_table} WHERE run=?",
+                         (run["id"],)).fetchone()
+    stats = values_from(summary) if summary else {}
 
     values = {field: {"amount": stats[key], "source": "job"} for key, field in fields.items()
               if isinstance(stats, dict) and valid(key, stats.get(key))}
@@ -98,11 +115,11 @@ def graph_usage(db, run):
     missing_fields = [(key, field) for key, field in fields.items() if field not in values]
     if missing_fields:
         # Both table names are fixed above. Each retained Trial occurs once, including failures.
-        receipts = db.execute(f"""SELECT json_extract(spec,'$.evidence.agentExecution') FROM {table}
+        receipts = db.execute(f"""SELECT {projection("json_extract(spec,'$.evidence.agentExecution')")} FROM {table}
                                   WHERE run=? AND json_type(spec,'$.evidence.agentExecution')='object'""",
                               (run["id"],))
         for row in receipts:
-            evidence = json.loads(row[0])
+            evidence = values_from(row)
             for key, field in missing_fields:
                 value = evidence.get(key)
                 if valid(key, value):

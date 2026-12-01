@@ -151,11 +151,17 @@ class SSHLoopbackTests(unittest.TestCase):
         self.assertEqual(trial["metrics"], {"score": 6})
         self.assertEqual(trial["evidence"]["home"], str(self.remote_home))
         self.assertEqual(len(trial["attempts"]), 1)
+        from optpilot._runtime_receipt import validate
+        observed = trial["attempts"][0]["runtimeReceipt"]
+        validate(observed, origin="ssh-python")
+        self.assertTrue(observed["environment"]["isolated"])
+        self.assertNotIn(str(self.remote_home), json.dumps(observed))
         job = trial["attempts"][0]["remote"]["jobId"]
         remote_record = self.remote_home / ".local" / "share" / "optpilot" / "ssh-trials" / job / "state.json"
         self.assertEqual(json.loads(remote_record.read_text())["state"], "succeeded")
         self.assertEqual((self.remote_home / "worker-executions").read_text(), "run\n")
         self.assertEqual(experiment.execute(store, study["id"], "over-ssh")["state"], "succeeded")
+        self.assertEqual(experiment.detail(store, "over-ssh")["trials"][0]["attempts"][0]["runtimeReceipt"], observed)
         self.assertEqual((self.remote_home / "worker-executions").read_text(), "run\n")
 
     def test_cancel_after_disconnect_is_confirmed_by_the_original_remote_worker(self):
@@ -178,6 +184,8 @@ class SSHLoopbackTests(unittest.TestCase):
         self.assertTrue((self.remote_home / "started").exists())
         cancelled = experiment.cancel(store, "cancel-over-ssh")
         self.assertEqual(cancelled["state"], "cancelled", cancelled.get("error"))
+        from optpilot._runtime_receipt import validate
+        validate(experiment.detail(store, "cancel-over-ssh")["trials"][0]["attempts"][0]["runtimeReceipt"], origin="ssh-python")
         remote_record = self.remote_home / ".local" / "share" / "optpilot" / "ssh-trials" / job / "state.json"
         self.assertEqual(json.loads(remote_record.read_text())["state"], "cancelled")
 

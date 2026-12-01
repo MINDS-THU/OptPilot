@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security reporting / 安全问题报告
+    url: https://github.com/MINDS-THU/OptPilot/blob/main/SECURITY.md
+    about: Read the reporting instructions before disclosing a potential vulnerability.
+  - name: First experiment / 首次运行
+    url: https://minds-thu.github.io/OptPilot/docs/start
+    about: Run a local comparison; a Chinese version is available from the language selector.

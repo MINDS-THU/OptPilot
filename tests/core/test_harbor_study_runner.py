@@ -138,7 +138,10 @@ class HarborStudyTest(unittest.TestCase):
         self.assertEqual(failed["metrics"], {})
         self.assertEqual(failed["evidence"]["reportedRewards"], {"reward": 1})
         self.assertEqual(failed["evidence"]["agentExecution"], {"n_input_tokens": 42, "n_output_tokens": 7})
-        self.assertEqual(experiment.graph(self.store)["runs"][0]["summary"]["resources"]["harbor"],
+        expected_usage = experiment.graph(self.store)["runs"][0]["summary"]["resources"]["harbor"]
+        self.assertEqual(experiment.graph_page(self.store, focus_run="refresh")["runs"][0]["summary"]["resources"]["harbor"], expected_usage)
+        self.assertEqual(experiment.summary(self.store, "refresh")["summary"]["resources"]["harbor"], expected_usage)
+        self.assertEqual(expected_usage,
                          {"inputTokens":{"amount":42,"source":"trials","reportedTrials":1},
                           "outputTokens":{"amount":7,"source":"trials","reportedTrials":1}, "totalTrials":4})
         self.assertEqual(experiment.refresh_results(self.store, "refresh"), after)

@@ -123,7 +123,7 @@ const config: Config = {
           items: [
             {
               label: 'Getting Started',
-              href: referenceUrl + 'getting-started/',
+              to: '/docs/start',
             },
             {
               label: 'Choosing a Runner',
@@ -147,7 +147,7 @@ const config: Config = {
               href: 'https://github.com/MINDS-THU/OptPilot/issues',
             },
             {
-              label: 'Apache License 2.0',
+              label: 'Core License (Apache-2.0)',
               href: 'https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE',
             },
           ],

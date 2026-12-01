@@ -9,7 +9,7 @@ from ._experiment_store import (database, encode, get_review, get_run, get_trial
                                 persist_version, transaction, trial_replay, version_info, version_row, version_spec)
 from ._experiment_study import candidate_value, integer
 from .parameter_values import apply_parameter_defaults, missing_required_parameters
-from .realm.refs import request_digest
+from ._content_identity import request_digest
 
 PARAMETER_TYPES = {"float": "number", "int": "integer", "bool": "boolean", "categorical": "string"}
 

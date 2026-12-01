@@ -92,6 +92,13 @@ a {
   backdrop-filter: blur(18px) saturate(1.25);
 }
 
+/* A filtered ancestor becomes the containing block for fixed descendants.
+   Keep the mobile drawer and its backdrop attached to the viewport. */
+.navbar-sidebar--show {
+  backdrop-filter: none;
+  --ifm-navbar-background-color: var(--ifm-background-surface-color);
+}
+
 .navbar__inner {
   width: 100%;
   max-width: 76rem;

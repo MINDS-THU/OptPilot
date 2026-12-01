@@ -15,7 +15,7 @@ from ._experiment_execution import Cancelled
 from ._experiment_store import (encode, get_run, get_trials, materialize, metric_names,
                                 put_trial, transaction, version_spec)
 from ._harbor_results import harbor_trial, read_json
-from .realm.refs import request_digest
+from ._content_identity import request_digest
 
 
 def package_files(root, name):

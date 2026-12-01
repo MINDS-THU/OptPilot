@@ -1,0 +1,53 @@
+name: Bug report / 问题报告
+description: Report a reproducible problem in Core, Desktop or documentation.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and Chinese reports are welcome. Please search existing issues first.
+        Do not post keys, private data or entire ledgers. For vulnerabilities, follow [SECURITY.md](https://github.com/MINDS-THU/OptPilot/blob/main/SECURITY.md).
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component / 组件
+      options:
+        - Core CLI or Python API
+        - Runner or integration
+        - Desktop installer or application
+        - Documentation or website
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and environment / 版本与环境
+      description: OptPilot version, OS/architecture, Python version if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction / 复现步骤
+      description: Commands, actions and a small non-sensitive fixture.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior / 预期与实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant redacted logs / 已脱敏的相关日志
+      description: Remove tokens, private prompts, data, hostnames and identifying paths.
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before submitting / 提交前
+      options:
+        - label: I reviewed this report and attachments for credentials and private data.
+          required: true

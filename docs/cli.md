@@ -2,6 +2,18 @@
 
 In a source checkout, prefix the commands on this page with `uv run`. Use `optpilot --version` to print the installed Core version and `optpilot experiment COMMAND --help` for a subcommand's arguments. Uppercase words below represent values to supply.
 
+## Start and diagnose an installation
+
+These commands are in the development checkout and are not included in published Core 0.2.0.
+
+| Command | Result |
+| --- | --- |
+| `optpilot init DIRECTORY` | Copies the bundled offline document-ranking example into a new or empty directory; refuses to overwrite existing files. |
+| `optpilot demo [DIRECTORY] [--json]` | Creates the example if needed and runs its `compare-rankers` Study; defaults to `optpilot-demo`. Existing sources and evaluation history are retained on rerun. |
+| `optpilot doctor [--project DIR] [--json]` | Checks local dependencies, existing database integrity/schema compatibility and optional command availability without executing project code, upgrading stores or contacting services by default. Explicit `--probe-docker` or `--probe-ssh TARGET_ID` opts into bounded connection checks. |
+
+`demo` executes trusted Python code with the current user's permissions. It needs no external service or credentials for the bundled example. It exits with status 0 for a successful evaluation and 1 otherwise. [First experiment](getting-started.md) · [Diagnostics](diagnostics-and-reports.md)
+
 ## Validate and inspect the schema
 
 | Command | Result |
@@ -24,6 +36,29 @@ Experiment commands write JSON to standard output. Review returns an `id` for a 
 | `version VERSION_ID` | Returns the saved definition, dependencies, manifest digests and file metadata. Inline private Instance data is omitted. |
 | `version-file VERSION_ID PATH` | Reads the exact saved path. Returns content for UTF-8 text without NUL bytes up to 512 KiB, or an `unavailable` reason (`binary` or `too-large`). Includes size and SHA-256 in either case. |
 | `graph` | Lists version summaries, derivations and Run summaries in the ledger. |
+
+The following bounded queries are in the development checkout. Full `graph` and `detail` remain explicit complete-export operations. Pass a cursor unchanged to the same query and ledger; refresh when changing filters. [Query bounds and performance](query-performance.md)
+
+| Command | Result |
+| --- | --- |
+| `history [--limit N] [--cursor CURSOR] [--state STATE]` | Pages through run summaries, newest first; default 50, maximum 100. Repeat `--state` to filter states. |
+| `graph-page [--limit N] [--cursor CURSOR] [--focus-version ID] [--focus-run ID] [--max-versions N]` | Returns a bounded graph or focused neighborhood with explicit continuation/truncation metadata. Default 50 runs and 300 version nodes. |
+| `trials RUN_ID [--limit N] [--cursor CURSOR] [--include-evidence]` | Pages through trial previews; default 50, maximum 200. Filter the whole run with repeatable `--state` or `--candidate-version`. Raw evidence is opt-in and oversized bodies are explicitly marked. |
+| `versions [--limit N] [--cursor CURSOR]` | Pages through saved versions, including older versions not used in a run; default 100, maximum 500. |
+| `summary RUN_ID` | Returns one bounded run summary without downloading raw trial evidence. |
+| `trial-evidence RUN_ID TRIAL_ID` | Returns bounded evidence for a single selected trial, with explicit omission when it exceeds the limit. |
+| `generations RUN_ID [--limit N] [--cursor CURSOR]` | Pages through generation records, with bounded bodies; default 20. |
+
+## Export and restore a portable run
+
+These development commands preserve one terminal run and its frozen inputs. Restoring creates a new ledger; it does not execute code or restore global credentials/resources. Bundles contain raw source, private inputs and evidence, so export requires explicit inclusion after review. [Bundle contents, replay and limits](portable-experiments.md)
+
+| Command | Result |
+| --- | --- |
+| `bundle-preview RUN_ID` | Lists export scope and file paths without printing private values. |
+| `bundle RUN_ID --output FILE --include-private` | Writes a portable ZIP with checksummed frozen source and records; refuses existing outputs and nonterminal runs. |
+| `bundle-inspect FILE` | Checks content integrity and supported format without restoring or executing code. Hashes do not authenticate the author. |
+| `bundle-restore FILE --destination NEW_DIR` | Creates a new ledger from validated records using Core's own schema, with no merge, overwrite or execution. |
 
 ## Review and run
 
@@ -51,8 +86,11 @@ optpilot experiment review --project PROJECT_DIR \
 | `run --review REVIEW_ID [--run-id RUN_ID]` | Executes the frozen revision and returns Run detail. |
 | `detail RUN_ID` | Returns Trial and Attempt records, aggregates, generation history, resource use and applicable external job details. |
 | `cancel RUN_ID` | Requests cancellation and returns current status. Read detail for the terminal state or reconciliation reason. |
+| `report RUN_ID --output FILE [--include-evidence]` | Exports a standalone HTML comparison, or JSON for a `.json` filename. Reads saved results, refuses an existing output file and omits raw evidence by default. Available in the development checkout, not Core 0.2.0. |
 
 `run` exits with status 0 for `succeeded` and 1 for other returned states, including `waiting`. A nonzero status with valid Run JSON can therefore signal a resource wait or open work order. Command errors are written to standard error. [Run lifecycle](how-it-works.md)
+
+Reports contain user-defined names and file paths. Review them before sharing, especially when opting into raw evidence. A comparison report is not an executable backup or a complete environment receipt. [Report contents and interpretation](diagnostics-and-reports.md)
 
 ## Register resources, plan and account for use
 

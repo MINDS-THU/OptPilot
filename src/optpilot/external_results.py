@@ -5,19 +5,13 @@ from datetime import datetime
 
 from ._experiment_store import database, encode, get_review, get_trials, metric_names, now, transaction, version_spec
 from ._harbor_results import metrics, read_report, text
-from .realm.refs import request_digest
+from ._content_identity import request_digest
 
 
 TERMINAL = {"succeeded", "failed", "cancelled"}
 
 
-def _table(db):
-    return db.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='external_reports'").fetchone()
-
-
 def run_metadata(db, run_id):
-    if not _table(db):
-        return {}
     row = db.execute("SELECT metadata FROM external_reports WHERE run=?", (run_id,)).fetchone()
     return json.loads(row[0]) if row else {}
 
@@ -32,8 +26,6 @@ def graph_trials(db, run_id):
 
 
 def detail_metadata(db, run_id):
-    if not _table(db):
-        return {}
     row = db.execute("SELECT summary FROM external_reports WHERE run=?", (run_id,)).fetchone()
     if not row:
         return {}
@@ -140,17 +132,6 @@ def preview(path):
     return _preview(_normalize(read_report(path)))
 
 
-def _ensure_schema(db):
-    db.execute("""CREATE TABLE IF NOT EXISTS external_reports(
-        run TEXT PRIMARY KEY REFERENCES runs(id), metadata TEXT NOT NULL, summary TEXT NOT NULL)""")
-    db.execute("""CREATE TABLE IF NOT EXISTS external_bindings(
-        run TEXT NOT NULL REFERENCES external_reports(run), kind TEXT NOT NULL, name TEXT NOT NULL,
-        version TEXT NOT NULL REFERENCES versions(id), PRIMARY KEY(run,kind,name))""")
-    db.execute("""CREATE TABLE IF NOT EXISTS external_trials(
-        run TEXT NOT NULL REFERENCES external_reports(run), external_id TEXT NOT NULL, spec TEXT NOT NULL,
-        PRIMARY KEY(run,external_id))""")
-
-
 def _bind(study, bindings, keys, key, selection):
     mapped = bindings.get(key, {})
     if not isinstance(mapped, dict) or set(mapped) != set(keys):
@@ -161,7 +142,7 @@ def _bind(study, bindings, keys, key, selection):
 
 
 def _managed_run(db, review_id, report, candidates, instances, suites):
-    if report["source"] != "Harbor" or not db.execute("SELECT 1 FROM sqlite_schema WHERE name='harbor_jobs'").fetchone():
+    if report["source"] != "Harbor":
         return None
     known = db.execute("""SELECT runs.id, runs.review FROM harbor_jobs JOIN runs ON runs.id=harbor_jobs.run
                           WHERE harbor_jobs.job_id=?""", (report["jobId"],)).fetchone()
@@ -190,7 +171,6 @@ def import_report(store, review_id, report, bindings, expected_digest=None):
     if not isinstance(bindings, dict):
         raise ValueError("External version bindings must be an object.")
     with database(store) as db, transaction(db):
-        _ensure_schema(db)
         study = get_review(db, review_id)
         candidates = _bind(study, bindings, info["candidates"], "candidates", "candidateVersionIds")
         instances = _bind(study, bindings, info["instances"], "instances", "instanceVersionIds")

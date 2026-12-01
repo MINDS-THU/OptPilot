@@ -1,0 +1,14 @@
+name: Usage question / 使用问题
+description: Ask about a Core or Desktop workflow without sharing private data.
+title: "[Question]: "
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question / 问题
+      description: Describe the goal, versions, what you tried and the relevant documentation.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Do not attach credentials, private datasets, entire ledgers or Desktop settings directories.

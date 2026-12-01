@@ -5,7 +5,7 @@ from __future__ import annotations
 from ._experiment_catalog import catalog, checked_values, object_value, string_list, text_value
 from ._experiment_store import (database, encode, get_review, metric_directions, metric_names, put_trial,
                                 transaction, version_spec)
-from .realm.refs import request_digest
+from ._content_identity import request_digest
 
 SELECTION_FIELDS = {"title", "suiteIds", "instanceIds", "candidateIds", "generatorId",
                     "generationBudget", "repetitions", "seed", "retries", "timeoutSeconds",

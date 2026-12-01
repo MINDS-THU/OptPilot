@@ -41,3 +41,7 @@ workspace/
 _to_delete/
 
 node_modules/
+
+# Local website browser checks
+/website/test-results/
+/website/playwright-report/

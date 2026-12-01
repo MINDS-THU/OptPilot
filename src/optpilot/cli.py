@@ -13,6 +13,10 @@ def build_parser():
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
     register(commands)
+    from .starter import register as register_starter
+    register_starter(commands)
+    from .diagnostics import register as register_diagnostics
+    register_diagnostics(commands)
     validate = commands.add_parser("validate", help="Validate optpilot.experiment.yaml and authored Studies")
     validate.add_argument("path", type=Path)
     validate.add_argument("--json", action="store_true")

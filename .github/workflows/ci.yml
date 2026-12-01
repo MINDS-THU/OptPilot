@@ -4,7 +4,38 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          version: '0.10.0'
+      - run: uv run --locked --group quality ruff check
+      - name: Check formatting on extracted and newly added runtime modules
+        run: >-
+          uv run --locked --group quality ruff format --check
+          src/optpilot/_content_identity.py src/optpilot/_active_schemas.py
+          src/optpilot/_database_migrations.py src/optpilot/_experiment_browse.py
+          src/optpilot/_experiment_queries.py src/optpilot/_comparison_analysis.py
+          src/optpilot/_runtime_receipt.py src/optpilot/_worker_process.py
+          src/optpilot/_windows_job.py src/optpilot/experiment_bundle.py
+          src/optpilot/comparison_report.py src/optpilot/diagnostics.py
+          src/optpilot/starter.py src/optpilot/optuna_generator.py
+      - run: uv run --locked --group quality python scripts/check_workflow_pins.py
+      - name: Validate optional Optuna adapter and frozen holdout workflow
+        run: uv run --locked --extra optuna python -m unittest discover -s tests/core -p 'test_optuna_generator.py' -v
+
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -13,14 +44,21 @@ jobs:
         python-version: ["3.10", "3.11", "3.12"]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install source checkout
-        run: python -m pip install -e .
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          version: "0.10.0"
+
+      - name: Install source checkout from the lockfile
+        run: |
+          uv export --frozen --no-dev --no-emit-project > "$RUNNER_TEMP/core-requirements.txt"
+          python -m pip install -r "$RUNNER_TEMP/core-requirements.txt"
+          python -m pip install --no-deps -e .
 
       - name: Build and inspect distributions
         run: |
@@ -74,11 +112,43 @@ jobs:
       - name: Run smoke tests
         run: ./scripts/smoke_test.sh
 
+  dependency-compatibility:
+    name: Core dependencies (${{ matrix.resolution }}, Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        resolution: [lowest-direct, highest]
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          version: '0.10.0'
+      - name: Resolve declared base dependency range independently of the lockfile
+        env:
+          RESOLUTION: ${{ matrix.resolution }}
+          PYTHON_VERSION: ${{ matrix.python }}
+        run: |
+          uv venv --python "$PYTHON_VERSION" .compat
+          uv pip compile pyproject.toml --python .compat/bin/python --resolution "$RESOLUTION" --output-file compat-requirements.txt
+          uv pip sync --python .compat/bin/python compat-requirements.txt
+          uv build --wheel --out-dir dist-compat
+          uv pip install --python .compat/bin/python --no-deps dist-compat/optpilot-*.whl
+          uv pip check --python .compat/bin/python
+      - name: Exercise installed example, schema references, reports and bundle replay
+        run: .compat/bin/python scripts/check_platform_install.py
+      - name: Record resolved dependency versions
+        if: always()
+        run: uv pip freeze --python .compat/bin/python
+
   asteria:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - name: Run policy tests and compare a shared shift
         working-directory: catalog/asteria_factory
         run: |
@@ -94,3 +164,40 @@ jobs:
           assert result["state"] == "succeeded"
           assert result["completedTrials"] == result["plannedTrials"] == 15
           PYTHON
+
+  installed-platforms:
+    name: Installed wheel on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    env:
+      OPTPILOT_RESOURCE_STORE: ${{ github.workspace }}/.platform-test-resources
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build
+      - run: python -m build --wheel --outdir dist-platform
+      - name: Install the wheel
+        id: install
+        shell: python
+        run: |
+          import pathlib, subprocess, sys
+          wheel, = pathlib.Path('dist-platform').glob('*.whl')
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', str(wheel)])
+      - run: python scripts/check_platform_install.py
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - name: Validate migrations and active execution lifecycle
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python -m unittest discover -s tests/core -p 'test_versioned_experiment*.py'
+      - name: Validate active database upgrades
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python -m unittest discover -s tests/core -p 'test_active_database*.py'
+      - name: Validate bounded worker output and native process containment
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python -m unittest discover -s tests/core -p 'test_worker_*.py'

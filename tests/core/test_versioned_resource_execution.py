@@ -40,6 +40,14 @@ class ResourceExecutionTest(unittest.TestCase):
         return ledger.register({'id':'shared','name':'Shared solver', 'capability':'solver',
                                 'unit':'seat','mode':'capacity','capacity':cap,'provider':'managed'})
 
+    def resource_summary(self, store=None):
+        store = store or self.store
+        run = experiment.graph(store)['runs'][0]
+        expected = run['summary']['resources']
+        self.assertEqual(experiment.graph_page(store, focus_run=run['id'])['runs'][0]['summary']['resources'], expected)
+        self.assertEqual(experiment.summary(store, run['id'])['summary']['resources'], expected)
+        return expected
+
     def test_missing_has_no_attempt_and_same_run_rechecks_after_registration(self):
         study = self.review()
         first_plan = plans.preview_plan(self.store,study['id'])
@@ -60,15 +68,15 @@ class ResourceExecutionTest(unittest.TestCase):
         self.assertTrue(first_plan['planId'].startswith('plan-'))
         self.assertEqual([(r['resourceId'],r['state']) for r in usage['allocations']],[('shared','released')])
         self.assertEqual(len(usage['observations']),1)
-        summary = experiment.graph(self.store)['runs'][0]['summary']['resources']
+        summary = self.resource_summary()
         self.assertEqual(summary['items'], [dict(resourceId='shared', name='Shared solver', mode='capacity',
                                                  unit='seat', released=True)])
         self.assertEqual(summary['elapsedSeconds'],usage['observations'][0]['amount'])
         ledger.delete('shared')
-        self.assertEqual(experiment.graph(self.store)['runs'][0]['summary']['resources'], summary)
+        self.assertEqual(self.resource_summary(), summary)
         # Reopening the project against a different registry must not invent a historical zero.
         with patch.dict(os.environ, {'OPTPILOT_RESOURCE_STORE': str(self.root / 'empty-registry')}):
-            self.assertEqual(experiment.graph(self.store)['runs'][0]['summary']['resources'],
+            self.assertEqual(self.resource_summary(),
                              {'items':[], 'unavailable':True})
         self.register()
         preview = plans.preview_plan(self.store,study['id'])
@@ -103,8 +111,8 @@ def score(candidate, ctx):
                 r2 = experiment.execute(other,s2['id'],'same-id')
                 self.assertEqual(r2['state'],'waiting')
                 self.assertFalse(r2['trials'][0]['attempts'])
-                self.assertEqual(experiment.graph(other)['runs'][0]['summary']['resources'], {'items': []})
-                held = experiment.graph(self.store)['runs'][0]['summary']['resources']['items']
+                self.assertEqual(self.resource_summary(other), {'items': []})
+                held = self.resource_summary()['items']
                 self.assertEqual(held, [dict(resourceId='shared', name='Shared solver', mode='capacity',
                                              unit='seat', held=1)])
                 experiment.cancel(self.store,'same-id')
@@ -132,7 +140,7 @@ def score(candidate, ctx):
         data=plans.run_resources(self.store,'manual')
         pending=next(r for r in data['allocations'] if r['state']=='pending')
         def resource():
-            return experiment.graph(self.store)['runs'][0]['summary']['resources']['items'][0]
+            return self.resource_summary()['items'][0]
         self.assertEqual(resource()['pending'], 9)
         self.assertNotIn('consumed', resource())
         ledger.record_usage(pending['owner'],pending['key'],6,'issued-1',complete=False)
@@ -153,7 +161,7 @@ def score(candidate, ctx):
         run_id = 'repeated-measurement'
         experiment.execute(self.store, study['id'], run_id)
         def summary():
-            return experiment.graph(self.store)['runs'][0]['summary']['resources']['items'][0]
+            return self.resource_summary()['items'][0]
         for idx, reading in enumerate((1, 0.5)):
             task = next(t for t in experiment_manual.tasks(self.store,run_id)['tasks'] if t['state'] == 'offered')
             experiment_manual.claim(self.store, run_id, task['id'], 'operator')

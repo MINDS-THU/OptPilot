@@ -1,5 +1,4 @@
 """Standalone POSIX SSH-side supervisor for frozen, trusted native trials."""
-import contextlib
 import fcntl
 import io
 import json
@@ -7,7 +6,6 @@ import os
 from pathlib import Path
 import re
 import shutil
-import signal
 import subprocess
 import sys
 import tarfile
@@ -26,6 +24,15 @@ def state(path):
 
 
 def supervise(path):
+    # Only the uploaded supervisor imports these helpers; the SSH dispatch code
+    # itself also runs from -c, without a local module installation.
+    sys.path.insert(0, str(path))
+    from _worker_process import run_process
+    from _runtime_receipt import validate
+
+    class RemoteCancelled(RuntimeError):
+        pass
+
     with (path / "worker.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if state(path)["state"] != "queued":
@@ -34,40 +41,46 @@ def supervise(path):
             write_json(path / "state.json", {"state": "cancelled"})
             return
         started = time.monotonic()
+        observed = None
         write_json(path / "state.json", {"state": "running"})
+
+        def record_runtime(line):
+            nonlocal observed
+            observed = validate(json.loads(line).get("runtimeReceipt"), origin="ssh-python")
+            write_json(path / "state.json", {"state": "running", "runtimeReceipt": observed})
+
+        def check_cancelled():
+            if (path / "cancel").exists():
+                raise RemoteCancelled("Remote trial cancelled.")
+
         try:
             payload = json.loads((path / "payload.json").read_text())
             timeout = payload.pop("_timeout")
             payload["context"]["workspace"] = str(path / "grader")
             if payload["candidate"]["format"] == "program":
                 payload["candidate"]["directory"] = str(path / "candidate")
-            with (path / "input.json").open("wb") as src:
-                src.write(json.dumps(payload).encode() + b"\n")
-            with (path / "input.json").open("rb") as src, (path / "out").open("wb") as out, (path / "err").open("wb") as err:
-                child = subprocess.Popen([sys.executable, "-I", "-B", "-u", str(path / "worker.py"), "evaluate"],
-                                         cwd=path / "grader", stdin=src, stdout=out, stderr=err, start_new_session=True)
-                reason = None
-                while child.poll() is None:
-                    if (path / "cancel").exists() or time.monotonic() - started >= timeout:
-                        reason = "cancelled" if (path / "cancel").exists() else "timed out"
-                        with contextlib.suppress(ProcessLookupError):
-                            os.killpg(child.pid, signal.SIGKILL)
-                        child.wait()
-                        break
-                    time.sleep(.15)
-            with (path / "err").open("rb") as err:
-                err.seek(max(0, (path / "err").stat().st_size - 16000))
-                logs = err.read().decode("utf-8", "replace")
-            if reason:
-                result = {"state": "cancelled" if reason == "cancelled" else "failed", "error": reason}
-            elif child.returncode or (path / "out").stat().st_size > 8 * 1024 * 1024:
-                result = {"state": "failed", "error": logs or "Worker failed or exceeded the result size limit"}
+            request = (json.dumps(payload) + "\n").encode()
+            if len(request) > 8 * 1024 * 1024:
+                raise ValueError("Worker request exceeded the 8 MiB limit.")
+            output = run_process([sys.executable, "-I", "-B", "-u", str(path / "worker.py"), "evaluate"],
+                                 cwd=path / "grader", input=request, timeout=timeout,
+                                 check=check_cancelled, on_first_line=record_runtime)
+            if output.returncode:
+                result = {"state": "failed", "error": output.logs or "Worker exited without a result"}
             else:
-                reply = json.loads((path / "out").read_bytes())
+                frames = output.stdout.splitlines()
+                if observed is None or len(frames) != 2:
+                    raise ValueError("Expected a runtime receipt and one worker result.")
+                reply = json.loads(frames[1])
                 result = ({"state": "failed", "error": str(reply["error"])[-16000:]} if "error" in reply
-                          else {"state": "succeeded", "value": reply["value"], "logs": logs})
+                          else {"state": "succeeded", "value": reply["value"]})
+            result["logs"] = output.logs
         except Exception as exc:
-            result = {"state": "failed", "error": str(exc)}
+            result = {"state": "cancelled" if isinstance(exc, RemoteCancelled) else "failed", "error": str(exc)}
+            if getattr(exc, "worker_logs", ""):
+                result["logs"] = exc.worker_logs
+        if observed is not None:
+            result["runtimeReceipt"] = observed
         result["elapsedSeconds"] = time.monotonic() - started
         write_json(path / "state.json", result)
 
@@ -78,7 +91,7 @@ def unpack(data, directory):
         for item in archive:
             name = Path(item.name)
             if (not name.parts or name.is_absolute() or ".." in name.parts or
-                (name.parts[0] not in ("grader", "candidate") and item.name not in ("worker.py", "driver.py", "payload.json"))):
+                (name.parts[0] not in ("grader", "candidate") and item.name not in ("worker.py", "driver.py", "payload.json", "_worker_process.py", "_runtime_receipt.py"))):
                 raise ValueError("Invalid trial archive entry")
             target = directory / name
             if item.isdir():
