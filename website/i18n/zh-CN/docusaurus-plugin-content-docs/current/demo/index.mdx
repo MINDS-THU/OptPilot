@@ -11,14 +11,24 @@ OptPilot Desktop 把项目文件、助手对话和评测结果放在同一个本
 
 当前发布的 Desktop 版本为 **0.2.0**。以下文件名对应此版本；平台相关变化以发行说明为准。
 
-| 平台 | 0.2.0 安装包 | 安装方式 |
-| --- | --- | --- |
-| macOS，Apple 芯片 | `OptPilot-0.2.0-macOS-arm64.dmg` | 打开磁盘映像，将 OptPilot 拖入 Applications。 |
-| Windows，x64 | `OptPilot-0.2.0-Windows-x64.exe` | 运行安装程序，按提示操作。 |
-| Linux，x64 | `OptPilot-0.2.0-Linux-x64.AppImage` | 赋予文件执行权限后启动。 |
-| Debian/Ubuntu，x64 | `OptPilot-0.2.0-Linux-x64.deb` | 使用软件包管理器安装。 |
+| 平台 | 0.2.0 安装包 | 下载大小 | 安装方式 |
+| --- | --- | ---: | --- |
+| macOS，Apple 芯片 | `OptPilot-0.2.0-macOS-arm64.dmg` | 468.5 MiB | 打开磁盘映像，将 OptPilot 拖入 Applications。 |
+| Windows，x64 | `OptPilot-0.2.0-Windows-x64.exe` | 395.0 MiB | 运行安装程序，按提示操作。 |
+| Linux，x64 | `OptPilot-0.2.0-Linux-x64.AppImage` | 667.3 MiB | 赋予文件执行权限后启动。 |
+| Debian/Ubuntu，x64 | `OptPilot-0.2.0-Linux-x64.deb` | 521.9 MiB | 使用软件包管理器安装。 |
+
+下载大小于 2026 年 12 月 1 日根据 [0.2.0 发行文件](https://github.com/MINDS-THU/OptPilot/releases/tag/v0.2.0)核对；1 MiB 等于 1,048,576 字节。这里列的是压缩下载大小，不是安装后的大小。请为解压后的应用、备份、项目和实验结果留出空间。
 
 0.2.0 未提供 Intel Mac 或 ARM Windows/Linux 安装包。[Python Core（英文安装指南）](https://minds-thu.github.io/OptPilot/reference/installation/)可单独安装。
+
+### 运行要求和平台差异
+
+0.2.0 应用内含 Electron 45.4.1；macOS 安装包声明要求 **macOS 13 Ventura 或更新版本**。Electron 的[运行时平台基线（英文）](https://github.com/electron/electron/blob/v45.4.1/README.md#platform-support)为 Windows 10 或更新版本，以及仍受支持的桌面 Linux 发行版；OptPilot 仅提供上表中的架构。Linux 需要图形桌面和 Electron 所需的系统库。不同发行版对 AppImage 的支持情况不同，适用时可在兼容的 Debian/Ubuntu 系统上使用 DEB。这些运行时要求并不表示每个系统版本或 Linux 发行版都已通过 OptPilot 安装流程验证。
+
+内置示例无需另装 Python、Node.js 或 Docker，也无需模型账号。其他项目可能需要自己的 Python 依赖；Harbor 任务需要 Docker 和已配置的执行器，助手需要各自的工具和身份验证。保存凭据需要可用的操作系统安全存储；Linux 上若安全存储不可用，可使用助手自身的身份验证方式。目前尚未确定经过测量的最低内存或可用磁盘空间要求。
+
+内嵌的 CC Switch 账号、服务商、技能和 MCP 管理功能仅在**已安装的 macOS 应用**中提供，Windows、Linux 和源码开发版不包含这些管理界面。这不影响使用已单独配置的编程助手。独立 CC Switch 正在运行时，内嵌管理组件会将其配置保持为只读。
 
 启动 Linux AppImage：
 
@@ -70,6 +80,49 @@ Desktop 自带托管 Python 及 Asteria 工厂示例所需依赖。在欢迎页�
 0.2.0 界面为中文。**中英文切换功能仍在开发中**，当前安装包尚不包含此功能。网站已提供中英文指南。
 
 Core 源码以 [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) 许可公开。Desktop 是在私有仓库中开发的闭源客户端。Core 许可和随附第三方声明适用于各自组件，不适用于 Desktop 客户端源码。
+
+## 查找和备份数据
+
+Desktop 的设置、对话与项目中的实验记录分开保存。0.2.0 应用的内部名称是 `@optpilot/desktop`，默认用户配置目录遵循 [Electron 的用户数据目录规则（英文）](https://www.electronjs.org/docs/latest/api/app#appgetpathname)：
+
+| 平台 | Desktop 用户配置目录 |
+| --- | --- |
+| macOS | `~/Library/Application Support/@optpilot/desktop` |
+| Windows | `%APPDATA%\@optpilot\desktop` |
+| Linux | `$XDG_CONFIG_HOME/@optpilot/desktop`，通常为 `~/.config/@optpilot/desktop` |
+
+其中的 `workspace` 子目录包含 `desktop.sqlite`、对话附件、已准备的运行时，以及 `examples/asteria_factory` 中可编辑的内置示例。在其他位置打开的项目仍保留在原目录中，默认实验账本位于 `PROJECT/.optpilot/experiments`；Core 的自定义 `--store` 可以将账本放在其他位置。
+
+共享资源和 SSH 目标注册表另行保存：macOS 默认为 `~/Library/Application Support/OptPilot/experiment-resources`，Windows 为 `%LOCALAPPDATA%\OptPilot\experiment-resources`，Linux 为 `$XDG_DATA_HOME/OptPilot/experiment-resources`（通常是 `~/.local/share/OptPilot/experiment-resources`）。显式设置的 `OPTPILOT_RESOURCE_STORE` 优先于这些位置。如果启动时设置了 `OPTPILOT_DATA_DIR`，Desktop 将该目录用作工作区，Core 则默认将注册表放在其 `experiment-resources` 子目录；请备份整个自定义目录。
+
+更新应用或改动存储前：
+
+1. 保存打开的文件，停止评测和助手会话，退出 Desktop。停止使用相同项目或注册表的 Core 进程。
+2. 将**整个 Desktop 用户配置目录**、每个项目目录（包括隐藏的 `.optpilot` 文件）、这些项目使用的注册表和自定义存储，复制到原目录之外带日期的备份位置。若存在 SQLite `-wal` 和 `-shm` 文件，一并保留；只复制 `desktop.sqlite` 或单个实验数据库不构成完整备份。
+3. 私下保存备份，其中可能包含对话、源文件和加密凭据。恢复到其他操作系统账号或电脑时，凭据可能需要重新验证。
+
+开发版还可以导出[可移植实验包（英文）](https://minds-thu.github.io/OptPilot/reference/portable-experiments/)，包含经用户明确审阅的冻结输入和证据。实验包不备份 Desktop 用户配置，HTML 对比报告也不是可恢复的备份。这些新增导出命令尚未包含在 Core 0.2.0 中。
+
+## 更新和恢复
+
+Desktop 目前通过手动方式更新。阅读新版本的兼容性和签名说明，按上述步骤备份，校验安装包哈希，并在替换应用前退出旧版本：
+
+- **macOS：** 打开新 DMG，替换 Applications 中的应用。
+- **Windows：** 在同一用户账号下运行新安装程序，并按提示操作。
+- **AppImage：** 单独保留旧文件，为新文件赋予执行权限后启动新文件。
+- **Debian/Ubuntu：** 使用 `sudo apt install ./NEW_PACKAGE.deb` 安装下载的新 DEB。
+
+重新打开同一项目，检查一条已知的历史运行和设置，再开始新工作。内置示例在首次复制后会保留；更新应用不会重置已修改的示例目录。
+
+若更新失败，请保留用户配置和项目目录，记录版本和错误。不要删除账本、修改 SQLite 版本字段，或用旧应用打开已升级的存储来强行继续。将完整的**更新前备份**复制到单独的恢复位置，使用兼容的应用或 Core 版本，并保留失败状态供排查。Core 开发版的迁移备份仅覆盖单个数据库，不是整个工作区。参见[存储恢复（英文）](https://minds-thu.github.io/OptPilot/reference/architecture/#active-storage-and-migration-recovery)和[支持说明](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md)。
+
+以上是文档规定的更新和恢复步骤。所有声明支持的平台上的全新安装、卸载和真实跨版本升级仍需发布前验证；通过解包应用测试不等于通过这些验证。
+
+## 卸载
+
+先退出 Desktop 并停止其运行中的工作。macOS 上从 Applications 移除应用；Windows 上在**设置 → 应用**中找到 OptPilot 并选择卸载；AppImage 用户删除下载的 AppImage 文件；DEB 用户运行 `sudo apt remove optpilot-desktop`。
+
+移除应用与删除研究数据是两件事。如果之后可能继续使用，请保留用户配置、注册表和项目备份。确实需要清除本地数据时，卸载后逐一检查上述位置，只移除不再需要的 OptPilot 目录和项目副本。助手工具、独立 CC Switch 数据、操作系统凭据和这些目录之外的文件有各自的管理方式；卸载 Desktop 不会代你撤销账号授权。
 
 ## 故障排查
 
