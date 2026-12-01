@@ -71,6 +71,13 @@ Test a new first-run command from an installed wheel in a fresh virtual environm
 
 Run `scripts/check_platform_install.py` with that fresh environment's Python. The script clears `PYTHONPATH`, uses a temporary working directory and isolated resource registry, then runs the bundled demo, reads retained evidence, exports a report and checks diagnostics. CI runs this installed-wheel path on Linux, macOS and Windows; the full Linux suite also covers Python 3.10–3.12.
 
+Core CI also resolves the declared base dependencies independently with
+`lowest-direct` and `highest` on Python 3.10 and 3.12, then exercises an installed
+wheel's offline example, schema references, report, diagnostics and bundle replay.
+The normal suite still uses the lockfile. The `jsonschema>=4.18` floor is required
+by the referencing-registry API; earlier 4.x releases do not accept it. This
+matrix covers base runtime dependencies, not every optional example dependency.
+
 The PyPI publishing workflow is manually dispatched from `main` with an existing `release_tag`, such as `v0.2.1`. It checks that the tag matches the package version and names a commit on `main`, builds the distributions, tests the exact wheel and passes those artifacts to the trusted publisher. Creating a tag or changing a version does not publish a release by itself. Maintainers must review the platform results and configure the PyPI environment before publication.
 
 For the release process and current priorities, see the [changelog](https://github.com/MINDS-THU/OptPilot/blob/main/CHANGELOG.md) and [roadmap](https://github.com/MINDS-THU/OptPilot/blob/main/ROADMAP.md). Security reports follow the [security policy](https://github.com/MINDS-THU/OptPilot/blob/main/SECURITY.md).

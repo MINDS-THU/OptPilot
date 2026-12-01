@@ -29,7 +29,7 @@ classifiers = [
   "Topic :: Scientific/Engineering",
 ]
 dependencies = [
-  "jsonschema>=4",
+  "jsonschema>=4.18",
   "PyYAML>=6.0",
   "referencing>=0.30",
   "tomli>=2; python_version < '3.11'",

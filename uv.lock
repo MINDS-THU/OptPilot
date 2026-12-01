@@ -1596,7 +1596,7 @@ quality = [
 [package.metadata]
 requires-dist = [
     { name = "job-shop-lib", marker = "extra == 'examples'", specifier = ">=1.7.0" },
-    { name = "jsonschema", specifier = ">=4" },
+    { name = "jsonschema", specifier = ">=4.18" },
     { name = "mkdocs", marker = "extra == 'docs'", specifier = ">=1.6" },
     { name = "mkdocs-material", marker = "extra == 'docs'", specifier = ">=9.5" },
     { name = "optuna", marker = "extra == 'optuna'", specifier = ">=4.0,<6" },

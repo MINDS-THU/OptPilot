@@ -112,6 +112,38 @@ jobs:
       - name: Run smoke tests
         run: ./scripts/smoke_test.sh
 
+  dependency-compatibility:
+    name: Core dependencies (${{ matrix.resolution }}, Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        resolution: [lowest-direct, highest]
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          version: '0.10.0'
+      - name: Resolve declared base dependency range independently of the lockfile
+        env:
+          RESOLUTION: ${{ matrix.resolution }}
+          PYTHON_VERSION: ${{ matrix.python }}
+        run: |
+          uv venv --python "$PYTHON_VERSION" .compat
+          uv pip compile pyproject.toml --python .compat/bin/python --resolution "$RESOLUTION" --output-file compat-requirements.txt
+          uv pip sync --python .compat/bin/python compat-requirements.txt
+          uv build --wheel --out-dir dist-compat
+          uv pip install --python .compat/bin/python --no-deps dist-compat/optpilot-*.whl
+          uv pip check --python .compat/bin/python
+      - name: Exercise installed example, schema references, reports and bundle replay
+        run: .compat/bin/python scripts/check_platform_install.py
+      - name: Record resolved dependency versions
+        if: always()
+        run: uv pip freeze --python .compat/bin/python
+
   asteria:
     runs-on: ubuntu-latest
     steps:
