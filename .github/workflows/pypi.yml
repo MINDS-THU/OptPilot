@@ -61,6 +61,11 @@ jobs:
           python -m pip install dist/optpilot-*.whl
           python -m unittest discover -s tests/core -p 'test_*.py'
           python scripts/check_platform_install.py
+      - name: Test an isolated install of the exact source distribution
+        run: |
+          python -m venv "$RUNNER_TEMP/optpilot-release-sdist"
+          "$RUNNER_TEMP/optpilot-release-sdist/bin/python" -m pip install dist/optpilot-*.tar.gz
+          "$RUNNER_TEMP/optpilot-release-sdist/bin/python" scripts/check_platform_install.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: core-distributions

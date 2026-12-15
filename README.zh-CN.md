@@ -12,9 +12,15 @@
 
 OptPilot Core 是用于迭代优化的 Python 库和命令行工具。你可以定义候选方案、评测案例和指标，在运行前保存它们的确切版本，运行后检查测量值、失败记录和证据。它可以比较程序、策略或参数设置，也可以评测 AI 助手提出的方案。
 
-[![OptPilot 桌面客户端的项目工作区和评测结果](https://raw.githubusercontent.com/MINDS-THU/OptPilot/main/website/static/media/optpilot-desktop-demo-poster.webp)](https://minds-thu.github.io/OptPilot/zh-CN/)
+## 仿真场景
 
-*点击图片，在网站观看带字幕的桌面客户端演示。Desktop 与开源 Core 分开发行。*
+预览 Desktop 0.3.0 计划内置的三个仿真场景。
+
+| 晶圆厂 | 自动科学实验室 | Asteria 工厂 |
+| :---: | :---: | :---: |
+| [![晶圆厂的光刻设备](website/static/media/scenes/wafer-fab.webp)](website/static/media/scenes/wafer-fab.webp) | [![自动科学实验室的机器人和仪器](website/static/media/scenes/automated-lab.webp)](website/static/media/scenes/automated-lab.webp) | [![Asteria 多层工厂剖视图](website/static/media/scenes/asteria-factory.webp)](website/static/media/scenes/asteria-factory.webp) |
+
+[了解各场景与评测目标](https://minds-thu.github.io/OptPilot/zh-CN/docs/scenes/) · [观看客户端演示](https://minds-thu.github.io/OptPilot/zh-CN/#walkthrough-title)
 
 ## 运行第一个实验
 
@@ -27,7 +33,7 @@ uv sync
 uv run optpilot demo ./my-first-experiment
 ```
 
-**版本说明：** `init`、`demo` 和新的首次运行指南适用于开发分支，当前已发布的 Core **0.2.0** 尚不包含这些命令。使用该发行版时，请按[手动比较流程（英文）](https://github.com/MINDS-THU/OptPilot/blob/main/docs/getting-started.md#manual-workflow-for-core-020)操作。
+`init` 和 `demo` 可在开发版源码中使用。如果从 PyPI 安装了 Core **0.2.0**，可以使用已安装的 CLI 和该发行版的示例文件完成同一组比较。[Core 0.2.0 中文上手指南](https://minds-thu.github.io/OptPilot/zh-CN/docs/start#core-020)
 
 该命令创建可编辑的项目，审阅输入版本并执行 10 次试验。摘要结果为：
 

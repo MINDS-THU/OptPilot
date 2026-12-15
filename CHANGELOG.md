@@ -4,7 +4,13 @@ This file summarizes user-visible changes. Published artifacts and their checksu
 
 ## Unreleased
 
-Changes in the development checkout; not yet available in the 0.2.0 PyPI package or Desktop installers:
+The development checkout is at Core `0.3.0rc1`. The matching Desktop candidate is `0.3.0-rc.1`. The published Core package and Desktop installers are still at `0.2.0`.
+
+- Contracts and immutable storage for eight definition types, with separate RuntimeSettings. `optpilot definition` validates definitions and fixed dependencies, freezes resources, and transfers definition bundles. A conversion helper previews and saves fixed parameter Candidates from compatible legacy versions.
+- Development Evaluation commands and ledger for supported local batch and interactive profiles. The ledger records launch and Candidate identities, durable request results, system messages and bounded activity queries. Sealed runs support offline archives for saved report revisions and selected runtime evidence.
+- Recorded event playback for an individual completed measurement in a supported SimCraft Evaluation. Desktop can open the frozen playback view from that measurement's report. Playback leaves the report unchanged.
+- Start an independent simulation from an eligible sealed SimCraft measurement. Review the frozen inputs and simulated duration, then open the separate report from the selected measurement.
+- Three built-in Desktop previews for the Wafer Fab, Automated Science Lab and Asteria Factory. Their controls and telemetry follow the English or Simplified Chinese language setting.
 
 - A bundled offline document-search starter and `optpilot init` / `optpilot demo` commands.
 - `optpilot doctor` for local setup diagnostics, including JSON output.
@@ -15,13 +21,14 @@ Changes in the development checkout; not yet available in the 0.2.0 PyPI package
 - Bounded run history, graph, version, trial and generation queries; exact summary counts and selected-trial evidence loading for large histories.
 - Bounded worker output and descendant cleanup, including Windows Job Object containment for managed Core Python workers.
 - Active read-query modules and shared content identities separated from run control and the retained Realm implementation, with compatibility and architecture checks.
+- The retired private study CLI adapter is excluded from new Core distributions. Its source tests and the retained Python APIs remain available in the checkout.
 - Locked quality tooling, commit-pinned GitHub Actions and source/artifact provenance checks in release workflows.
 - An optional Optuna parameter generator and a synthetic inventory example with separate training and holdout evaluations.
 - Versioned, transactional migrations for active experiment, resource and SSH-target databases. Compatible existing stores receive a verified backup before upgrade; newer or incompatible schemas are rejected. See [architecture and recovery](docs/architecture.md).
 - English and Chinese READMEs, first-run and Desktop installation guides.
 - Public contribution, support, security, conduct and roadmap documentation.
 
-Desktop English/Chinese language selection is developed in the separate private Desktop repository and will ship in a future Desktop release.
+Desktop changes ship through the separate Desktop installer.
 
 ## 0.2.0 — 2026-11-29
 

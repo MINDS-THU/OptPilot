@@ -1,0 +1,45 @@
+{
+  "$schema": "https://optpilot.io/schemas/definition-v1.schema.json",
+  "kind": "Environment",
+  "spec": {
+    "environment_interface": "material-interface/v1",
+    "implementation": {
+      "source": {
+        "class": "Directory",
+        "ref": "material-adapter/v1"
+      },
+      "command": [
+        "python",
+        "adapter.py"
+      ],
+      "options_schema": {
+        "type": "null"
+      }
+    },
+    "mode": "connect",
+    "config": {
+      "backend": "lab"
+    },
+    "backends": {
+      "lab": {
+        "adapter": {
+          "source": {
+            "class": "Directory",
+            "ref": "lab-backend/v1"
+          },
+          "command": [
+            "python",
+            "backend.py"
+          ],
+          "options_schema": {
+            "type": "null"
+          }
+        },
+        "config": {
+          "lab_id": "demo-lab"
+        },
+        "credentials": {}
+      }
+    }
+  }
+}

@@ -20,7 +20,23 @@ The demo runs two local rankers on five shared questions and keeps the evidence 
 
 ## Published Core 0.2.0
 
-Install in a Python virtual environment:
+Create and activate an environment with Python 3.10 or newer.
+
+=== "macOS and Linux"
+
+    ```sh
+    python3 -m venv optpilot-020
+    source optpilot-020/bin/activate
+    ```
+
+=== "Windows (Command Prompt)"
+
+    ```bat
+    py -3 -m venv optpilot-020
+    optpilot-020\Scripts\activate.bat
+    ```
+
+Then install Core and confirm the CLI version prints `0.2.0`.
 
 ```sh
 python -m pip install "optpilot==0.2.0"
@@ -28,7 +44,7 @@ optpilot --version
 optpilot --help
 ```
 
-The released CLI supports `experiment`, `validate` and `schema`. The [manual first-experiment workflow](getting-started.md#manual-workflow-for-core-020) uses commands available in that release and project files from a source checkout. [PyPI package](https://pypi.org/project/optpilot/)
+The released CLI supports `experiment`, `validate` and `schema`. Keep the environment active to run your first comparison with the released CLI and the example files from its matching Git tag. [First experiment with Core 0.2.0](getting-started.md#manual-workflow-for-core-020) · [PyPI package](https://pypi.org/project/optpilot/)
 
 Do not assume a command shown in the development documentation exists in an installed release. Check command help and [release notes](https://github.com/MINDS-THU/OptPilot/blob/main/CHANGELOG.md) when versions differ.
 

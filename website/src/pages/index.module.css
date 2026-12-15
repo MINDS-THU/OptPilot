@@ -68,6 +68,36 @@
   font-weight: 650;
 }
 
+.heroScene {
+  min-width: 0;
+  margin: 0;
+}
+
+.heroScene img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--optpilot-border-strong);
+  border-radius: 0.65rem;
+  box-shadow: 0 20px 52px rgba(37, 27, 42, 0.13);
+}
+
+.heroScene figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  margin-top: 0.7rem;
+  color: var(--optpilot-ink);
+  font-size: 0.83rem;
+  font-weight: 650;
+}
+
+.heroScene figcaption span {
+  color: var(--optpilot-ink-soft);
+  font-weight: 450;
+}
+
 .demo {
   position: relative;
   min-width: 0;
@@ -151,9 +181,50 @@
   padding: clamp(3rem, 6vw, 5rem) 0;
 }
 
+.scenesSection {
+  padding: clamp(2.5rem, 5vw, 4.5rem) 0;
+  border-bottom: 1px solid var(--optpilot-border);
+}
+
+.scenesHeading {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.85rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.scenesHeading h2 {
+  color: var(--optpilot-ink);
+  font-size: clamp(1.8rem, 3.5vw, 2.65rem);
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+
+.scenesEyebrow {
+  color: var(--optpilot-ink-soft);
+  font-size: 0.82rem;
+  font-weight: 650;
+  margin: 0 0 0.45rem;
+}
+
 .section h2 {
   margin: 0 0 1.5rem;
   font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+}
+
+.walkthrough {
+  border-top: 1px solid var(--optpilot-border);
+}
+
+.walkthrough h2 {
+  margin: 0;
+}
+
+.walkthrough header > p:last-child {
+  margin: 0.7rem 0 0;
+  color: var(--optpilot-ink-soft);
 }
 
 .workflowList {

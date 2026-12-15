@@ -1,0 +1,2404 @@
+{
+  "description": "拟议双场景契约、业务Schema及纯函数输入；不是当前Core可直接运行的配置。数值为可核算示例，不是现场测量。",
+  "schemas": {
+    "OptionValue": {
+      "type": "object",
+      "properties": {
+        "option_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "option_id"
+      ],
+      "additionalProperties": false
+    },
+    "FabRequestData": {
+      "type": "object",
+      "properties": {
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "option_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lot_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "machine_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reticle_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "route_step": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "due_seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "queue_wait_seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "setup_seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "downstream_queue": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "option_id",
+              "lot_id",
+              "machine_id",
+              "reticle_id",
+              "route_step",
+              "due_seconds",
+              "queue_wait_seconds",
+              "setup_seconds",
+              "downstream_queue"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    "LabRequestData": {
+      "type": "object",
+      "properties": {
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "option_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sample_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "family": {
+                "enum": [
+                  "AuNP",
+                  "ZIF-8"
+                ]
+              },
+              "heat_station": {
+                "enum": [
+                  "HEAT-1",
+                  "HEAT-2"
+                ]
+              },
+              "start_seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "planned_finish_seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "due_seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "guard_seconds": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "option_id",
+              "sample_id",
+              "family",
+              "heat_station",
+              "start_seconds",
+              "planned_finish_seconds",
+              "due_seconds",
+              "guard_seconds"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    "FabResult": {
+      "type": "object",
+      "properties": {
+        "option_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "machine_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "route_step": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "option_id",
+        "lot_id",
+        "machine_id",
+        "route_step"
+      ],
+      "additionalProperties": false
+    },
+    "LabResult": {
+      "type": "object",
+      "properties": {
+        "option_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reservation_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "option_id",
+        "sample_id",
+        "reservation_id"
+      ],
+      "additionalProperties": false
+    },
+    "RunReady": {
+      "type": "object",
+      "properties": {
+        "case_ref": {
+          "type": "object",
+          "properties": {
+            "class": {
+              "const": "File"
+            },
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "class",
+            "ref"
+          ],
+          "additionalProperties": false
+        },
+        "cohort_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "ready": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "case_ref",
+        "cohort_ids",
+        "ready"
+      ],
+      "additionalProperties": false
+    },
+    "LotFinished": {
+      "type": "object",
+      "properties": {
+        "lot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finished_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "released_seconds": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "due_seconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "lot_id",
+        "finished_seconds",
+        "released_seconds",
+        "due_seconds"
+      ],
+      "additionalProperties": false
+    },
+    "LithographyStarted": {
+      "type": "object",
+      "properties": {
+        "lot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "route_step": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "queue_wait_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "setup_seconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "lot_id",
+        "route_step",
+        "queue_wait_seconds",
+        "setup_seconds"
+      ],
+      "additionalProperties": false
+    },
+    "QueueViolation": {
+      "type": "object",
+      "properties": {
+        "lot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "route_step": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "lot_id",
+        "route_step"
+      ],
+      "additionalProperties": false
+    },
+    "SampleFinished": {
+      "type": "object",
+      "properties": {
+        "sample_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reservation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "completed_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "released_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "due_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reaction_wait_ended_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "valid_readout": {
+          "type": "boolean"
+        },
+        "readout_finished_seconds": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "readout_source": {
+          "const": "simulation"
+        },
+        "model_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "sample_id",
+        "reservation_id",
+        "completed_seconds",
+        "released_seconds",
+        "due_seconds",
+        "reaction_wait_ended_seconds",
+        "valid_readout",
+        "readout_finished_seconds",
+        "readout_source",
+        "model_ref"
+      ],
+      "additionalProperties": false
+    },
+    "VehicleArrived": {
+      "type": "object",
+      "properties": {
+        "sample_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reservation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "phase_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "vehicle_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "station_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transport_source": {
+          "enum": [
+            "simulation",
+            "device"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "sample_id",
+        "reservation_id",
+        "phase_id",
+        "vehicle_id",
+        "station_id",
+        "transport_source",
+        "source_id"
+      ],
+      "additionalProperties": false
+    },
+    "HandoffClosed": {
+      "type": "object",
+      "properties": {
+        "sample_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reservation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "phase_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "arrived",
+            "expired"
+          ]
+        },
+        "arrived_seconds": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "latest_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "guard_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "transport_source": {
+          "enum": [
+            "simulation",
+            "device"
+          ]
+        },
+        "evidence_message_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "sample_id",
+        "reservation_id",
+        "phase_id",
+        "status",
+        "arrived_seconds",
+        "latest_seconds",
+        "guard_seconds",
+        "transport_source",
+        "evidence_message_ids"
+      ],
+      "additionalProperties": false
+    },
+    "FabParameters": {
+      "type": "object",
+      "properties": {
+        "case_ref": {
+          "type": "object",
+          "properties": {
+            "class": {
+              "const": "File"
+            },
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "class",
+            "ref"
+          ],
+          "additionalProperties": false
+        },
+        "lot_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "horizon_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "target_completed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_queue_violations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "case_ref",
+        "lot_ids",
+        "horizon_seconds",
+        "target_completed",
+        "max_queue_violations"
+      ],
+      "additionalProperties": false
+    },
+    "LabParameters": {
+      "type": "object",
+      "properties": {
+        "case_ref": {
+          "type": "object",
+          "properties": {
+            "class": {
+              "const": "File"
+            },
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "class",
+            "ref"
+          ],
+          "additionalProperties": false
+        },
+        "sample_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "horizon_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "target_valid_readouts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_handoff_violations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "case_ref",
+        "sample_ids",
+        "horizon_seconds",
+        "target_valid_readouts",
+        "max_handoff_violations"
+      ],
+      "additionalProperties": false
+    },
+    "FabScore": {
+      "type": "object",
+      "properties": {
+        "completed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "on_time": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_tardiness_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "total_queue_wait_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "setup_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cycle_sample_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mean_cycle_seconds": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completion_gap": {
+          "type": "number"
+        },
+        "violation_residual": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "completed",
+        "on_time",
+        "total_tardiness_seconds",
+        "total_queue_wait_seconds",
+        "setup_seconds",
+        "cycle_sample_count",
+        "mean_cycle_seconds",
+        "completion_gap",
+        "violation_residual"
+      ],
+      "additionalProperties": false
+    },
+    "LabScore": {
+      "type": "object",
+      "properties": {
+        "valid_readouts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "on_time": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mean_cycle_seconds": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_wait_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "handoff_violations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reserved_guard_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unused_guard_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "readout_gap": {
+          "type": "number"
+        },
+        "violation_residual": {
+          "type": "number"
+        },
+        "transport_sources": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "simulation",
+              "device"
+            ]
+          },
+          "minItems": 0
+        },
+        "readout_sources": {
+          "type": "array",
+          "items": {
+            "const": "simulation"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "valid_readouts",
+        "on_time",
+        "mean_cycle_seconds",
+        "max_wait_seconds",
+        "handoff_violations",
+        "reserved_guard_seconds",
+        "unused_guard_seconds",
+        "readout_gap",
+        "violation_residual",
+        "transport_sources",
+        "readout_sources"
+      ],
+      "additionalProperties": false
+    },
+    "EvidenceWatermark": {
+      "type": "object",
+      "properties": {
+        "through_seconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "through_seconds"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "inputs": {
+    "fab_score": {
+      "samples": [
+        {
+          "sources": {
+            "finished": {
+              "available": true,
+              "value": [
+                {
+                  "message_id": "fab-msg-4",
+                  "sender_id": "fab-events-1",
+                  "system_id": "fab-system-1",
+                  "sequence": 4,
+                  "system_time": 1800,
+                  "payload": {
+                    "type": "event",
+                    "event": "lot_finished",
+                    "data": {
+                      "lot_id": "W17",
+                      "released_seconds": 0,
+                      "finished_seconds": 1800,
+                      "due_seconds": 1700
+                    }
+                  },
+                  "record_id": "fab-record-4",
+                  "position": 80,
+                  "wall_time": 1800001800
+                },
+                {
+                  "message_id": "fab-msg-5",
+                  "sender_id": "fab-events-1",
+                  "system_id": "fab-system-1",
+                  "sequence": 5,
+                  "system_time": 2400,
+                  "payload": {
+                    "type": "event",
+                    "event": "lot_finished",
+                    "data": {
+                      "lot_id": "W18",
+                      "released_seconds": null,
+                      "finished_seconds": 2400,
+                      "due_seconds": 3000
+                    }
+                  },
+                  "record_id": "fab-record-5",
+                  "position": 100,
+                  "wall_time": 1800002400
+                }
+              ]
+            },
+            "starts": {
+              "available": true,
+              "value": [
+                {
+                  "message_id": "fab-msg-2",
+                  "sender_id": "fab-events-1",
+                  "system_id": "fab-system-1",
+                  "sequence": 2,
+                  "system_time": 300,
+                  "payload": {
+                    "type": "event",
+                    "event": "lithography_started",
+                    "data": {
+                      "lot_id": "W17",
+                      "route_step": 5,
+                      "queue_wait_seconds": 180,
+                      "setup_seconds": 72
+                    },
+                    "call_id": "fab-call-17"
+                  },
+                  "record_id": "fab-record-2",
+                  "position": 40,
+                  "wall_time": 1800000300
+                },
+                {
+                  "message_id": "fab-msg-3",
+                  "sender_id": "fab-events-1",
+                  "system_id": "fab-system-1",
+                  "sequence": 3,
+                  "system_time": 360,
+                  "payload": {
+                    "type": "event",
+                    "event": "lithography_started",
+                    "data": {
+                      "lot_id": "W18",
+                      "route_step": 8,
+                      "queue_wait_seconds": 240,
+                      "setup_seconds": 120
+                    },
+                    "call_id": "fab-call-18"
+                  },
+                  "record_id": "fab-record-3",
+                  "position": 60,
+                  "wall_time": 1800000360
+                }
+              ]
+            },
+            "violations": {
+              "available": true,
+              "value": []
+            },
+            "parameters": {
+              "available": true,
+              "value": {
+                "case_ref": {
+                  "class": "File",
+                  "ref": "fab-case/v1"
+                },
+                "lot_ids": [
+                  "W17",
+                  "W18"
+                ],
+                "horizon_seconds": 3600,
+                "target_completed": 2,
+                "max_queue_violations": 0
+              }
+            },
+            "watermark": {
+              "available": true,
+              "value": {
+                "message_id": "fab_score-watermark",
+                "sender_id": "fab-events-1",
+                "system_id": "fab-system-1",
+                "sequence": 6,
+                "system_time": 3601,
+                "payload": {
+                  "type": "event",
+                  "event": "evidence_watermark",
+                  "data": {
+                    "through_seconds": 3600
+                  }
+                },
+                "record_id": "fab_score-watermark-record",
+                "position": 101,
+                "wall_time": 1800003601
+              }
+            }
+          },
+          "context": {
+            "measurement_id": "fab-measurement-1",
+            "measurement_start": {
+              "position": 1,
+              "wall_time": 1800000000,
+              "system_time": 0
+            },
+            "measurement_end": {
+              "position": 100,
+              "wall_time": 1800003600,
+              "system_time": 3600
+            },
+            "read_at": {
+              "position": 101,
+              "wall_time": 1800003601,
+              "system_time": 3601
+            },
+            "interval": {
+              "start": {
+                "position": 1,
+                "wall_time": 1800000000,
+                "system_time": 0
+              },
+              "end": {
+                "position": 100,
+                "wall_time": 1800003600,
+                "system_time": 3600
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fab_observe": {
+      "sources": {
+        "request": {
+          "available": true,
+          "value": {
+            "options": [
+              {
+                "option_id": "fab-option-17",
+                "lot_id": "W17",
+                "machine_id": "LITHO-1",
+                "reticle_id": "RET-A",
+                "route_step": 5,
+                "due_seconds": 1700,
+                "queue_wait_seconds": 108,
+                "setup_seconds": 72,
+                "downstream_queue": 3
+              },
+              {
+                "option_id": "fab-option-18",
+                "lot_id": "W18",
+                "machine_id": "LITHO-2",
+                "reticle_id": "RET-B",
+                "route_step": 8,
+                "due_seconds": 3000,
+                "queue_wait_seconds": 108,
+                "setup_seconds": 120,
+                "downstream_queue": 1
+              }
+            ]
+          }
+        }
+      },
+      "context": {
+        "measurement_id": "fab-measurement-1",
+        "measurement_start": {
+          "position": 1,
+          "wall_time": 1800000000,
+          "system_time": 0
+        },
+        "measurement_end": null,
+        "read_at": {
+          "position": 12,
+          "wall_time": 1800000228,
+          "system_time": 228
+        },
+        "interval": {
+          "start": {
+            "position": 12,
+            "wall_time": 1800000228,
+            "system_time": 228
+          },
+          "end": {
+            "position": 12,
+            "wall_time": 1800000228,
+            "system_time": 228
+          }
+        },
+        "decision": "dispatching"
+      }
+    },
+    "fab_context": {
+      "sources": {
+        "parameters": {
+          "available": true,
+          "value": {
+            "case_ref": {
+              "class": "File",
+              "ref": "fab-case/v1"
+            },
+            "lot_ids": [
+              "W17",
+              "W18"
+            ],
+            "horizon_seconds": 3600,
+            "target_completed": 2,
+            "max_queue_violations": 0
+          }
+        }
+      },
+      "context": {
+        "measurement_id": "fab-measurement-1",
+        "measurement_start": {
+          "position": 1,
+          "wall_time": 1800000000,
+          "system_time": 0
+        },
+        "measurement_end": null,
+        "read_at": {
+          "position": 1,
+          "wall_time": 1800000000,
+          "system_time": 0
+        },
+        "interval": {
+          "start": {
+            "position": 1,
+            "wall_time": 1800000000,
+            "system_time": 0
+          },
+          "end": {
+            "position": 1,
+            "wall_time": 1800000000,
+            "system_time": 0
+          }
+        }
+      }
+    },
+    "fab_ready": {
+      "sources": {
+        "parameters": {
+          "available": true,
+          "value": {
+            "case_ref": {
+              "class": "File",
+              "ref": "fab-case/v1"
+            },
+            "lot_ids": [
+              "W17",
+              "W18"
+            ],
+            "horizon_seconds": 3600,
+            "target_completed": 2,
+            "max_queue_violations": 0
+          }
+        },
+        "ready": {
+          "available": true,
+          "value": {
+            "message_id": "fab-msg-1",
+            "sender_id": "fab-events-1",
+            "system_id": "fab-system-1",
+            "sequence": 1,
+            "system_time": 0,
+            "payload": {
+              "type": "event",
+              "event": "run_ready",
+              "data": {
+                "case_ref": {
+                  "class": "File",
+                  "ref": "fab-case/v1"
+                },
+                "cohort_ids": [
+                  "W17",
+                  "W18"
+                ],
+                "ready": true
+              }
+            },
+            "record_id": "fab-record-1",
+            "position": 1,
+            "wall_time": 1800000000
+          }
+        }
+      },
+      "context": {
+        "measurement_id": "fab-measurement-1",
+        "measurement_start": null,
+        "measurement_end": null,
+        "read_at": {
+          "position": 1,
+          "wall_time": 1800000000,
+          "system_time": 0
+        },
+        "interval": {
+          "start": {
+            "position": 1,
+            "wall_time": 1800000000,
+            "system_time": 0
+          },
+          "end": {
+            "position": 1,
+            "wall_time": 1800000000,
+            "system_time": 0
+          }
+        }
+      }
+    },
+    "fab_stop": {
+      "sources": {
+        "parameters": {
+          "available": true,
+          "value": {
+            "case_ref": {
+              "class": "File",
+              "ref": "fab-case/v1"
+            },
+            "lot_ids": [
+              "W17",
+              "W18"
+            ],
+            "horizon_seconds": 3600,
+            "target_completed": 2,
+            "max_queue_violations": 0
+          }
+        }
+      },
+      "context": {
+        "measurement_id": "fab-measurement-1",
+        "measurement_start": {
+          "position": 1,
+          "wall_time": 1800000000,
+          "system_time": 0
+        },
+        "measurement_end": null,
+        "read_at": {
+          "position": 100,
+          "wall_time": 1800003600,
+          "system_time": 3600
+        },
+        "interval": {
+          "start": {
+            "position": 100,
+            "wall_time": 1800003599,
+            "system_time": 3599
+          },
+          "end": {
+            "position": 100,
+            "wall_time": 1800003600,
+            "system_time": 3600
+          }
+        }
+      }
+    },
+    "fab_scope": {
+      "operation": "dispatch_lot",
+      "arguments": {
+        "option_id": "fab-option-17"
+      },
+      "request": {
+        "data": {
+          "options": [
+            {
+              "option_id": "fab-option-17",
+              "lot_id": "W17",
+              "machine_id": "LITHO-1",
+              "reticle_id": "RET-A",
+              "route_step": 5,
+              "due_seconds": 1700,
+              "queue_wait_seconds": 108,
+              "setup_seconds": 72,
+              "downstream_queue": 3
+            },
+            {
+              "option_id": "fab-option-18",
+              "lot_id": "W18",
+              "machine_id": "LITHO-2",
+              "reticle_id": "RET-B",
+              "route_step": 8,
+              "due_seconds": 3000,
+              "queue_wait_seconds": 108,
+              "setup_seconds": 120,
+              "downstream_queue": 1
+            }
+          ]
+        }
+      },
+      "parameters": {
+        "case_ref": {
+          "class": "File",
+          "ref": "fab-case/v1"
+        },
+        "lot_ids": [
+          "W17",
+          "W18"
+        ],
+        "horizon_seconds": 3600,
+        "target_completed": 2,
+        "max_queue_violations": 0
+      }
+    },
+    "lab_score": {
+      "samples": [
+        {
+          "sources": {
+            "finished": {
+              "available": true,
+              "value": [
+                {
+                  "message_id": "lab-msg-6",
+                  "sender_id": "lab-events-1",
+                  "system_id": "lab-system-1",
+                  "sequence": 6,
+                  "system_time": 5580,
+                  "payload": {
+                    "type": "event",
+                    "event": "sample_finished",
+                    "data": {
+                      "sample_id": "L03",
+                      "reservation_id": "reservation-03",
+                      "completed_seconds": 5580,
+                      "released_seconds": 0,
+                      "due_seconds": 5700,
+                      "reaction_wait_ended_seconds": 1200,
+                      "valid_readout": true,
+                      "readout_finished_seconds": 4980,
+                      "readout_source": "simulation",
+                      "model_ref": "lab-processes/v1"
+                    },
+                    "call_id": "lab-call-03"
+                  },
+                  "record_id": "lab-record-6",
+                  "position": 120,
+                  "wall_time": 1800005580
+                },
+                {
+                  "message_id": "lab-msg-7",
+                  "sender_id": "lab-events-1",
+                  "system_id": "lab-system-1",
+                  "sequence": 7,
+                  "system_time": 7020,
+                  "payload": {
+                    "type": "event",
+                    "event": "sample_finished",
+                    "data": {
+                      "sample_id": "L01",
+                      "reservation_id": "reservation-01",
+                      "completed_seconds": 7020,
+                      "released_seconds": 0,
+                      "due_seconds": 6840,
+                      "reaction_wait_ended_seconds": 840,
+                      "valid_readout": true,
+                      "readout_finished_seconds": 6720,
+                      "readout_source": "simulation",
+                      "model_ref": "lab-processes/v1"
+                    },
+                    "call_id": "lab-call-01"
+                  },
+                  "record_id": "lab-record-7",
+                  "position": 140,
+                  "wall_time": 1800007020
+                }
+              ]
+            },
+            "handoffs": {
+              "available": true,
+              "value": [
+                {
+                  "message_id": "lab-msg-3",
+                  "sender_id": "lab-events-1",
+                  "system_id": "lab-system-1",
+                  "sequence": 3,
+                  "system_time": 2640,
+                  "payload": {
+                    "type": "event",
+                    "event": "handoff_closed",
+                    "data": {
+                      "sample_id": "L01",
+                      "reservation_id": "reservation-01",
+                      "phase_id": "addition-in",
+                      "status": "arrived",
+                      "arrived_seconds": 2640,
+                      "latest_seconds": 2760,
+                      "guard_seconds": 240,
+                      "transport_source": "device",
+                      "evidence_message_ids": [
+                        "lab-msg-2"
+                      ]
+                    },
+                    "call_id": "lab-call-01"
+                  },
+                  "record_id": "lab-record-3",
+                  "position": 60,
+                  "wall_time": 1800002640
+                },
+                {
+                  "message_id": "lab-msg-5",
+                  "sender_id": "lab-events-1",
+                  "system_id": "lab-system-1",
+                  "sequence": 5,
+                  "system_time": 3360,
+                  "payload": {
+                    "type": "event",
+                    "event": "handoff_closed",
+                    "data": {
+                      "sample_id": "L01",
+                      "reservation_id": "reservation-01",
+                      "phase_id": "addition-out",
+                      "status": "arrived",
+                      "arrived_seconds": 3360,
+                      "latest_seconds": 3480,
+                      "guard_seconds": 240,
+                      "transport_source": "device",
+                      "evidence_message_ids": [
+                        "lab-msg-4"
+                      ]
+                    },
+                    "call_id": "lab-call-01"
+                  },
+                  "record_id": "lab-record-5",
+                  "position": 100,
+                  "wall_time": 1800003360
+                }
+              ]
+            },
+            "arrivals": {
+              "available": true,
+              "value": [
+                {
+                  "message_id": "lab-msg-2",
+                  "sender_id": "lab-events-1",
+                  "system_id": "lab-system-1",
+                  "sequence": 2,
+                  "system_time": 2640,
+                  "payload": {
+                    "type": "event",
+                    "event": "vehicle_arrived",
+                    "data": {
+                      "sample_id": "L01",
+                      "reservation_id": "reservation-01",
+                      "phase_id": "addition-in",
+                      "vehicle_id": "AGV-1",
+                      "station_id": "LIQ-1",
+                      "transport_source": "device",
+                      "source_id": "agv-controller-1"
+                    },
+                    "call_id": "lab-call-01"
+                  },
+                  "record_id": "lab-record-2",
+                  "position": 40,
+                  "wall_time": 1800002640
+                },
+                {
+                  "message_id": "lab-msg-4",
+                  "sender_id": "lab-events-1",
+                  "system_id": "lab-system-1",
+                  "sequence": 4,
+                  "system_time": 3360,
+                  "payload": {
+                    "type": "event",
+                    "event": "vehicle_arrived",
+                    "data": {
+                      "sample_id": "L01",
+                      "reservation_id": "reservation-01",
+                      "phase_id": "addition-out",
+                      "vehicle_id": "AGV-1",
+                      "station_id": "HEAT-1",
+                      "transport_source": "device",
+                      "source_id": "agv-controller-1"
+                    },
+                    "call_id": "lab-call-01"
+                  },
+                  "record_id": "lab-record-4",
+                  "position": 80,
+                  "wall_time": 1800003360
+                }
+              ]
+            },
+            "parameters": {
+              "available": true,
+              "value": {
+                "case_ref": {
+                  "class": "File",
+                  "ref": "lab-case/v1"
+                },
+                "sample_ids": [
+                  "L01",
+                  "L03"
+                ],
+                "horizon_seconds": 15000,
+                "target_valid_readouts": 2,
+                "max_handoff_violations": 0
+              }
+            },
+            "watermark": {
+              "available": true,
+              "value": {
+                "message_id": "lab_score-watermark",
+                "sender_id": "lab-events-1",
+                "system_id": "lab-system-1",
+                "sequence": 8,
+                "system_time": 15001,
+                "payload": {
+                  "type": "event",
+                  "event": "evidence_watermark",
+                  "data": {
+                    "through_seconds": 15000
+                  }
+                },
+                "record_id": "lab_score-watermark-record",
+                "position": 141,
+                "wall_time": 1800015001
+              }
+            }
+          },
+          "context": {
+            "measurement_id": "lab-measurement-1",
+            "measurement_start": {
+              "position": 1,
+              "wall_time": 1800000000,
+              "system_time": 0
+            },
+            "measurement_end": {
+              "position": 140,
+              "wall_time": 1800015000,
+              "system_time": 15000
+            },
+            "read_at": {
+              "position": 141,
+              "wall_time": 1800015001,
+              "system_time": 15001
+            },
+            "interval": {
+              "start": {
+                "position": 1,
+                "wall_time": 1800000000,
+                "system_time": 0
+              },
+              "end": {
+                "position": 140,
+                "wall_time": 1800015000,
+                "system_time": 15000
+              }
+            }
+          }
+        }
+      ]
+    },
+    "lab_observe": {
+      "sources": {
+        "request": {
+          "available": true,
+          "value": {
+            "options": [
+              {
+                "option_id": "lab-option-01",
+                "sample_id": "L01",
+                "family": "AuNP",
+                "heat_station": "HEAT-1",
+                "start_seconds": 0,
+                "planned_finish_seconds": 7020,
+                "due_seconds": 6840,
+                "guard_seconds": 240
+              },
+              {
+                "option_id": "lab-option-03",
+                "sample_id": "L03",
+                "family": "ZIF-8",
+                "heat_station": "HEAT-2",
+                "start_seconds": 180,
+                "planned_finish_seconds": 5580,
+                "due_seconds": 5700,
+                "guard_seconds": 120
+              }
+            ]
+          }
+        }
+      },
+      "context": {
+        "measurement_id": "lab-measurement-1",
+        "measurement_start": {
+          "position": 1,
+          "wall_time": 1800000000,
+          "system_time": 0
+        },
+        "measurement_end": null,
+        "read_at": {
+          "position": 5,
+          "wall_time": 1800000000,
+          "system_time": 0
+        },
+        "interval": {
+          "start": {
+            "position": 5,
+            "wall_time": 1800000000,
+            "system_time": 0
+          },
+          "end": {
+            "position": 5,
+            "wall_time": 1800000000,
+            "system_time": 0
+          }
+        },
+        "decision": "booking"
+      }
+    },
+    "lab_context": {
+      "sources": {
+        "parameters": {
+          "available": true,
+          "value": {
+            "case_ref": {
+              "class": "File",
+              "ref": "lab-case/v1"
+            },
+            "sample_ids": [
+              "L01",
+              "L03"
+            ],
+            "horizon_seconds": 15000,
+            "target_valid_readouts": 2,
+            "max_handoff_violations": 0
+          }
+        }
+      },
+      "context": {
+        "measurement_id": "lab-measurement-1",
+        "measurement_start": {
+          "position": 1,
+          "wall_time": 1800000000,
+          "system_time": 0
+        },
+        "measurement_end": null,
+        "read_at": {
+          "position": 1,
+          "wall_time": 1800000000,
+          "system_time": 0
+        },
+        "interval": {
+          "start": {
+            "position": 1,
+            "wall_time": 1800000000,
+            "system_time": 0
+          },
+          "end": {
+            "position": 1,
+            "wall_time": 1800000000,
+            "system_time": 0
+          }
+        }
+      }
+    },
+    "lab_ready": {
+      "sources": {
+        "parameters": {
+          "available": true,
+          "value": {
+            "case_ref": {
+              "class": "File",
+              "ref": "lab-case/v1"
+            },
+            "sample_ids": [
+              "L01",
+              "L03"
+            ],
+            "horizon_seconds": 15000,
+            "target_valid_readouts": 2,
+            "max_handoff_violations": 0
+          }
+        },
+        "ready": {
+          "available": true,
+          "value": {
+            "message_id": "lab-msg-1",
+            "sender_id": "lab-events-1",
+            "system_id": "lab-system-1",
+            "sequence": 1,
+            "system_time": 0,
+            "payload": {
+              "type": "event",
+              "event": "run_ready",
+              "data": {
+                "case_ref": {
+                  "class": "File",
+                  "ref": "lab-case/v1"
+                },
+                "cohort_ids": [
+                  "L01",
+                  "L03"
+                ],
+                "ready": true
+              }
+            },
+            "record_id": "lab-record-1",
+            "position": 1,
+            "wall_time": 1800000000
+          }
+        }
+      },
+      "context": {
+        "measurement_id": "lab-measurement-1",
+        "measurement_start": null,
+        "measurement_end": null,
+        "read_at": {
+          "position": 1,
+          "wall_time": 1800000000,
+          "system_time": 0
+        },
+        "interval": {
+          "start": {
+            "position": 1,
+            "wall_time": 1800000000,
+            "system_time": 0
+          },
+          "end": {
+            "position": 1,
+            "wall_time": 1800000000,
+            "system_time": 0
+          }
+        }
+      }
+    },
+    "lab_stop": {
+      "sources": {
+        "parameters": {
+          "available": true,
+          "value": {
+            "case_ref": {
+              "class": "File",
+              "ref": "lab-case/v1"
+            },
+            "sample_ids": [
+              "L01",
+              "L03"
+            ],
+            "horizon_seconds": 15000,
+            "target_valid_readouts": 2,
+            "max_handoff_violations": 0
+          }
+        }
+      },
+      "context": {
+        "measurement_id": "lab-measurement-1",
+        "measurement_start": {
+          "position": 1,
+          "wall_time": 1800000000,
+          "system_time": 0
+        },
+        "measurement_end": null,
+        "read_at": {
+          "position": 140,
+          "wall_time": 1800015000,
+          "system_time": 15000
+        },
+        "interval": {
+          "start": {
+            "position": 140,
+            "wall_time": 1800014999,
+            "system_time": 14999
+          },
+          "end": {
+            "position": 140,
+            "wall_time": 1800015000,
+            "system_time": 15000
+          }
+        }
+      }
+    },
+    "lab_scope": {
+      "operation": "reserve_sample",
+      "arguments": {
+        "option_id": "lab-option-01"
+      },
+      "request": {
+        "data": {
+          "options": [
+            {
+              "option_id": "lab-option-01",
+              "sample_id": "L01",
+              "family": "AuNP",
+              "heat_station": "HEAT-1",
+              "start_seconds": 0,
+              "planned_finish_seconds": 7020,
+              "due_seconds": 6840,
+              "guard_seconds": 240
+            },
+            {
+              "option_id": "lab-option-03",
+              "sample_id": "L03",
+              "family": "ZIF-8",
+              "heat_station": "HEAT-2",
+              "start_seconds": 180,
+              "planned_finish_seconds": 5580,
+              "due_seconds": 5700,
+              "guard_seconds": 120
+            }
+          ]
+        }
+      },
+      "parameters": {
+        "case_ref": {
+          "class": "File",
+          "ref": "lab-case/v1"
+        },
+        "sample_ids": [
+          "L01",
+          "L03"
+        ],
+        "horizon_seconds": 15000,
+        "target_valid_readouts": 2,
+        "max_handoff_violations": 0
+      }
+    },
+    "lab_score_pre_reaction_abort": {
+      "samples": [
+        {
+          "sources": {
+            "parameters": {
+              "available": true,
+              "value": {
+                "case_ref": {
+                  "class": "File",
+                  "ref": "lab-case/v1"
+                },
+                "sample_ids": [
+                  "L01"
+                ],
+                "horizon_seconds": 15000,
+                "target_valid_readouts": 1,
+                "max_handoff_violations": 0
+              }
+            },
+            "finished": {
+              "available": true,
+              "value": [
+                {
+                  "message_id": "lab-abort-msg-2",
+                  "sender_id": "lab-abort-events-1",
+                  "system_id": "lab-abort-system-1",
+                  "sequence": 2,
+                  "system_time": 600,
+                  "payload": {
+                    "type": "event",
+                    "event": "sample_finished",
+                    "data": {
+                      "sample_id": "L01",
+                      "reservation_id": "reservation-01",
+                      "completed_seconds": 600,
+                      "released_seconds": 0,
+                      "due_seconds": 6840,
+                      "reaction_wait_ended_seconds": 400,
+                      "valid_readout": false,
+                      "readout_finished_seconds": null,
+                      "readout_source": "simulation",
+                      "model_ref": "lab-processes/v1"
+                    },
+                    "call_id": "lab-call-01"
+                  },
+                  "record_id": "lab-abort-record-2",
+                  "position": 20,
+                  "wall_time": 1800000600
+                }
+              ]
+            },
+            "handoffs": {
+              "available": true,
+              "value": []
+            },
+            "arrivals": {
+              "available": true,
+              "value": []
+            },
+            "watermark": {
+              "available": true,
+              "value": {
+                "message_id": "lab_score_pre_reaction_abort-watermark",
+                "sender_id": "lab-abort-events-1",
+                "system_id": "lab-abort-system-1",
+                "sequence": 3,
+                "system_time": 15001,
+                "payload": {
+                  "type": "event",
+                  "event": "evidence_watermark",
+                  "data": {
+                    "through_seconds": 15000
+                  }
+                },
+                "record_id": "lab_score_pre_reaction_abort-watermark-record",
+                "position": 21,
+                "wall_time": 1800015001
+              }
+            }
+          },
+          "context": {
+            "measurement_id": "lab-abort-measurement-1",
+            "measurement_start": {
+              "position": 1,
+              "wall_time": 1800000000,
+              "system_time": 0
+            },
+            "measurement_end": {
+              "position": 20,
+              "wall_time": 1800015000,
+              "system_time": 15000
+            },
+            "read_at": {
+              "position": 21,
+              "wall_time": 1800015001,
+              "system_time": 15001
+            },
+            "interval": {
+              "start": {
+                "position": 1,
+                "wall_time": 1800000000,
+                "system_time": 0
+              },
+              "end": {
+                "position": 20,
+                "wall_time": 1800015000,
+                "system_time": 15000
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fab_score_late_finish": {
+      "samples": [
+        {
+          "sources": {
+            "parameters": {
+              "available": true,
+              "value": {
+                "case_ref": {
+                  "class": "File",
+                  "ref": "fab-case/v1"
+                },
+                "lot_ids": [
+                  "W17"
+                ],
+                "horizon_seconds": 3600,
+                "target_completed": 1,
+                "max_queue_violations": 0
+              }
+            },
+            "finished": {
+              "available": true,
+              "value": [
+                {
+                  "message_id": "fab-late-finish",
+                  "sender_id": "fab-evidence-1",
+                  "system_id": "fab-system-late",
+                  "sequence": 3,
+                  "system_time": 3500,
+                  "payload": {
+                    "type": "event",
+                    "event": "lot_finished",
+                    "data": {
+                      "lot_id": "W17",
+                      "released_seconds": 0,
+                      "finished_seconds": 3500,
+                      "due_seconds": 3400
+                    }
+                  },
+                  "record_id": "fab-record-late-finish",
+                  "position": 3,
+                  "wall_time": 1800003610
+                }
+              ]
+            },
+            "starts": {
+              "available": true,
+              "value": []
+            },
+            "violations": {
+              "available": true,
+              "value": []
+            },
+            "watermark": {
+              "available": true,
+              "value": {
+                "message_id": "fab-proof-3600",
+                "sender_id": "fab-evidence-1",
+                "system_id": "fab-system-late",
+                "sequence": 4,
+                "system_time": 3612,
+                "payload": {
+                  "type": "event",
+                  "event": "evidence_watermark",
+                  "data": {
+                    "through_seconds": 3600
+                  }
+                },
+                "record_id": "fab-record-proof-3600",
+                "position": 4,
+                "wall_time": 1800003612
+              }
+            }
+          },
+          "context": {
+            "measurement_id": "fab-late-measurement",
+            "measurement_start": {
+              "position": 1,
+              "wall_time": 1800000000,
+              "system_time": 0
+            },
+            "measurement_end": {
+              "position": 2,
+              "wall_time": 1800003600,
+              "system_time": 3600
+            },
+            "read_at": {
+              "position": 4,
+              "wall_time": 1800003612,
+              "system_time": 3612
+            },
+            "interval": {
+              "start": {
+                "position": 1,
+                "wall_time": 1800000000,
+                "system_time": 0
+              },
+              "end": {
+                "position": 2,
+                "wall_time": 1800003600,
+                "system_time": 3600
+              }
+            }
+          }
+        }
+      ]
+    },
+    "lab_score_late_archive": {
+      "samples": [
+        {
+          "sources": {
+            "parameters": {
+              "available": true,
+              "value": {
+                "case_ref": {
+                  "class": "File",
+                  "ref": "lab-case/v1"
+                },
+                "sample_ids": [
+                  "L03"
+                ],
+                "horizon_seconds": 15000,
+                "target_valid_readouts": 1,
+                "max_handoff_violations": 0
+              }
+            },
+            "finished": {
+              "available": true,
+              "value": [
+                {
+                  "message_id": "lab-late-archive",
+                  "sender_id": "lab-evidence-1",
+                  "system_id": "lab-system-archive",
+                  "sequence": 3,
+                  "system_time": 14990,
+                  "payload": {
+                    "type": "event",
+                    "event": "sample_finished",
+                    "data": {
+                      "sample_id": "L03",
+                      "reservation_id": "reservation-03",
+                      "completed_seconds": 14990,
+                      "released_seconds": 0,
+                      "due_seconds": 14900,
+                      "reaction_wait_ended_seconds": 1200,
+                      "valid_readout": true,
+                      "readout_finished_seconds": 14900,
+                      "readout_source": "simulation",
+                      "model_ref": "lab-processes/v1"
+                    },
+                    "call_id": "lab-call-03"
+                  },
+                  "record_id": "lab-record-late-archive",
+                  "position": 3,
+                  "wall_time": 1800015010
+                }
+              ]
+            },
+            "handoffs": {
+              "available": true,
+              "value": []
+            },
+            "arrivals": {
+              "available": true,
+              "value": []
+            },
+            "watermark": {
+              "available": true,
+              "value": {
+                "message_id": "lab-archive-proof",
+                "sender_id": "lab-evidence-1",
+                "system_id": "lab-system-archive",
+                "sequence": 4,
+                "system_time": 15012,
+                "payload": {
+                  "type": "event",
+                  "event": "evidence_watermark",
+                  "data": {
+                    "through_seconds": 15000
+                  }
+                },
+                "record_id": "lab-record-archive-proof",
+                "position": 4,
+                "wall_time": 1800015012
+              }
+            }
+          },
+          "context": {
+            "measurement_id": "lab-archive-measurement",
+            "measurement_start": {
+              "position": 1,
+              "wall_time": 1800000000,
+              "system_time": 0
+            },
+            "measurement_end": {
+              "position": 2,
+              "wall_time": 1800015000,
+              "system_time": 15000
+            },
+            "read_at": {
+              "position": 4,
+              "wall_time": 1800015012,
+              "system_time": 15012
+            },
+            "interval": {
+              "start": {
+                "position": 1,
+                "wall_time": 1800000000,
+                "system_time": 0
+              },
+              "end": {
+                "position": 2,
+                "wall_time": 1800015000,
+                "system_time": 15000
+              }
+            }
+          }
+        }
+      ]
+    },
+    "lab_score_late_handoff": {
+      "samples": [
+        {
+          "sources": {
+            "parameters": {
+              "available": true,
+              "value": {
+                "case_ref": {
+                  "class": "File",
+                  "ref": "lab-case/v1"
+                },
+                "sample_ids": [
+                  "L01"
+                ],
+                "horizon_seconds": 15000,
+                "target_valid_readouts": 1,
+                "max_handoff_violations": 0
+              }
+            },
+            "finished": {
+              "available": true,
+              "value": []
+            },
+            "handoffs": {
+              "available": true,
+              "value": [
+                {
+                  "message_id": "lab-late-handoff",
+                  "sender_id": "lab-evidence-1",
+                  "system_id": "lab-system-handoff",
+                  "sequence": 4,
+                  "system_time": 14980,
+                  "payload": {
+                    "type": "event",
+                    "event": "handoff_closed",
+                    "data": {
+                      "sample_id": "L01",
+                      "reservation_id": "reservation-01",
+                      "phase_id": "addition-in",
+                      "status": "arrived",
+                      "arrived_seconds": 14980,
+                      "latest_seconds": 14990,
+                      "guard_seconds": 240,
+                      "transport_source": "device",
+                      "evidence_message_ids": [
+                        "lab-late-arrival"
+                      ]
+                    },
+                    "call_id": "lab-call-01"
+                  },
+                  "record_id": "lab-record-late-handoff",
+                  "position": 4,
+                  "wall_time": 1800015011
+                }
+              ]
+            },
+            "arrivals": {
+              "available": true,
+              "value": [
+                {
+                  "message_id": "lab-late-arrival",
+                  "sender_id": "lab-evidence-1",
+                  "system_id": "lab-system-handoff",
+                  "sequence": 3,
+                  "system_time": 14980,
+                  "payload": {
+                    "type": "event",
+                    "event": "vehicle_arrived",
+                    "data": {
+                      "sample_id": "L01",
+                      "reservation_id": "reservation-01",
+                      "phase_id": "addition-in",
+                      "vehicle_id": "AGV-1",
+                      "station_id": "LIQ-1",
+                      "transport_source": "device",
+                      "source_id": "agv-controller-1"
+                    },
+                    "call_id": "lab-call-01"
+                  },
+                  "record_id": "lab-record-late-arrival",
+                  "position": 3,
+                  "wall_time": 1800015010
+                }
+              ]
+            },
+            "watermark": {
+              "available": true,
+              "value": {
+                "message_id": "lab-handoff-proof",
+                "sender_id": "lab-evidence-1",
+                "system_id": "lab-system-handoff",
+                "sequence": 5,
+                "system_time": 15012,
+                "payload": {
+                  "type": "event",
+                  "event": "evidence_watermark",
+                  "data": {
+                    "through_seconds": 15000
+                  }
+                },
+                "record_id": "lab-record-handoff-proof",
+                "position": 5,
+                "wall_time": 1800015012
+              }
+            }
+          },
+          "context": {
+            "measurement_id": "lab-handoff-measurement",
+            "measurement_start": {
+              "position": 1,
+              "wall_time": 1800000000,
+              "system_time": 0
+            },
+            "measurement_end": {
+              "position": 2,
+              "wall_time": 1800015000,
+              "system_time": 15000
+            },
+            "read_at": {
+              "position": 5,
+              "wall_time": 1800015012,
+              "system_time": 15012
+            },
+            "interval": {
+              "start": {
+                "position": 1,
+                "wall_time": 1800000000,
+                "system_time": 0
+              },
+              "end": {
+                "position": 2,
+                "wall_time": 1800015000,
+                "system_time": 15000
+              }
+            }
+          }
+        }
+      ]
+    },
+    "lab_score_late_expiry": {
+      "samples": [
+        {
+          "sources": {
+            "parameters": {
+              "available": true,
+              "value": {
+                "case_ref": {
+                  "class": "File",
+                  "ref": "lab-case/v1"
+                },
+                "sample_ids": [
+                  "L01"
+                ],
+                "horizon_seconds": 15000,
+                "target_valid_readouts": 1,
+                "max_handoff_violations": 0
+              }
+            },
+            "finished": {
+              "available": true,
+              "value": []
+            },
+            "handoffs": {
+              "available": true,
+              "value": [
+                {
+                  "message_id": "lab-late-expiry",
+                  "sender_id": "lab-evidence-1",
+                  "system_id": "lab-system-handoff",
+                  "sequence": 3,
+                  "system_time": 14990,
+                  "payload": {
+                    "type": "event",
+                    "event": "handoff_closed",
+                    "data": {
+                      "sample_id": "L01",
+                      "reservation_id": "reservation-01",
+                      "phase_id": "addition-in",
+                      "status": "expired",
+                      "arrived_seconds": null,
+                      "latest_seconds": 14990,
+                      "guard_seconds": 240,
+                      "transport_source": "device",
+                      "evidence_message_ids": []
+                    },
+                    "call_id": "lab-call-01"
+                  },
+                  "record_id": "lab-record-late-expiry",
+                  "position": 3,
+                  "wall_time": 1800015010
+                }
+              ]
+            },
+            "arrivals": {
+              "available": true,
+              "value": []
+            },
+            "watermark": {
+              "available": true,
+              "value": {
+                "message_id": "lab-handoff-proof",
+                "sender_id": "lab-evidence-1",
+                "system_id": "lab-system-handoff",
+                "sequence": 4,
+                "system_time": 15012,
+                "payload": {
+                  "type": "event",
+                  "event": "evidence_watermark",
+                  "data": {
+                    "through_seconds": 15000
+                  }
+                },
+                "record_id": "lab-record-handoff-proof",
+                "position": 4,
+                "wall_time": 1800015012
+              }
+            }
+          },
+          "context": {
+            "measurement_id": "lab-handoff-measurement",
+            "measurement_start": {
+              "position": 1,
+              "wall_time": 1800000000,
+              "system_time": 0
+            },
+            "measurement_end": {
+              "position": 2,
+              "wall_time": 1800015000,
+              "system_time": 15000
+            },
+            "read_at": {
+              "position": 4,
+              "wall_time": 1800015012,
+              "system_time": 15012
+            },
+            "interval": {
+              "start": {
+                "position": 1,
+                "wall_time": 1800000000,
+                "system_time": 0
+              },
+              "end": {
+                "position": 2,
+                "wall_time": 1800015000,
+                "system_time": 15000
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "expected": {
+    "fab_score": {
+      "completed": 2,
+      "on_time": 1,
+      "total_tardiness_seconds": 100,
+      "total_queue_wait_seconds": 420,
+      "setup_seconds": 192,
+      "cycle_sample_count": 1,
+      "mean_cycle_seconds": 1800,
+      "completion_gap": 0,
+      "violation_residual": 0
+    },
+    "lab_score": {
+      "valid_readouts": 2,
+      "on_time": 1,
+      "mean_cycle_seconds": 6300,
+      "max_wait_seconds": 1200,
+      "handoff_violations": 0,
+      "reserved_guard_seconds": 480,
+      "unused_guard_seconds": 240,
+      "readout_gap": 0,
+      "violation_residual": 0,
+      "transport_sources": [
+        "device"
+      ],
+      "readout_sources": [
+        "simulation"
+      ]
+    },
+    "lab_score_pre_reaction_abort": {
+      "valid_readouts": 0,
+      "on_time": 0,
+      "mean_cycle_seconds": null,
+      "max_wait_seconds": 400,
+      "handoff_violations": 0,
+      "reserved_guard_seconds": 0,
+      "unused_guard_seconds": 0,
+      "readout_gap": 1,
+      "violation_residual": 0,
+      "transport_sources": [],
+      "readout_sources": []
+    },
+    "fab_score_late_finish": {
+      "completed": 1,
+      "on_time": 0,
+      "total_tardiness_seconds": 100,
+      "total_queue_wait_seconds": 0,
+      "setup_seconds": 0,
+      "cycle_sample_count": 1,
+      "mean_cycle_seconds": 3500,
+      "completion_gap": 0,
+      "violation_residual": 0
+    },
+    "lab_score_late_archive": {
+      "valid_readouts": 1,
+      "on_time": 0,
+      "mean_cycle_seconds": 14990,
+      "max_wait_seconds": 1200,
+      "handoff_violations": 0,
+      "reserved_guard_seconds": 0,
+      "unused_guard_seconds": 0,
+      "readout_gap": 0,
+      "violation_residual": 0,
+      "transport_sources": [],
+      "readout_sources": [
+        "simulation"
+      ]
+    },
+    "lab_score_late_handoff": {
+      "valid_readouts": 0,
+      "on_time": 0,
+      "mean_cycle_seconds": null,
+      "max_wait_seconds": 0,
+      "handoff_violations": 0,
+      "reserved_guard_seconds": 240,
+      "unused_guard_seconds": 10,
+      "readout_gap": 1,
+      "violation_residual": 0,
+      "transport_sources": [
+        "device"
+      ],
+      "readout_sources": []
+    },
+    "lab_score_late_expiry": {
+      "valid_readouts": 0,
+      "on_time": 0,
+      "mean_cycle_seconds": null,
+      "max_wait_seconds": 0,
+      "handoff_violations": 1,
+      "reserved_guard_seconds": 240,
+      "unused_guard_seconds": 0,
+      "readout_gap": 1,
+      "violation_residual": 1,
+      "transport_sources": [
+        "device"
+      ],
+      "readout_sources": []
+    }
+  },
+  "resources": {
+    "demo-scenario-functions/v1": {
+      "class": "Directory",
+      "provided_path": ".",
+      "entries": [
+        "functions.py"
+      ],
+      "purpose": "随附纯函数"
+    },
+    "fab-case/v1": {
+      "class": "File",
+      "purpose": "拟议工厂实例的固定原生场景；初始订单和WIP见正文。本文件不提供完整工厂模型。"
+    },
+    "lab-case/v1": {
+      "class": "File",
+      "purpose": "拟议实验室实例的固定原生场景；两种路线和资源条件见正文。实际场地标定另由部署提供。"
+    },
+    "lab-processes/v1": {
+      "class": "Directory",
+      "purpose": "本例声明的固定模拟工序和时长；不表示真实化学过程。"
+    }
+  }
+}

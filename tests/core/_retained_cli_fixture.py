@@ -1,4 +1,4 @@
-"""Command line entrypoint for OptPilot."""
+"""Exercise the retired argument adapter against retained Python APIs in source tests."""
 
 from __future__ import annotations
 
@@ -9,13 +9,13 @@ import tempfile
 import uuid
 from pathlib import Path
 
-from .config import validate_authoring_config
-from .package_index import index_package
-from .package_validation import validate_package
-from .runner import run_study
-from .realm.config import default_realm_root
-from .realm.provider_trust_policy import RealmProviderTrustPolicyService
-from .realm.provider_trust_records import (
+from optpilot.config import validate_authoring_config
+from optpilot.package_index import index_package
+from optpilot.package_validation import validate_package
+from optpilot.runner import run_study
+from optpilot.realm.config import default_realm_root
+from optpilot.realm.provider_trust_policy import RealmProviderTrustPolicyService
+from optpilot.realm.provider_trust_records import (
     PROVIDER_TRUST_EXECUTION_CONTRACT,
     PROVIDER_TRUST_DEFAULT_PYTHON_EXECUTABLE,
     PROVIDER_TRUST_GATEWAY_CONTRACT,
@@ -23,7 +23,7 @@ from .realm.provider_trust_records import (
     ProviderTrustHead,
     validate_provider_image_ref,
 )
-from .setup import run_process_setup
+from optpilot.setup import run_process_setup
 
 
 _ENVIRONMENT_PREVIEW_TRUST_OUTPUT_SCHEMA = (
@@ -35,7 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="optpilot")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    from .experiment_cli import register
+    from optpilot.experiment_cli import register
     register(subparsers)
 
     run_parser = subparsers.add_parser("run", help="Run an OptPilot study config")
@@ -445,7 +445,7 @@ def _print_resource_action_setup(contract: dict | None) -> None:
 def _resource_list_command(args) -> int:
     import yaml
 
-    from .resource_actions import compile_resource_actions
+    from optpilot.resource_actions import compile_resource_actions
 
     resource_path = Path(args.resource).expanduser().resolve()
     validation = validate_authoring_config(resource_path)
@@ -530,7 +530,7 @@ def _resource_list_command(args) -> int:
 
 
 def _resource_run_command(args) -> int:
-    from .resource_actions import run_resource_action
+    from optpilot.resource_actions import run_resource_action
 
     summary = run_resource_action(
         args.resource,
@@ -789,7 +789,7 @@ def _image_trust_list_command(args) -> int:
 
 def _runs_list_command(args) -> int:
     root = _environment_preview_trust_realm_root(args.realm_root)
-    from .realm.local_runtime import LocalRealmRuntime
+    from optpilot.realm.local_runtime import LocalRealmRuntime
 
     with LocalRealmRuntime.open(realm_root=root) as runtime:
         entries = []
@@ -845,9 +845,9 @@ def _runs_delete_command(args) -> int:
     if typed != run_id:
         print("The typed id does not match; nothing was changed.")
         return 1
-    from .realm.errors import RealmConflict, RealmNotFound
-    from .realm.local_runtime import LocalRealmRuntime
-    from .realm.run_deletion_service import delete_run_and_reclaim
+    from optpilot.realm.errors import RealmConflict, RealmNotFound
+    from optpilot.realm.local_runtime import LocalRealmRuntime
+    from optpilot.realm.run_deletion_service import delete_run_and_reclaim
 
     root = _environment_preview_trust_realm_root(args.realm_root)
     with LocalRealmRuntime.open(realm_root=root) as runtime:

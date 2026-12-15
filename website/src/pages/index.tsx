@@ -7,6 +7,7 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import Translate, {translate} from '@docusaurus/Translate';
 
+import SceneShowcase from '@site/src/components/SceneShowcase';
 import {projectLinks, useGettingStartedUrl} from '@site/src/data/homeContent';
 import styles from './index.module.css';
 
@@ -64,6 +65,8 @@ function DesktopDemo(): ReactNode {
 
 export default function Home(): ReactNode {
   const gettingStarted = useGettingStartedUrl();
+  const scenes = useBaseUrl('/docs/scenes');
+  const machining = useBaseUrl('/media/scenes/asteria-machining.webp');
   return (
     <Layout
       title={translate({id: 'homepage.meta.title', message: 'Experiments for iterative optimization'})}
@@ -83,7 +86,25 @@ export default function Home(): ReactNode {
                 <Link className={styles.inlineLink} href={projectLinks.code}>GitHub ↗</Link>
               </div>
             </div>
-            <DesktopDemo />
+            <figure className={styles.heroScene}>
+              <img src={machining} width={1600} height={900} fetchPriority="high" alt={translate({id: 'scene.asteria.machining.alt', message: 'Enclosed machining centers, roller conveyors and mobile carriers on the Asteria manufacturing floor'})} />
+              <figcaption>
+                <Translate id="homepage.hero.scene">Asteria manufacturing floor</Translate>
+                <span><Translate id="homepage.scenes.eyebrow">OptPilot Desktop · 0.3.0 preview</Translate></span>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+        <section className={styles.scenesSection} aria-labelledby="scene-title">
+          <div className={styles.container}>
+            <header className={styles.scenesHeading}>
+              <div>
+                <p className={styles.scenesEyebrow}><Translate id="homepage.scenes.eyebrow">OptPilot Desktop · 0.3.0 preview</Translate></p>
+                <Heading as="h2" id="scene-title"><Translate id="homepage.scenes.title">Three simulation scenes</Translate></Heading>
+              </div>
+              <Link className={styles.inlineLink} href={scenes}><Translate id="homepage.scenes.link">Explore the scenes</Translate> →</Link>
+            </header>
+            <SceneShowcase />
           </div>
         </section>
         <section className={styles.section} aria-labelledby="workflow-title">
@@ -103,6 +124,16 @@ export default function Home(): ReactNode {
                 <p><Translate id="homepage.workflow.decide.description">Submit your own revision or let a generator propose new candidates within a budget.</Translate></p>
               </li>
             </ol>
+          </div>
+        </section>
+        <section className={`${styles.section} ${styles.walkthrough}`} aria-labelledby="walkthrough-title">
+          <div className={`${styles.container} ${styles.heroLayout}`}>
+            <header>
+              <p className={styles.scenesEyebrow}><Translate id="homepage.demo.release">Published Desktop · 0.2.0</Translate></p>
+              <Heading as="h2" id="walkthrough-title"><Translate id="homepage.demo.title">A factory dispatch comparison</Translate></Heading>
+              <p><Translate id="homepage.demo.description">See how to open an Asteria project, inspect the comparison and look up evidence from a trial.</Translate></p>
+            </header>
+            <DesktopDemo />
           </div>
         </section>
       </main>

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://optpilot.io/schemas/definition-v1.schema.json",
+  "kind": "CandidateGenerator",
+  "spec": {
+    "program": {
+      "source": {
+        "class": "Directory",
+        "ref": "material-generator/v1"
+      },
+      "command": [
+        "python",
+        "search.py"
+      ],
+      "options_schema": {
+        "type": "object",
+        "properties": {
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "instance": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidates",
+          "instance"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "options": {
+      "candidates": [
+        "recipe-a/v1",
+        "recipe-b/v1"
+      ],
+      "instance": "material-instance/v1"
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "operations": {
+    "dispatch": {
+      "call_mode": "on_request",
+      "request_data_schema": {
+        "type": "object",
+        "required": [
+          "job",
+          "private"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "job": {
+            "type": "string"
+          },
+          "private": {
+            "type": "string"
+          }
+        }
+      },
+      "arguments_schema": {
+        "type": "object",
+        "required": [
+          "job",
+          "machine"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "job": {
+            "type": "string"
+          },
+          "machine": {
+            "type": "string"
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "required": [
+          "job",
+          "machine",
+          "start",
+          "end",
+          "duration"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "job": {
+            "type": "string"
+          },
+          "machine": {
+            "type": "string"
+          },
+          "start": {
+            "type": "number"
+          },
+          "end": {
+            "type": "number"
+          },
+          "duration": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "set_speed": {
+      "call_mode": "proactive",
+      "arguments_schema": {
+        "type": "object",
+        "required": [
+          "machine",
+          "speed"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "machine": {
+            "type": "string"
+          },
+          "speed": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "required": [
+          "machine",
+          "speed"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "machine": {
+            "type": "string"
+          },
+          "speed": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  },
+  "events": {
+    "temperature": {
+      "schema": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "job_completed": {
+      "schema": {
+        "type": "object",
+        "required": [
+          "job",
+          "machine",
+          "start",
+          "end",
+          "duration"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "job": {
+            "type": "string"
+          },
+          "machine": {
+            "type": "string"
+          },
+          "start": {
+            "type": "number"
+          },
+          "end": {
+            "type": "number"
+          },
+          "duration": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

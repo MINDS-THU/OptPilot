@@ -354,7 +354,7 @@ class StudyInputsNoInputsRegressionTest(unittest.TestCase):
 
 class StudyInputsCliParsingTest(unittest.TestCase):
     def _parse(self, argv: list[str]):
-        from optpilot._retired_cli import _parse_launch_inputs, build_parser
+        from _retained_cli_fixture import _parse_launch_inputs, build_parser
 
         args = build_parser().parse_args(argv)
         return _parse_launch_inputs(args)

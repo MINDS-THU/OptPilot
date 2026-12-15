@@ -15,21 +15,49 @@ from threading import Barrier
 from unittest.mock import patch
 
 from optpilot._active_schemas import EXPERIMENT_SCHEMA, RESOURCE_SCHEMA, SSH_TARGET_SCHEMA
+from optpilot import _database_migrations
 from optpilot._database_migrations import DatabaseSchemaError, Migration, open_database, validate_schema
 
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "active-databases-v0.2"
 SCHEMAS = (EXPERIMENT_SCHEMA, RESOURCE_SCHEMA, SSH_TARGET_SCHEMA)
+VERSION_SIX_SCHEMA = replace(EXPERIMENT_SCHEMA, migrations=EXPERIMENT_SCHEMA.migrations[:6])
+EVALUATION_TABLES = frozenset({
+    "evaluation_runs", "evaluation_candidate_runs", "evaluation_actors", "evaluation_requests",
+    "evaluation_systems", "evaluation_connections", "evaluation_message_streams", "evaluation_message_records",
+    "evaluation_measurements", "evaluation_control_assignments", "evaluation_calls", "evaluation_computations",
+    "evaluation_scores", "evaluation_executions", "evaluation_usage", "evaluation_reports",
+    "evaluation_evidence_issues", "evaluation_system_requests", "evaluation_reply_handles", "evaluation_program_messages",
+    "evaluation_trial_submissions", "evaluation_trial_completions", "evaluation_trial_feedback_attempts",
+    "evaluation_generator_publications", "evaluation_generator_finishes", "evaluation_candidate_selections",
+    "evaluation_wall_time_windows", "evaluation_usage_allocations", "evaluation_budget_reservations",
+    "evaluation_callback_stream_connections",
+    "evaluation_wall_time_program_ends", "evaluation_execution_uses",
+    "evaluation_callback_poll_proofs", "evaluation_callback_prefix_records",
+    "evaluation_callback_source_originals", "evaluation_callback_source_associations",
+    "evaluation_callback_source_event_ids", "evaluation_activity_execution_scope",
+    "evaluation_activity_execution_revision",
+})
+INITIAL_PROJECTIONS = {"evaluation_activity_execution_revision": [(1, 0)]}
 
 
-def snapshot(db):
+def snapshot(db, *, include_projections=False):
     """Capture persisted values, including blobs, without migration metadata."""
+    excluded = "'_optpilot_migrations'"
+    if not include_projections:
+        excluded += ",'version_edges','review_versions','query_trials','query_trial_versions'"
     tables = [row[0] for row in db.execute(
         "SELECT name FROM sqlite_schema WHERE type='table' "
-        "AND name NOT LIKE 'sqlite_%' AND name NOT IN ('_optpilot_migrations','version_edges','review_versions',"
-        "'query_trials','query_trial_versions') ORDER BY name"
+        f"AND name NOT LIKE 'sqlite_%' AND name NOT IN ({excluded}) ORDER BY name"
     )]
-    return {table: [tuple(row) for row in db.execute(f'SELECT * FROM "{table}" ORDER BY rowid')]
+    order = {
+        "evaluation_execution_uses": "measurement_id,ordinal",
+        "evaluation_callback_prefix_records": "connection_id,offset",
+        "evaluation_callback_source_originals": "provider_id,source_id",
+        "evaluation_callback_source_associations": "connection_id,source_id",
+        "evaluation_callback_source_event_ids": "connection_id,event,identity_field,native_id,position",
+    }
+    return {table: [tuple(row) for row in db.execute(f'SELECT * FROM "{table}" ORDER BY {order.get(table, "rowid")}')]
             for table in tables}
 
 
@@ -38,6 +66,12 @@ class ActiveDatabaseMigrationsTest(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.directory = Path(temporary.name)
+
+    def assert_preserved_rows_and_empty_new_tables(self, before, after, new_tables):
+        self.assertEqual(set(after) - set(before), new_tables)
+        self.assertEqual({table: after[table] for table in before}, before)
+        self.assertEqual({table: after[table] for table in new_tables},
+                         {table: INITIAL_PROJECTIONS.get(table, []) for table in new_tables})
 
     def legacy(self, schema, *, optional=True):
         path = self.directory / (schema.name + ".sqlite3")
@@ -78,6 +112,112 @@ class ActiveDatabaseMigrationsTest(unittest.TestCase):
                 db.execute("INSERT INTO targets VALUES ('lab','实验服务器','lab-alias','/opt/python/bin/python')")
         return path
 
+    def populated_version_six(self, filename):
+        from optpilot._content_identity import BlobRef
+        from optpilot._experiment_store import DEFINITION_RECORD_FORMAT, persist_version
+        from optpilot.definition_validation import DEFINITION_SCHEMA
+
+        path = self.legacy(EXPERIMENT_SCHEMA).rename(self.directory / filename)
+        content = b"fixed definition resource\x00\xff"
+        record = {
+            "format": DEFINITION_RECORD_FORMAT,
+            "id": "fixed-interface",
+            "name": "Fixed interface",
+            "kind": "EnvironmentInterface",
+            "document": {
+                "$schema": DEFINITION_SCHEMA, "kind": "EnvironmentInterface",
+                "spec": {"operations": {}, "events": {}},
+            },
+            "dependencies": [],
+        }
+        with closing(open_database(path, VERSION_SIX_SCHEMA, wal=True)) as db, db:
+            persist_version(db, record, {str(BlobRef.from_bytes(content)): content})
+        return path
+
+    def test_populated_version_six_upgrade_preserves_all_rows_and_private_backup(self):
+        path = self.populated_version_six("populated-v6.sqlite3")
+        with closing(open_database(path, VERSION_SIX_SCHEMA)) as db:
+            before = snapshot(db, include_projections=True)
+            history = [tuple(row) for row in db.execute("SELECT * FROM _optpilot_migrations ORDER BY version")]
+            self.assertEqual(validate_schema(db, VERSION_SIX_SCHEMA), 6)
+            self.assertTrue(before["blobs"])
+            self.assertTrue(before["query_trials"])
+            self.assertFalse(EVALUATION_TABLES & before.keys())
+        with closing(open_database(path, EXPERIMENT_SCHEMA, wal=True)) as db:
+            self.assertEqual(validate_schema(db, EXPERIMENT_SCHEMA), EXPERIMENT_SCHEMA.version)
+            self.assertEqual(db.execute("PRAGMA foreign_keys").fetchone()[0], 1)
+            self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+            self.assert_preserved_rows_and_empty_new_tables(
+                before, snapshot(db, include_projections=True), EVALUATION_TABLES
+            )
+            after_history = [tuple(row) for row in db.execute("SELECT * FROM _optpilot_migrations ORDER BY version")]
+            self.assertEqual(after_history[:6], history)
+            self.assertEqual(after_history[6][:3], (7, "experiments", EXPERIMENT_SCHEMA.migrations[6].digest))
+            self.assertEqual(len(after_history), EXPERIMENT_SCHEMA.version)
+        backups = list(self.directory.glob(path.name + ".backup-v6-*.sqlite3"))
+        self.assertEqual(len(backups), 1)
+        if os.name == "posix":
+            self.assertEqual(stat.S_IMODE(backups[0].stat().st_mode), 0o600)
+        with closing(sqlite3.connect(backups[0])) as backup:
+            self.assertEqual(validate_schema(backup, VERSION_SIX_SCHEMA), 6)
+            self.assertEqual(snapshot(backup, include_projections=True), before)
+            self.assertEqual(backup.execute("SELECT * FROM _optpilot_migrations ORDER BY version").fetchall(), history)
+            self.assertEqual(backup.execute("PRAGMA quick_check").fetchone()[0], "ok")
+        with closing(open_database(path, EXPERIMENT_SCHEMA)) as db:
+            self.assert_preserved_rows_and_empty_new_tables(
+                before, snapshot(db, include_projections=True), EVALUATION_TABLES
+            )
+        self.assertEqual(list(self.directory.glob(path.name + ".backup-v6-*.sqlite3")), backups)
+
+    def test_interrupted_version_seven_rolls_back_ddl_and_reopens_from_version_six(self):
+        statements = _database_migrations._statements
+        migration_sql = EXPERIMENT_SCHEMA.migrations[6].sql
+        last_statement = len(list(statements(migration_sql)))
+        # Interrupt both partway through DDL and after its last statement,
+        # before migration history/user_version can be committed.
+        for stop_after in (2, last_statement):
+            with self.subTest(stop_after=stop_after):
+                path = self.populated_version_six(f"interrupted-v7-{stop_after}.sqlite3")
+                with closing(open_database(path, VERSION_SIX_SCHEMA)) as db:
+                    before = snapshot(db, include_projections=True)
+                    history = [tuple(row) for row in db.execute(
+                        "SELECT * FROM _optpilot_migrations ORDER BY version"
+                    )]
+                    objects = [tuple(row) for row in db.execute(
+                        "SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY name"
+                    )]
+
+                def interrupted(script):
+                    for number, statement in enumerate(statements(script), 1):
+                        yield statement
+                        if script == migration_sql and number == stop_after:
+                            raise KeyboardInterrupt("Simulated migration interruption")
+
+                with patch("optpilot._database_migrations._statements", side_effect=interrupted):
+                    with self.assertRaisesRegex(KeyboardInterrupt, "Simulated migration interruption"):
+                        open_database(path, EXPERIMENT_SCHEMA, wal=True)
+                with closing(sqlite3.connect(path)) as db:
+                    self.assertEqual(validate_schema(db, VERSION_SIX_SCHEMA), 6)
+                    self.assertEqual(snapshot(db, include_projections=True), before)
+                    self.assertEqual(db.execute("SELECT * FROM _optpilot_migrations ORDER BY version").fetchall(),
+                                     history)
+                    self.assertEqual(db.execute(
+                        "SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY name"
+                    ).fetchall(), objects)
+                backups = list(self.directory.glob(path.name + ".backup-v6-*.sqlite3"))
+                self.assertEqual(len(backups), 1)
+                with closing(sqlite3.connect(backups[0])) as backup:
+                    self.assertEqual(validate_schema(backup, VERSION_SIX_SCHEMA), 6)
+                    self.assertEqual(snapshot(backup, include_projections=True), before)
+                with closing(open_database(path, VERSION_SIX_SCHEMA)) as db:
+                    self.assertEqual(snapshot(db, include_projections=True), before)
+                with closing(open_database(path, EXPERIMENT_SCHEMA)) as db:
+                    self.assertEqual(validate_schema(db, EXPERIMENT_SCHEMA), EXPERIMENT_SCHEMA.version)
+                    self.assert_preserved_rows_and_empty_new_tables(
+                        before, snapshot(db, include_projections=True), EVALUATION_TABLES
+                    )
+                    self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+
     def test_legacy_stores_preserve_all_rows_and_make_private_recoverable_backups(self):
         for schema in SCHEMAS:
             with self.subTest(store=schema.name):
@@ -86,7 +226,8 @@ class ActiveDatabaseMigrationsTest(unittest.TestCase):
                     before = snapshot(db)
                 with closing(open_database(path, schema)) as db:
                     self.assertEqual(validate_schema(db, schema), schema.version)
-                    self.assertEqual(snapshot(db), before)
+                    new_tables = EVALUATION_TABLES if schema is EXPERIMENT_SCHEMA else frozenset()
+                    self.assert_preserved_rows_and_empty_new_tables(before, snapshot(db), new_tables)
                     self.assertEqual([row[0] for row in db.execute(
                         "SELECT version FROM _optpilot_migrations ORDER BY version"
                     )], list(range(1, schema.version + 1)))
@@ -99,7 +240,7 @@ class ActiveDatabaseMigrationsTest(unittest.TestCase):
                     self.assertEqual(snapshot(backup), before)
                     self.assertEqual(backup.execute("PRAGMA quick_check").fetchone()[0], "ok")
                 with closing(open_database(path, schema)) as db:
-                    self.assertEqual(snapshot(db), before)
+                    self.assert_preserved_rows_and_empty_new_tables(before, snapshot(db), new_tables)
                 self.assertEqual(len(list(self.directory.glob(path.name + ".backup-*"))), 1)
 
     def test_unversioned_optional_tables_are_created_centrally(self):
@@ -276,6 +417,15 @@ class ActiveDatabaseMigrationsTest(unittest.TestCase):
             db.execute("DELETE FROM _optpilot_migrations WHERE version=1")
         with self.assertRaisesRegex(DatabaseSchemaError, "migration history differs"):
             open_database(path, EXPERIMENT_SCHEMA)
+
+    def test_reopen_validates_current_ddl_after_a_successful_open(self):
+        path = self.directory / "experiments.sqlite3"
+        with closing(open_database(path, EXPERIMENT_SCHEMA, wal=True)):
+            pass
+        with closing(sqlite3.connect(path)) as db, db:
+            db.execute("ALTER TABLE evaluation_runs ADD COLUMN unexpected TEXT")
+        with self.assertRaisesRegex(DatabaseSchemaError, "database layout for 'evaluation_runs'"):
+            open_database(path, EXPERIMENT_SCHEMA, wal=True)
 
     def test_concurrent_first_openers_share_one_upgrade_and_backup(self):
         path = self.legacy(EXPERIMENT_SCHEMA)

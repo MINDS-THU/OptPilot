@@ -58,6 +58,11 @@ GitHub Pages serves the website at the project root and this manual under `/refe
 
 English website pages live in `website/content/docs/`; Chinese counterparts live in `website/i18n/zh-CN/docusaurus-plugin-content-docs/current/`. Keep installation, first-run outcomes and release status aligned in both. Homepage messages are translated in `website/i18n/zh-CN/code.json`. The technical reference is currently in English; label links accordingly from Chinese pages.
 
+Run `python scripts/check_bilingual_commands.py` from the repository root to
+compare command examples in the English and Chinese README, quickstart and
+download guides. The Core CI quality job runs the same check on pushes and pull
+requests.
+
 ## Check a Core distribution
 
 Before publishing a Core release, check that the versions in `pyproject.toml` and `src/optpilot/__init__.py` agree. Inspect the packaged wheel and source distribution with:
@@ -69,7 +74,7 @@ uv run python scripts/check_release_artifacts.py dist
 
 Test a new first-run command from an installed wheel in a fresh virtual environment and an empty working directory. A checkout can hide missing packaged resources. Review license/notice files and avoid including test ledgers, caches or credentials in distributions.
 
-Run `scripts/check_platform_install.py` with that fresh environment's Python. The script clears `PYTHONPATH`, uses a temporary working directory and isolated resource registry, then runs the bundled demo, reads retained evidence, exports a report and checks diagnostics. CI runs this installed-wheel path on Linux, macOS and Windows; the full Linux suite also covers Python 3.10–3.12.
+Run `scripts/check_platform_install.py` with that fresh environment's Python. The script clears `PYTHONPATH`, uses a temporary working directory and isolated resource registry, then runs the bundled demo, reads retained evidence, exports a report and checks diagnostics. CI runs this check on the wheel on Linux, macOS and Windows, and on a separate installation of the source distribution on Linux with Python 3.12. The full Linux suite covers Python 3.10–3.12.
 
 Core CI also resolves the declared base dependencies independently with
 `lowest-direct` and `highest` on Python 3.10 and 3.12, then exercises an installed
@@ -81,7 +86,7 @@ wheels for that interpreter. Keep the Asteria example's lockfile synchronized
 when Core dependency metadata changes. This matrix covers base runtime
 dependencies, not every optional example dependency.
 
-The PyPI publishing workflow is manually dispatched from `main` with an existing `release_tag`, such as `v0.2.1`. It checks that the tag matches the package version and names a commit on `main`, builds the distributions, tests the exact wheel and passes those artifacts to the trusted publisher. Creating a tag or changing a version does not publish a release by itself. Maintainers must review the platform results and configure the PyPI environment before publication.
+The PyPI publishing workflow is manually dispatched from `main` with an existing `release_tag`, such as `v0.2.1`. It checks that the tag matches the package version and names a commit on `main`, builds the distributions and runs the installed Core check against each exact artifact before passing them to the trusted publisher. Creating a tag or changing a version does not publish a release by itself. Maintainers must review the platform results and configure the PyPI environment before publication.
 
 For the release process and current priorities, see the [changelog](https://github.com/MINDS-THU/OptPilot/blob/main/CHANGELOG.md) and [roadmap](https://github.com/MINDS-THU/OptPilot/blob/main/ROADMAP.md). Security reports follow the [security policy](https://github.com/MINDS-THU/OptPilot/blob/main/SECURITY.md).
 

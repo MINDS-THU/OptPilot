@@ -9,6 +9,12 @@ OptPilot is pre-1.0. Public documentation describes the development checkout unl
 | `optpilot` / `python -m optpilot` | Commands and exit statuses documented in the [CLI reference](cli.md). Inspection/execution operations return JSON; `demo`, `init` and human-mode `doctor` use readable text. |
 | `optpilot.experiment` | Documented discovery, review, execution, cancellation, saved-version and read-projection operations. Prefer the bounded browsing APIs for applications and the explicit complete operations for export. |
 | `optpilot.experiment_bundle` | `preview`, `export`, `inspect` and `restore` for versioned portable run bundles. Restore never executes project code. |
+| `optpilot.definition_validation` | Declaration checks and capability reporting for the development [definition format](definition-contracts.md). |
+| `optpilot.definition_store` | Fixed version registration, derivation, verified reads and cross-object checks in the existing ledger. |
+| `optpilot.definition_resources` | Fixed files/directories, verified resource reads and independent materializations. Runtime execution and access policy are separate implementation stages. |
+| `optpilot.evaluation_ledger` | Development ledger APIs for launch allocation, confirmed admission and direct Candidate binding identities. These store trusted executor facts; they do not start programs or contact systems. |
+| `optpilot.evaluation_queries` | Bounded author-side pages for new Evaluation records and explicitly requested evidence. Runtime program access still requires the execution service's authorization. |
+| `optpilot.local_evaluation` | Explicitly approved local fixed-value batch and direct-program interaction deployment, original-run recovery, durable cancellation requests and bounded saved status. See the [local Evaluation API](local-evaluation.md) for its POSIX, Docker and trust requirements. |
 | `optpilot.optuna_generator.propose` | Optional native parameter-generator adapter documented in the [Optuna guide](optuna.md); installing the extra is required, and reproducibility also depends on the Optuna version. |
 | Project authoring | `optpilot.experiment.yaml`, packaged JSON Schema and semantic validation; [candidate](candidate-contracts.md) and [generator](methods.md) protocols. |
 | External results | The versioned input format and binding behavior in [external results](external-results.md). Imported claims remain distinct from observed managed execution. |
@@ -24,6 +30,43 @@ syntax: it keeps the shortest explicit instance prefix that, with the frozen
 suites and deduplication, preserves the reviewed instance order. Suite-only
 selections remain suite-only. Missing or inconsistent frozen reviews are errors;
 clients must not fall back to clipped graph membership or current project files.
+
+## Callback SDK exact system clocks
+
+`optpilot.sdk.callback_adapter.CallbackAdapter` models may optionally implement
+`advance_exact(state, target_system_time, emit) -> list[CallSnapshot]`. The SDK
+then advertises the `exact_system_clock` extension. A Procedure calls
+`advance_system` with `until: {from_system_time, to_system_time}`; Core checks the
+starting clock and caps each confirmed step at the next scheduled Stop deadline.
+The model may stop early to emit a new `operation_requested` message, including
+at the current clock. It must keep emitted callback times ordered, stay within
+the requested closed interval, and never let the model clock pass the target.
+When the clock does not move, the step must emit a new operation request.
+Callback state and messages are committed together, so replaying the original
+advance identity returns the same boundary. Submit and cancel calls cannot move
+the clock for models that implement this hook. Core accepts Stop ticks only
+from the exact clock reported by that Advance's committed callback poll. This
+capability currently applies to created external-clock Callback systems.
+Repeated Stop scans use an indexed ledger query so a long run does not revisit
+every earlier checkpoint at each tick.
+
+An exact system-clock Stop can opt in to Core's elapsed-time threshold. It
+reads a positive integer number of seconds from its fixed TaskInstance
+parameters and checks elapsed system time at every confirmed one-second tick.
+
+```json
+{
+  "compute": {"kind": "elapsed_system_time_at_least", "version": 1},
+  "sources": {"seconds": {"kind": "parameters", "pointer": "/horizon_seconds"}},
+  "schedule": {"every": {"clock": "system", "seconds": 1}}
+}
+```
+
+Core commits one Stop computation with a raw Boolean for each confirmed tick.
+The computation identifies the original Advance and poll and has no backend
+execution attempts. The first true result requests normal measurement closure.
+An unavailable source or invalid threshold leaves a failed computation.
+Existing FunctionRef declarations retain their backend execution path.
 
 ## Changing a contract
 

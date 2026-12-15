@@ -3,13 +3,20 @@
 from __future__ import annotations
 
 import json
+import os
+import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
 from ._content_identity import BlobRef, canonical_json_bytes, request_digest
-from ._active_schemas import EXPERIMENT_SCHEMA
-from ._database_migrations import open_database
+from ._active_schemas import EVALUATION_ARCHIVE_APPLICATION_ID, EXPERIMENT_SCHEMA
+from ._database_migrations import open_database, validate_schema
+
+
+DEFINITION_RECORD_FORMAT = "optpilot.definition-record.v1"
+# Legacy query APIs must not deliver new kinds to clients using the old contract.
+LEGACY_VERSION_FILTER = "json_extract(spec,'$.format') IS NOT 'optpilot.definition-record.v1'"
 
 
 def now():
@@ -20,8 +27,27 @@ def now():
 def database(store):
     directory = Path(store)
     directory.mkdir(parents=True, exist_ok=True)
-    db = open_database(directory / "experiments.sqlite3", EXPERIMENT_SCHEMA, wal=True)
+    db = open_database(
+        directory / "experiments.sqlite3", EXPERIMENT_SCHEMA, wal=True,
+        read_only_application_id=EVALUATION_ARCHIVE_APPLICATION_ID,
+    )
     try:
+        yield db
+    finally:
+        db.close()
+
+
+@contextmanager
+def read_database(store):
+    """Open an existing compatible ledger without creating or upgrading it."""
+    path = Path(store).resolve() / "experiments.sqlite3"
+    if not path.is_file():
+        raise FileNotFoundError("The project has no saved experiment ledger.")
+    db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=30)
+    db.row_factory = sqlite3.Row
+    try:
+        db.execute("BEGIN")
+        validate_schema(db, EXPERIMENT_SCHEMA)
         yield db
     finally:
         db.close()
@@ -42,7 +68,21 @@ def encode(value):
     return canonical_json_bytes(value).decode("utf-8")
 
 
+def definitions_only(root):
+    """Both managed sessions and initialized project folders reject legacy writes."""
+    return (os.environ.get("OPTPILOT_PROJECT_FORMAT") == "definition-v1"
+            or (Path(root) / ".optpilot" / "definition-v1").is_file())
+
+
 def persist_version(db, spec, content=None):
+    is_definition = spec.get("format") == DEFINITION_RECORD_FORMAT
+    if not is_definition:
+        ledger = Path(db.execute("PRAGMA database_list").fetchone()[2])
+        if definitions_only(ledger.parent.parent.parent):
+            raise ValueError("This project only accepts definition-v1. Save an EnvironmentInterface before a Task.")
+    for row in db.execute("SELECT spec FROM versions WHERE artifact=?", (spec["id"],)):
+        if (json.loads(row["spec"]).get("format") == DEFINITION_RECORD_FORMAT) != is_definition:
+            raise ValueError("Artifact ID is already used by another definition format.")
     for ref, data in (content or {}).items():
         db.execute("INSERT OR IGNORE INTO blobs VALUES (?,?)", (ref, data))
     version = "v-" + request_digest(spec)
@@ -58,7 +98,13 @@ def version_row(db, version):
     row = db.execute("SELECT * FROM versions WHERE id=?", (version,)).fetchone()
     if row is None:
         raise ValueError(f"Unknown saved version {version!r}.")
+    require_legacy_version(row)
     return row
+
+
+def require_legacy_version(row):
+    if json.loads(row["spec"]).get("format") == DEFINITION_RECORD_FORMAT:
+        raise ValueError("This is a definition-v1 version. Use the definition API to read it.")
 
 
 def version_spec(db, version):
@@ -66,6 +112,7 @@ def version_spec(db, version):
 
 
 def version_info(row):
+    require_legacy_version(row)
     spec = json.loads(row["spec"])
     version = {
         "id": row["id"], "artifactId": row["artifact"], "kind": spec["kind"],
@@ -85,6 +132,14 @@ def version_info(row):
     if spec["kind"] == "task":
         version.update(format=spec["decisionContract"]["format"], metrics=metric_names(spec),
                        metricDirections=metric_directions(spec))
+        metadata = {}
+        for metric in spec["metrics"]:
+            if isinstance(metric, dict):
+                display = {key: metric[key] for key in ("label", "unit", "description") if key in metric}
+                if display:
+                    metadata[metric["name"]] = display
+        if metadata:
+            version["metricDisplay"] = metadata
     if spec["kind"] == "environment" and spec.get("interface"):
         version["visual"] = True
         if spec["interface"].get("supportsEnvironmentPreview"):

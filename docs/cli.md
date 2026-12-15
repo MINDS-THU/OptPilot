@@ -8,13 +8,23 @@ These commands are in the development checkout and are not included in published
 
 | Command | Result |
 | --- | --- |
-| `optpilot init DIRECTORY` | Copies the bundled offline document-ranking example into a new or empty directory; refuses to overwrite existing files. |
+| `optpilot init DIRECTORY` | Creates an empty definition-v1 project in a new or empty directory. Existing files are never overwritten. |
+| `optpilot definition graph --store STORE [--limit N] [--cursor CURSOR]` | Reads verified versions, exact dependencies and revision lineage from a single project snapshot. |
+| `optpilot simcraft register --project DIR --store STORE --name NAME [--file RELATIVE]…` | Runs trusted SimCraft build checks, freezes the selected files and saves an interface and implementation together. |
 | `optpilot demo [DIRECTORY] [--json]` | Creates the example if needed and runs its `compare-rankers` Study; defaults to `optpilot-demo`. Existing sources and evaluation history are retained on rerun. |
 | `optpilot doctor [--project DIR] [--json]` | Checks local dependencies, existing database integrity/schema compatibility and optional command availability without executing project code, upgrading stores or contacting services by default. Explicit `--probe-docker` or `--probe-ssh TARGET_ID` opts into bounded connection checks. |
 
 `demo` executes trusted Python code with the current user's permissions. It needs no external service or credentials for the bundled example. It exits with status 0 for a successful evaluation and 1 otherwise. [First experiment](getting-started.md) · [Diagnostics](diagnostics-and-reports.md)
 
 ## Validate and inspect the schema
+
+The development checkout provides `optpilot definition validate FILE [--json]`
+for declarations; adding `--store STORE` checks fixed dependencies. Use
+`definition freeze PATH --store STORE` to freeze files/directories,
+`definition save FILE --store STORE --id ARTIFACT_ID` to register a version, and
+`definition show VERSION --store STORE` to read it. `definition schema` prints
+the bundled schema and `definition capabilities` reports implemented features.
+These commands cover authoring and inspection. See the [local evaluation guide](local-evaluation.md) for execution and [definition contracts](definition-contracts.md) for the data model. The commands below cover the existing experiment-project format.
 
 | Command | Result |
 | --- | --- |
