@@ -135,4 +135,6 @@ If `OPTPILOT_DATA_DIR` is set, its `experiment-resources` subdirectory supplies 
 
 Stop active controllers before making a filesystem backup. Copy the project and its complete ledger, the registry used by those runs, and any external stores or device receipts needed to interpret them. Restore the corresponding directories together and use `experiment detail RUN_ID` to inspect a known run before starting new work.
 
+To return to an older Core after a database upgrade, restore the pre-upgrade copy to a separate project directory and point the older Core at the matching resource registry. Run `optpilot doctor --project DIRECTORY` with the newer Core when you need to check the restored schema without upgrading it. Then use the older Core to read a known run and compare its results with the pre-upgrade record. Keep the upgraded project available for runs and changes made after the backup.
+
 Local Python executes with the permissions of the current user. Use it for trusted projects. For agent evaluations that require a sandbox, choose a Harbor task and configure its environment and credentials. [Execution options](capabilities.md) · [CLI reference](cli.md)

@@ -12,6 +12,7 @@ import json
 from statistics import mean
 
 from ._experiment_store import (
+    LEGACY_VERSION_FILTER,
     database,
     derivation_info,
     get_review,
@@ -30,6 +31,7 @@ from ._experiment_browse import (
     version_page as version_page,
     summary as summary,
     trial_evidence as trial_evidence,
+    trial_charts as trial_charts,
     generation_page as generation_page,
 )
 
@@ -256,7 +258,9 @@ def graph(store):
                     "candidates": len({t["candidateVersionId"] for t in trials}),
                 }
             runs.append(result)
-        version_rows = db.execute("SELECT * FROM versions ORDER BY rowid").fetchall()
+        version_rows = db.execute(
+            f"SELECT * FROM versions WHERE {LEGACY_VERSION_FILTER} ORDER BY rowid"
+        ).fetchall()
         versions = [version_info(row) for row in version_rows]
         visual_envs = {item["id"] for item in versions if item.get("visual")}
         for item in versions:
@@ -275,7 +279,11 @@ def graph(store):
             "versions": versions,
             "runs": runs,
             "derivations": [
-                derivation_info(row) for row in db.execute("SELECT * FROM version_derivations ORDER BY rowid")
+                derivation_info(row)
+                for row in db.execute(
+                    f"""SELECT d.* FROM version_derivations d JOIN versions v ON d.version=v.id
+                        WHERE {LEGACY_VERSION_FILTER} ORDER BY d.rowid"""
+                )
             ],
         }
 

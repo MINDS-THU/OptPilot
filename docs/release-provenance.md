@@ -12,8 +12,9 @@ not retroactively attest earlier PyPI packages or Desktop downloads.
 
 The PyPI workflow first checks that the requested release tag matches the package
 version, resolves to the checked-out commit, and belongs to public `main`
-history. It builds and tests the wheel, then passes the immutable distribution
-artifact to a separate attestation job. Publication depends on that job
+history. It builds the wheel and source distribution and runs a smoke test
+from each installed artifact, then passes the immutable distributions to a
+separate attestation job. Publication depends on that job
 succeeding. Build/test steps do not receive the attestation job's OIDC permission.
 
 The signed predicate type is

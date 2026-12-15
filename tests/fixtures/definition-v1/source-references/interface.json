@@ -1,0 +1,44 @@
+{
+  "operations": {
+    "load": {
+      "arguments_schema": {"type": "object"},
+      "result_schema": {"type": "null"},
+      "call_mode": "proactive"
+    }
+  },
+  "events": {
+    "vehicle_arrived": {
+      "schema": {
+        "type": "object",
+        "required": ["arrival_id", "vehicle"],
+        "properties": {
+          "arrival_id": {"type": "string"},
+          "vehicle": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "cargo_loaded": {
+      "schema": {
+        "type": "object",
+        "required": ["cargo", "arrival_message_ids"],
+        "properties": {
+          "cargo": {"type": "string"},
+          "arrival_message_ids": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        },
+        "additionalProperties": false
+      },
+      "source_references": [
+        {
+          "message_ids_field": "arrival_message_ids",
+          "source_ids_field": "arrival_ids",
+          "source_event": "vehicle_arrived",
+          "identity_field": "arrival_id"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+---
+title: Simulation scenes
+description: Explore OptPilot Desktop's wafer fab, automated science lab and Asteria factory simulations.
+---
+
+import SceneShowcase, {AsteriaMachining} from '@site/src/components/SceneShowcase';
+
+These three scenes are being prepared as built-in examples for OptPilot Desktop 0.3.0. The captures use synthetic projects and show the simulation viewers. Select an image to inspect it at full size. The [download guide](../demo/index.mdx) describes the currently published version.
+
+<SceneShowcase fullSize headingLevel="h2" />
+
+## What to look for
+
+| Scene | Decision | Evidence |
+| --- | --- | --- |
+| Wafer Fab | Choose which waiting lot to dispatch to a lithography tool. | Lot movement, queue delays, tool setup and completion times. |
+| Automated Science Lab | Reserve an instrument slot and coordinate the sample handoff. | Transport and handoff phases, instrument occupancy and completed readouts. |
+| Asteria Factory | Assign work to mobile vehicles and coordinate transport across floors. | Job queues, vehicle movements, lift trips and shipments. |
+
+The scenes are illustrative environments for comparing policies under controlled conditions. Any conclusion depends on the fixed inputs, simulated scenarios and metrics used for the evaluation.
+
+## Open an example in the candidate client
+
+1. From **Home**, open **Project Library**. Find a built-in scene and choose **Create editable copy**.
+2. Select **Preview interface** in the project toolbar. This opens the **Simulation preview**. You can play the demonstration or move to a different observation without launching an evaluation.
+3. When the project has a sealed evaluation with a recorded scene, open **Evaluation results**, select **Assignments**, expand the measurement and choose **Play in simulator**. This shows the saved events for the selected measurement.
+4. To execute an eligible measurement again, choose **Review new simulation** in the same measurement. Check its frozen inputs and simulated duration, then choose **Start new simulation**. When the run finishes, choose **Open new simulation report**. A new run has its own result and leaves the source report unchanged.
+
+A new run currently uses the local macOS or Linux runtime with Docker, the matching SimCraft SDK and the recorded container images. It requires a sealed definition-v1 measurement with a verified fresh starting state and an exact external clock. Measurements that continue from earlier work on a shared system can still play a saved recording when available. The input review explains why a new run is unavailable.
+
+The three previews follow the Desktop language setting. You can switch between English and Simplified Chinese in **Settings**. The preview reloads in the selected language.
+
+## Asteria manufacturing floor
+
+Asteria's manufacturing level combines enclosed CNC machining, roller conveyors and fenced robot workcells. The equipment was modeled in Blender from industrial references. The original simulation supplies the job and vehicle states shown in the viewer.
+
+<AsteriaMachining />
+
+To run an experiment in Python, follow the [Core quickstart](../start.mdx). The [Asteria case study](https://minds-thu.github.io/OptPilot/reference/case-study-asteria/) documents a dispatch comparison, including its fixed inputs and limitations.

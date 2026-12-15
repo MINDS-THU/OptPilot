@@ -1,10 +1,10 @@
 # Core architecture and contribution boundaries
 
-The current command line is built around a versioned experiment: editable project
-files become saved artifact versions, a review selects those versions, and a run
-records the trials that actually executed. This page describes the development
-checkout. Consult the [changelog](https://github.com/MINDS-THU/OptPilot/blob/main/CHANGELOG.md)
-for release availability and [the experiment model](concepts.md) for terminology.
+The development checkout supports [definition-v1 projects](definition-contracts.md)
+and [manifest-based experiments](concepts.md). Both save fixed artifact versions
+and record the inputs used for execution. The
+[changelog](https://github.com/MINDS-THU/OptPilot/blob/main/CHANGELOG.md) tracks
+which features have shipped.
 
 The repository also ships a retained-study/Realm implementation and older
 supporting modules. Shared content-identity primitives have a neutral owner.
@@ -15,14 +15,18 @@ not determine whether it can be removed.
 
 The installed `optpilot` command resolves to `optpilot.cli:main` in
 `pyproject.toml`. `python -m optpilot` reaches the same function through
-`__main__.py`. `cli.build_parser()` registers experiment/resource commands,
-starter commands, diagnostics, manifest validation, and the experiment schema
-printer. `_retired_cli.py` is not registered as this entry point.
+`__main__.py`. The CLI registers `definition`, `evaluation` and `simcraft`.
+The `doctor` command checks either project format. The CLI also registers
+`init`, `demo` and the manifest-based workflow outside a definition-v1 project
+or managed session. The former study command adapter lives under `tests/core/`
+for regression coverage and is excluded from distributions.
 
 Paths in the following table are relative to `src/optpilot/`.
 
 | Boundary | Implementation | Responsibility |
 | --- | --- | --- |
+| Definition authoring | `definition_cli.py`, `definition_validation.py`, `definition_store.py`, `definition_resources.py` | Validate definition-v1 documents, register immutable versions and freeze resources. |
+| Definition-v1 evaluation | `evaluation_cli.py`, `evaluation_ledger.py`, `evaluation_queries.py`, `local_evaluation.py`, `local_shared_evaluation.py` | Inspect saved runs and evidence, and execute supported profiles through the approved [local deployment APIs](local-evaluation.md). |
 | Command dispatch | `cli.py`, `experiment_cli.py`, `resource_commands.py` | Parse inputs, call Core operations, format results and exit status. |
 | First run and inspection | `starter.py`, `diagnostics.py`, `comparison_report.py` | Create the bundled starter, check local prerequisites/stores, export recorded comparisons. |
 | Portable experiments | `experiment_bundle.py`, `_comparison_analysis.py` | Export and validate frozen run bundles; describe runtime observations and matched-case comparisons. |
@@ -32,7 +36,10 @@ Paths in the following table are relative to `src/optpilot/`.
 | Runner integrations | `harbor_runner.py`, `_harbor_results.py`, `_harbor_supervisor.py`, `experiment_ssh.py`, `experiment_manual.py`, `external_results.py` | Integrate managed Harbor jobs, remote execution, operator measurements and externally recorded results. |
 | Resource coordination | `experiment_resource_plan.py`, `experiment_resources.py` | Connect per-run activities with shared offers, allocations, receipts and duration records. |
 | Persistence | `_experiment_store.py`, `_active_schemas.py`, `_database_migrations.py` | Store frozen definitions/content and run records; own active database schemas and upgrades. |
-| Launchable interfaces | `_experiment_interface.py` | Resolve saved inputs for interface previews, trial replays and presets. |
+| Manifest-based graphical interfaces | `_experiment_interface.py` | Resolve saved inputs for interface previews, trial replays and presets. |
+
+The diagram follows the manifest-based execution path used by the offline
+starter and existing `optpilot.experiment.yaml` projects.
 
 ```mermaid
 flowchart TD
@@ -66,8 +73,11 @@ See [evidence](evidence.md) and [runner capabilities](capabilities.md).
 
 ## Schema and shared-code boundaries
 
-The active project document is `optpilot.experiment.yaml`, validated against
+Manifest-based projects use `optpilot.experiment.yaml`, validated against
 `schemas/experiment.schema.json` plus semantic checks in catalog/review code.
+Definition-v1 documents use `schemas/definition-v1.schema.json` and relationship
+checks before registration. `optpilot init` creates a definition-v1 project
+with an empty ledger. `optpilot demo` creates the manifest-based offline starter.
 `schema_validation.py` loads packaged schemas with `importlib.resources` and
 resolves references through a local registry. It also retains validation for
 the environment, method, resource and study configuration families used by
@@ -102,10 +112,8 @@ records. `realm/ledger.py` has its own migration history and SQL files in
 
 Older modules such as `storage.py` contain a directory-based
 `LocalEvidenceStore`. They are neither the active experiment ledger nor the
-Realm SQLite ledger. `_retired_cli.py`, retained Python callers and tests still
-provide concrete references to older surfaces. Their existence is not a promise
-that every historical command remains in the installed CLI, and this guide does
-not declare them safe to delete.
+Realm SQLite ledger. Retained Python callers and tests still exercise older
+surfaces. Check those callers before removing the corresponding modules.
 
 Before deprecating a path, identify its callers with import searches, command
 registration, packaged resources and tests. Distinguish direct callers from
@@ -117,7 +125,7 @@ there is no automatic Realm-to-experiment data conversion in the current CLI.
 
 | Store | Location | Schema owner / current version |
 | --- | --- | --- |
-| Experiment records | `PROJECT/.optpilot/experiments/experiments.sqlite3`, or the directory supplied by `--store` | `EXPERIMENT_SCHEMA` / 6 |
+| Experiment and Evaluation records | `PROJECT/.optpilot/experiments/experiments.sqlite3`, or the directory supplied by `--store` | `EXPERIMENT_SCHEMA` / 27 |
 | Shared resources | `resources.sqlite3` in the resource registry directory | `RESOURCE_SCHEMA` / 1 |
 | SSH target definitions | `ssh-targets.sqlite3` in that registry directory | `SSH_TARGET_SCHEMA` / 1 |
 
@@ -133,6 +141,9 @@ definitions and run/trial records remain authoritative. Portable imports restore
 the primary records and rebuild projections through trusted schema triggers.
 The [query guide](query-performance.md) documents pagination, payload limits,
 explicit truncation and the measured large-store workload.
+Versions 7–27 add the definition-v1 Evaluation ledger and its execution,
+measurement, callback and query records. Both project formats use the experiment
+database and keep their respective run records.
 
 `_active_schemas.py` contains ordered Python-embedded SQL migrations.
 `_database_migrations.open_database()` checks `PRAGMA user_version` and owned

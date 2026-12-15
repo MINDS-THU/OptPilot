@@ -1,0 +1,45 @@
+{
+  "$schema": "https://optpilot.io/schemas/definition-v1.schema.json",
+  "kind": "EnvironmentInterface",
+  "spec": {
+    "operations": {
+      "synthesize_and_measure": {
+        "arguments_schema": {
+          "type": "object",
+          "properties": {
+            "ratio_a": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "temperature": {
+              "type": "number",
+              "minimum": 600,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "ratio_a",
+            "temperature"
+          ],
+          "additionalProperties": false
+        },
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "strength": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "strength"
+          ],
+          "additionalProperties": false
+        },
+        "call_mode": "proactive",
+        "description": "接纳一份配方，合成并取得强度结果后完成。"
+      }
+    },
+    "events": {}
+  }
+}

@@ -1,0 +1,1074 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://optpilot.io/schemas/definition-v1.schema.json",
+  "title": "OptPilot abstraction definition document v1",
+  "description": "Versioned definition payloads from docs/design/abstraction/article.md. RuntimeSettings is a validation-only launch configuration, not a saved object type.",
+  "$comment": "Static document validation only. Saved-version types and content, referenced business schemas, candidate compatibility, program options, backend availability, permissions, and runtime capabilities require the corresponding validation or execution layer.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "https://optpilot.io/schemas/definition-v1.schema.json"
+    },
+    "kind": {
+      "enum": [
+        "EnvironmentInterface",
+        "Environment",
+        "Task",
+        "TaskInstance",
+        "Candidate",
+        "CandidateGenerator",
+        "TaskSuite",
+        "Evaluation",
+        "RuntimeSettings"
+      ]
+    },
+    "spec": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "$schema",
+    "kind",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "EnvironmentInterface"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/EnvironmentInterface"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Environment"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/Environment"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Task"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/Task"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "TaskInstance"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/TaskInstance"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Candidate"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/Candidate"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "CandidateGenerator"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/CandidateGenerator"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "TaskSuite"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/TaskSuite"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Evaluation"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/Evaluation"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "RuntimeSettings"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/RuntimeSettings"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "EnvironmentInterface": {
+      "type": "object",
+      "properties": {
+        "operations": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Operation"
+          }
+        },
+        "events": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Event"
+          }
+        }
+      },
+      "required": [
+        "operations",
+        "events"
+      ],
+      "additionalProperties": false
+    },
+    "Operation": {
+      "type": "object",
+      "properties": {
+        "arguments_schema": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONSchema"
+        },
+        "result_schema": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONSchema"
+        },
+        "progress_schema": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONSchema"
+        },
+        "call_mode": {
+          "$ref": "#/$defs/CallMode"
+        },
+        "request_data_schema": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONSchema"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arguments_schema",
+        "result_schema",
+        "call_mode"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "call_mode": {
+                "const": "proactive"
+              }
+            },
+            "required": [
+              "call_mode"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "request_data_schema"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONSchema"
+        },
+        "description": {
+          "type": "string"
+        },
+        "source_references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "message_ids_field": {"type": "string", "minLength": 1},
+              "source_ids_field": {"type": "string", "minLength": 1},
+              "source_event": {"type": "string", "minLength": 1},
+              "identity_field": {"type": "string", "minLength": 1}
+            },
+            "required": ["message_ids_field", "source_ids_field", "source_event", "identity_field"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema"
+      ],
+      "additionalProperties": false
+    },
+    "CallMode": {
+      "enum": [
+        "proactive",
+        "on_request",
+        "both"
+      ]
+    },
+    "Environment": {
+      "type": "object",
+      "properties": {
+        "environment_interface": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/VersionRef"
+        },
+        "implementation": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/ProgramRef"
+        },
+        "mode": {
+          "enum": [
+            "create",
+            "connect"
+          ]
+        },
+        "config": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONValue"
+        },
+        "backends": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/BackendBinding"
+          }
+        }
+      },
+      "required": [
+        "environment_interface",
+        "implementation",
+        "mode",
+        "config",
+        "backends"
+      ],
+      "additionalProperties": false
+    },
+    "Task": {
+      "type": "object",
+      "properties": {
+        "environment_interface": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/VersionRef"
+        },
+        "parameters": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONSchema"
+        },
+        "decisions": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Decision"
+          },
+          "minProperties": 1
+        },
+        "context": {
+          "$ref": "#/$defs/ContextProjection"
+        },
+        "score": {
+          "$ref": "#/$defs/TaskScore"
+        },
+        "reward": {
+          "$ref": "#/$defs/TaskReward"
+        },
+        "stop": {
+          "$ref": "#/$defs/TaskStop"
+        }
+      },
+      "required": [
+        "environment_interface",
+        "parameters",
+        "decisions",
+        "context",
+        "score"
+      ],
+      "additionalProperties": false
+    },
+    "Decision": {
+      "type": "object",
+      "properties": {
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "arguments_scope": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/FunctionRef"
+        },
+        "value_schema": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONSchema"
+        },
+        "call_mode": {
+          "$ref": "#/$defs/CallMode"
+        },
+        "map": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/FunctionRef"
+        },
+        "observe": {
+          "$ref": "#/$defs/DecisionObservation"
+        },
+        "response": {
+          "$ref": "#/$defs/ResponseProjection"
+        },
+        "information_group": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "operations",
+        "arguments_scope",
+        "value_schema",
+        "call_mode",
+        "observe"
+      ],
+      "additionalProperties": false
+    },
+    "NonFeedbackSources": {
+      "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/Sources",
+      "additionalProperties": {
+        "properties": {
+          "kind": {
+            "not": {
+              "const": "feedback"
+            }
+          }
+        }
+      }
+    },
+    "UnscheduledSources": {
+      "$ref": "#/$defs/NonFeedbackSources",
+      "additionalProperties": {
+        "properties": {
+          "window": {
+            "not": {
+              "const": "interval"
+            }
+          }
+        }
+      }
+    },
+    "ResponseSources": {
+      "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/Sources",
+      "additionalProperties": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "parameters",
+              "feedback"
+            ]
+          }
+        }
+      }
+    },
+    "ContextProjection": {
+      "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/Projection",
+      "properties": {
+        "sources": {
+          "$ref": "#/$defs/UnscheduledSources"
+        }
+      }
+    },
+    "DecisionObservation": {
+      "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/Observation",
+      "properties": {
+        "sources": {
+          "$ref": "#/$defs/UnscheduledSources"
+        }
+      }
+    },
+    "ResponseProjection": {
+      "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/Projection",
+      "properties": {
+        "sources": {
+          "$ref": "#/$defs/ResponseSources"
+        }
+      }
+    },
+    "TaskScore": {
+      "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/Score",
+      "properties": {
+        "sources": {
+          "$ref": "#/$defs/UnscheduledSources"
+        }
+      }
+    },
+    "TaskReward": {
+      "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/Reward",
+      "properties": {
+        "sources": {
+          "$ref": "#/$defs/NonFeedbackSources"
+        }
+      }
+    },
+    "TaskStop": {
+      "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/Stop",
+      "properties": {
+        "sources": {
+          "$ref": "#/$defs/NonFeedbackSources"
+        }
+      }
+    },
+    "BackgroundContext": {
+      "$ref": "#/$defs/ContextProjection",
+      "properties": {
+        "sources": {
+          "$ref": "#/$defs/PreparationSources"
+        }
+      }
+    },
+    "TaskInstance": {
+      "type": "object",
+      "properties": {
+        "task": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/VersionRef"
+        },
+        "parameters": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONValue"
+        },
+        "background": {
+          "$ref": "#/$defs/Background"
+        }
+      },
+      "required": [
+        "task",
+        "parameters",
+        "background"
+      ],
+      "additionalProperties": false
+    },
+    "Background": {
+      "type": "object",
+      "properties": {
+        "prepare": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PreparationCall"
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConditionCheck"
+          }
+        },
+        "programs": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/BackgroundProgram"
+          }
+        }
+      },
+      "required": [
+        "prepare",
+        "checks",
+        "programs"
+      ],
+      "additionalProperties": false
+    },
+    "PreparationCall": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "string"
+        },
+        "arguments": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONValue"
+        }
+      },
+      "required": [
+        "operation",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    "ConditionCheck": {
+      "type": "object",
+      "properties": {
+        "sources": {
+          "$ref": "#/$defs/PreparationSources"
+        },
+        "compute": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/FunctionRef"
+        },
+        "schedule": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/Schedule"
+        }
+      },
+      "required": [
+        "sources",
+        "compute"
+      ],
+      "additionalProperties": false
+    },
+    "BackgroundProgram": {
+      "type": "object",
+      "properties": {
+        "program": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/ProgramRef"
+        },
+        "options": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONValue"
+        },
+        "decision": {
+          "$ref": "#/$defs/Decision"
+        },
+        "context": {
+          "$ref": "#/$defs/BackgroundContext"
+        }
+      },
+      "required": [
+        "program",
+        "options",
+        "decision",
+        "context"
+      ],
+      "additionalProperties": false
+    },
+    "Candidate": {
+      "type": "object",
+      "properties": {
+        "implementations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CandidateImplementation"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "implementations"
+      ],
+      "additionalProperties": false
+    },
+    "CandidateImplementation": {
+      "type": "object",
+      "properties": {
+        "task": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/VersionRef"
+        },
+        "bindings": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Binding"
+          }
+        }
+      },
+      "required": [
+        "task",
+        "bindings"
+      ],
+      "additionalProperties": false
+    },
+    "Binding": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "value",
+            "program"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "value"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/ValueBinding"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "program"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/ProgramBinding"
+          }
+        }
+      ]
+    },
+    "ValueBinding": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "value"
+        },
+        "decision": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONValue"
+        },
+        "invoke": {
+          "$ref": "#/$defs/Invoke"
+        }
+      },
+      "required": [
+        "kind",
+        "decision",
+        "value",
+        "invoke"
+      ],
+      "additionalProperties": false
+    },
+    "Invoke": {
+      "type": "object",
+      "properties": {
+        "when": {
+          "enum": [
+            "on_start",
+            "on_request"
+          ]
+        },
+        "operation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "when"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "when": {
+                "const": "on_start"
+              }
+            },
+            "required": [
+              "when"
+            ]
+          },
+          "then": {
+            "required": [
+              "operation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "when": {
+                "const": "on_request"
+              }
+            },
+            "required": [
+              "when"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "operation"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ProgramBinding": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "program"
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "program": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/ProgramRef"
+        },
+        "options": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONValue"
+        }
+      },
+      "required": [
+        "kind",
+        "decisions",
+        "program",
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    "CandidateGenerator": {
+      "type": "object",
+      "properties": {
+        "program": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/ProgramRef"
+        },
+        "options": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONValue"
+        }
+      },
+      "required": [
+        "program",
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    "TaskSuite": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "instances": {
+          "type": "array",
+          "items": {
+            "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/VersionRef"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "instances"
+      ],
+      "additionalProperties": false
+    },
+    "Evaluation": {
+      "type": "object",
+      "properties": {
+        "instances": {
+          "type": "array",
+          "items": {
+            "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/VersionRef"
+          }
+        },
+        "participants": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/VersionRef"
+          }
+        },
+        "assignments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Assignment"
+          }
+        },
+        "procedure": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/ProgramRef"
+        },
+        "procedure_options": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONValue"
+        },
+        "environments": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/VersionRef"
+          }
+        },
+        "permissions": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/FunctionRef"
+        },
+        "trials": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/TrialGrant"
+          }
+        },
+        "budget": {
+          "$ref": "#/$defs/Budget"
+        },
+        "report": {
+          "$ref": "#/$defs/ReportDefinition"
+        }
+      },
+      "required": [
+        "instances",
+        "participants",
+        "assignments",
+        "procedure",
+        "procedure_options",
+        "environments",
+        "permissions",
+        "trials",
+        "budget",
+        "report"
+      ],
+      "additionalProperties": false
+    },
+    "Assignment": {
+      "type": "object",
+      "properties": {
+        "participant": {
+          "type": "string"
+        },
+        "instances": {
+          "type": "array",
+          "items": {
+            "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/VersionRef"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "participant",
+        "instances"
+      ],
+      "additionalProperties": false
+    },
+    "TrialGrant": {
+      "type": "object",
+      "properties": {
+        "instances": {
+          "type": "array",
+          "items": {
+            "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/VersionRef"
+          }
+        },
+        "feedback": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/FunctionRef"
+        },
+        "feedback_schema": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONSchema"
+        }
+      },
+      "required": [
+        "instances",
+        "feedback",
+        "feedback_schema"
+      ],
+      "additionalProperties": false
+    },
+    "Budget": {
+      "type": "object",
+      "properties": {
+        "limits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BudgetLimit"
+          }
+        },
+        "allocate": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/FunctionRef"
+        }
+      },
+      "required": [
+        "limits"
+      ],
+      "additionalProperties": false
+    },
+    "BudgetLimit": {
+      "type": "object",
+      "properties": {
+        "meter": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "number",
+          "minimum": 0
+        },
+        "participant": {
+          "type": "string"
+        },
+        "enforcement": {
+          "enum": [
+            "hard",
+            "admission"
+          ]
+        }
+      },
+      "required": [
+        "meter",
+        "limit",
+        "enforcement"
+      ],
+      "additionalProperties": false
+    },
+    "ReportDefinition": {
+      "type": "object",
+      "properties": {
+        "aggregate": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/FunctionRef"
+        },
+        "schema": {
+          "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/JSONSchema"
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "dependentRequired": {
+        "aggregate": [
+          "schema"
+        ],
+        "schema": [
+          "aggregate"
+        ]
+      }
+    },
+    "RuntimeSettings": {
+      "type": "object",
+      "properties": {
+        "backends": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "https://optpilot.io/schemas/abstraction-common-v1.schema.json#/$defs/BackendBinding"
+          }
+        },
+        "participants": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ParticipantRuntime"
+          }
+        }
+      },
+      "required": [
+        "backends",
+        "participants"
+      ],
+      "additionalProperties": false
+    },
+    "ParticipantRuntime": {
+      "type": "object",
+      "properties": {
+        "candidate": {
+          "type": "string"
+        },
+        "generator": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "PreparationSources": {
+      "$ref": "#/$defs/UnscheduledSources",
+      "additionalProperties": {
+        "properties": {
+          "window": {
+            "const": "system"
+          }
+        }
+      }
+    }
+  }
+}

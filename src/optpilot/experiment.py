@@ -25,7 +25,7 @@ from ._content_identity import BlobRef, request_digest
 
 from ._experiment_queries import (aggregate as aggregate, detail, graph, run_summary, version, version_file,
                                   history, graph_page, trial_page, run_references, version_page,
-                                  summary, trial_evidence, generation_page, selection_for_run as selection_for_run)
+                                  summary, trial_evidence, trial_charts, generation_page, selection_for_run as selection_for_run)
 
 TERMINAL = {"succeeded", "failed", "cancelled"}
 
@@ -247,7 +247,7 @@ def validate_manifest(path):
 __all__ = ["admit", "cancel", "checkout", "detail", "discover", "draft_diff", "execute", "graph", "review",
            "save", "save_derived", "validate_manifest", "version", "version_file",
            "history", "graph_page", "trial_page", "run_references", "version_page",
-           "summary", "trial_evidence", "generation_page"]
+           "summary", "trial_evidence", "trial_charts", "generation_page"]
 
 
 def refresh_results(store, run_id):

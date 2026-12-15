@@ -5759,9 +5759,18 @@ class RealmLedger(
         txn_id: int,
         now: float,
     ) -> str:
+        owner = _owner_from_row(
+            connection.execute(
+                "SELECT * FROM owners WHERE owner_id = ?", (owner_id,)
+            ).fetchone()
+        )
+        # Wall time can move backwards between operations. Keep the owner
+        # readable without changing the sampled transaction/revision times;
+        # revision numbers remain the authority for mutation order.
+        updated_at = max(now, owner.updated_at)
         connection.execute(
             "UPDATE owners SET revision = ?, updated_at = ? WHERE owner_id = ?",
-            (revision, now, owner_id),
+            (revision, updated_at, owner_id),
         )
         digest = self._owner_manifest_digest(connection, owner_id)
         connection.execute(

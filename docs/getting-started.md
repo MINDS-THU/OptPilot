@@ -14,31 +14,36 @@ This creates a project, reviews its `compare-rankers` study and runs 10 trials. 
 
 Use the `experiment detail` command printed at the end to inspect the complete retained result. Copy its run ID exactly and keep the `--project` path. The created directory contains the manifest, article data, two ranking programs and the grader. Edit a ranker and rerun `demo` on the same directory to record a new comparison without discarding earlier runs.
 
-To create the project without executing it, use `uv run optpilot init ./another-experiment` with a new or empty directory.
+Use `uv run optpilot init ./another-experiment` to start an empty definition-v1 project.
+This command leaves the bundled example out of the new project. Start by saving an
+[environment interface and its implementation](definition-contracts.md#starting-a-project).
 
-**Version note:** `init` and `demo` are development features, not commands in the published Core 0.2.0 package. The manual workflow below shows the review and execution steps separately.
+The published Core 0.2.0 package uses the manual workflow below, which shows the review and execution steps separately.
 
 <a id="manual-workflow-for-core-020"></a>
 
-## Manual review-and-run workflow
+## Run the comparison with published Core 0.2.0
 
-These commands are also available in published Core 0.2.0, but this guide shows them using the **development checkout**. `uv run` selects the checkout environment; it does not select a separately installed Core 0.2.0 environment or change that installation.
+Install and activate Core 0.2.0 as described in [installation](installation.md#published-core-020). Use Git to fetch the example files from the matching release tag. Git and package installation need internet access. The two rankers and grader run locally with the installed CLI.
+
+```sh
+git clone --branch v0.2.0 --depth 1 https://github.com/MINDS-THU/OptPilot.git optpilot-v0.2.0
+cd optpilot-v0.2.0
+cd tests/fixtures/catalog/document_search
+```
 
 ### Review the comparison
 
-[Install Core from the checkout](installation.md) and start in its root directory. Change into the test fixture and validate its manifest.
+With the virtual environment still active, validate the example manifest.
 
 ```sh
-cd tests/fixtures/catalog/document_search
-uv run optpilot validate optpilot.experiment.yaml
+optpilot validate optpilot.experiment.yaml
 ```
 
 You should see `Valid experiment project.` Open the manifest. The Suite `help-questions` lists the five cases. Each candidate receives the question and the articles. The grader keeps the expected article ID and records its position in the returned ranking. A first-place answer earns a reciprocal rank of 1, second place earns 1/2, and third place earns 1/3.
 
 ```sh
-uv run optpilot experiment review --suite help-questions \
-  --candidate word-count --candidate bm25 \
-  --metric reciprocal_rank --direction maximize
+optpilot experiment review --suite help-questions --candidate word-count --candidate bm25 --metric reciprocal_rank --direction maximize
 ```
 
 Find `plannedTrials` in the JSON. The two candidates each run once on all five questions, giving **10 trials**. The `id` beginning with `study-` identifies this review. It pins the selected versions, including the grader and its declared files. Later edits to the working project can be evaluated under a new review.
@@ -48,16 +53,16 @@ Find `plannedTrials` in the JSON. The two candidates each run once on all five q
 Replace `REVIEW_ID` with the full `id` from the review. Give this run a name so you can reopen it later.
 
 ```sh
-uv run optpilot experiment run --review REVIEW_ID --run-id first-search
+optpilot experiment run --review REVIEW_ID --run-id first-search
 ```
 
 Look for `"state": "succeeded"` and `"completedTrials": 10`. You can reopen the record at any time from this project directory.
 
 ```sh
-uv run optpilot experiment detail first-search
+optpilot experiment detail first-search
 ```
 
-The `aggregates` entries summarize each candidate on this task. To identify an entry, take its `candidateVersionId` and run `uv run optpilot experiment version CANDIDATE_VERSION_ID`. Its `version.name` field names the ranking program that produced those scores.
+The `aggregates` entries summarize each candidate on this task. To identify an entry, take its `candidateVersionId` and run `optpilot experiment version CANDIDATE_VERSION_ID`. Its `version.name` field names the ranking program that produced those scores.
 
 | Ranker | Valid trials | Expected article ranked first | Mean reciprocal rank |
 | --- | ---: | ---: | ---: |

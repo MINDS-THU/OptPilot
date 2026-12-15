@@ -10,11 +10,17 @@ English · [简体中文](https://github.com/MINDS-THU/OptPilot/blob/main/README
 
 [Website](https://minds-thu.github.io/OptPilot/) · [Documentation](https://minds-thu.github.io/OptPilot/reference/) · [Desktop downloads](https://github.com/MINDS-THU/OptPilot/releases/latest) · [Roadmap](https://github.com/MINDS-THU/OptPilot/blob/main/ROADMAP.md)
 
-OptPilot Core is a Python library and CLI for iterative optimization. Define candidates, evaluation cases and metrics; freeze their versions before execution; inspect measurements, failures and evidence afterward. Compare programs, policies or parameter settings, including candidates proposed by an AI assistant.
+OptPilot Core is a Python library and CLI for iterative optimization. Choose candidates, evaluation cases and metrics. OptPilot freezes their versions before execution and records the measurements, failures and evidence. Compare programs, policies or parameter settings, including candidates proposed by an AI assistant.
 
-[![OptPilot Desktop project workspace and evaluation results](https://raw.githubusercontent.com/MINDS-THU/OptPilot/main/website/static/media/optpilot-desktop-demo-poster.webp)](https://minds-thu.github.io/OptPilot/)
+## Simulation scenes
 
-*Watch the captioned Desktop demo on the website. Desktop is distributed separately from the open-source Core.*
+Preview the three built-in scenes planned for Desktop 0.3.0.
+
+| Wafer Fab | Automated Science Lab | Asteria Factory |
+| :---: | :---: | :---: |
+| [![Lithography tools in the wafer fab](website/static/media/scenes/wafer-fab.webp)](website/static/media/scenes/wafer-fab.webp) | [![Robots and instruments in the automated lab](website/static/media/scenes/automated-lab.webp)](website/static/media/scenes/automated-lab.webp) | [![Multilevel Asteria factory cutaway](website/static/media/scenes/asteria-factory.webp)](website/static/media/scenes/asteria-factory.webp) |
+
+[Explore the simulation scenes](https://minds-thu.github.io/OptPilot/docs/scenes/) · [Watch the Desktop demo](https://minds-thu.github.io/OptPilot/#walkthrough-title)
 
 ## Run your first experiment
 
@@ -27,7 +33,7 @@ uv sync
 uv run optpilot demo ./my-first-experiment
 ```
 
-**Release status:** `init`, `demo` and the new first-run guides describe the development checkout. They are not included in the currently published Core **0.2.0** package. For that release, use the [manual comparison workflow](https://github.com/MINDS-THU/OptPilot/blob/main/docs/getting-started.md#manual-workflow-for-core-020).
+`init` and `demo` are available in the development checkout. If you installed Core **0.2.0** from PyPI, use the installed CLI and matching example files to run the same comparison. [First experiment with Core 0.2.0](https://minds-thu.github.io/OptPilot/docs/start#core-020)
 
 The demo creates an editable project, reviews its inputs and runs 10 trials. Its summary reports:
 

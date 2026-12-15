@@ -10,7 +10,7 @@ import re
 import jsonschema
 import yaml
 
-from ._experiment_store import database, metric_names, persist_version, transaction, version_info, version_row
+from ._experiment_store import database, definitions_only, metric_names, persist_version, transaction, version_info, version_row
 from .parameter_values import apply_parameter_defaults, validate_parameter_values
 from ._content_identity import BlobRef, canonical_json_bytes
 from .schema_validation import validate_experiment_schema
@@ -238,6 +238,8 @@ def has_artifact_draft(root):
 
 def catalog(root, db):
     root = Path(root).resolve()
+    if definitions_only(root):
+        raise ValueError("This project uses definition-v1. Save an EnvironmentInterface before a Task.")
     if has_artifact_draft(root):
         from ._experiment_draft import draft_catalog
         return draft_catalog(root, db)

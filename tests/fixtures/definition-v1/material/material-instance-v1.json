@@ -1,0 +1,15 @@
+{
+  "$schema": "https://optpilot.io/schemas/definition-v1.schema.json",
+  "kind": "TaskInstance",
+  "spec": {
+    "task": "material-task/v1",
+    "parameters": {
+      "target": 95
+    },
+    "background": {
+      "prepare": [],
+      "checks": [],
+      "programs": {}
+    }
+  }
+}
