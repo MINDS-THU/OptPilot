@@ -11,6 +11,8 @@ OptPilot Desktop 把项目文件、助手对话和评测结果放在同一个本
 
 当前发布的 Desktop 版本为 **0.2.0**。以下文件名对应此版本；平台相关变化以发行说明为准。
 
+[预览 Desktop 0.3.0 计划内置的三个仿真场景](../scenes/index.mdx)。
+
 | 平台 | 0.2.0 安装包 | 下载大小 | 安装方式 |
 | --- | --- | ---: | --- |
 | macOS，Apple 芯片 | `OptPilot-0.2.0-macOS-arm64.dmg` | 468.5 MiB | 打开磁盘映像，将 OptPilot 拖入 Applications。 |
@@ -69,6 +71,8 @@ Get-FileHash .\OptPilot-0.2.0-Windows-x64.exe -Algorithm SHA256
 
 ## 签名状态与首次启动
 
+计划正式发布的 Desktop 0.3.0 将明确标注**无发行签名**。macOS 应用仅使用临时签名（ad hoc），没有 Developer ID 发行签名，也未经过 Apple 公证。Windows 应用及安装包均无 Authenticode 签名。系统可能提示风险或阻止安装。
+
 macOS 0.2.0 安装包使用 **ad hoc 签名**，尚未完成 Apple 公证。若 macOS 阻止打开已校验且你决定信任的应用，请参照 [Apple 的打开应用说明](https://support.apple.com/en-us/102445#openanyway)。不要全局关闭 Gatekeeper。
 
 Windows 0.2.0 安装包**尚未签名**，因此系统可能显示未知发布者或信誉提示。决定继续安装前，请核对发行来源和文件哈希。
@@ -79,7 +83,9 @@ Desktop 自带托管 Python 及 Asteria 工厂示例所需依赖。该示例在�
 
 0.2.0 界面为中文。**中英文切换功能仍在开发中**，当前安装包尚不包含此功能。网站已提供中英文指南。
 
-Core 源码以 [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) 许可公开。Desktop 是在私有仓库中开发的闭源客户端。Core 许可和随附第三方声明适用于各自组件，不适用于 Desktop 客户端源码。
+Core 源码以 [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) 许可公开。Desktop 源码仓库保持私有。
+
+计划发布的 Desktop 0.3.0 系列中，随附 `LICENSE-DESKTOP.txt` 的 OptPilot 自有客户端二进制文件采用 [Apache 2.0 许可](https://www.apache.org/licenses/LICENSE-2.0)。你可以免费商用，并按许可条款修改和再分发。第三方组件和随附参考资料适用各自的条款。旧版本仍适用原有条款。
 
 ## 查找和备份数据
 

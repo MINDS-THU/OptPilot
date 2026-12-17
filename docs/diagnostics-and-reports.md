@@ -10,7 +10,7 @@ optpilot doctor --project ./my-experiment
 optpilot doctor --project ./my-experiment --json > diagnostics.json
 ```
 
-By default, `doctor` checks Python and required package versions, SQLite JSON support, existing store integrity and schema compatibility. With `--project`, it checks whether the manifest exists and asks the operating system about write access. It reports whether Docker, Harbor and SSH commands are on `PATH`; it does not contact those services or test authentication.
+By default, `doctor` checks Python and required package versions, SQLite JSON support, existing store integrity and schema compatibility. With `--project`, it recognizes the definition-v1 project marker or the manifest of an existing experiment, checks the project ledger and asks the operating system about write access. It reports whether Docker, Harbor and SSH commands are on `PATH` without contacting those services or testing authentication.
 
 An absent store is normal before the first experiment. An older compatible store produces a warning: the next normal use will back it up and upgrade it. An incompatible or newer store produces an error. Exit status is `0` when no errors are found and `1` otherwise; informational messages and warnings alone do not fail the check.
 

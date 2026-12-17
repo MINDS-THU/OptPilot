@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "optpilot"
-version = "0.2.0"
+version = "0.3.0"
 description = "Versioned experiments for evaluating and improving candidate solutions"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -82,6 +82,7 @@ packages = [
   "optpilot.realm.migrations",
   "optpilot.schemas",
   "optpilot.schemas.defs",
+  "optpilot.sdk",
 ]
 
 [tool.setuptools.package-data]
@@ -94,6 +95,9 @@ target-version = "py310"
 line-length = 110
 # Gate the active runtime first; retained controllers have a separate migration backlog.
 include = [
+  "src/optpilot/definition*.py", "src/optpilot/_definition*.py",
+  "src/optpilot/evaluation*.py", "src/optpilot/_evaluation*.py",
+  "src/optpilot/sdk/*.py",
   "src/optpilot/cli.py", "src/optpilot/experiment*.py", "src/optpilot/_experiment*.py",
   "src/optpilot/starter.py", "src/optpilot/diagnostics.py", "src/optpilot/comparison_report.py",
   "src/optpilot/_comparison_analysis.py", "src/optpilot/_content_identity.py", "src/optpilot/optuna_generator.py",

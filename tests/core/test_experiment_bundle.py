@@ -18,7 +18,7 @@ from optpilot.comparison_report import comparison, html_report
 from optpilot.external_results import import_report
 from optpilot._experiment_store import database, transaction, put_trial_replay
 from optpilot.cli import main
-from optpilot.starter import demo, initialize
+from optpilot.starter import demo, initialize_demo as initialize
 from optpilot.realm.refs import request_digest
 
 

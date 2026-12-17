@@ -1,0 +1,39 @@
+---
+title: Simulation scenes
+description: Explore OptPilot Desktop's wafer fab, automated chemistry lab and three-floor machining and assembly plant simulations.
+---
+
+import SceneShowcase, {AsteriaMachining} from '@site/src/components/SceneShowcase';
+
+The OptPilot Desktop 0.3.0 candidate includes three example projects. Each starts with a saved conversation, a project graph and evaluation reports. The images show the simulated environments. Select an image to see it full size. For the currently published installer, see the [download guide](../demo/index.mdx).
+
+<SceneShowcase fullSize headingLevel="h2" />
+
+## What to look for
+
+| Scene | Decision | Evidence |
+| --- | --- | --- |
+| Wafer Fab | Choose which waiting lot to dispatch to a lithography tool. | Lot movement, queue delays, tool setup and completion times. |
+| Automated Chemistry Lab | Reserve an instrument slot and coordinate the sample handoff. | Transport and handoff phases, instrument occupancy and completed readouts. |
+| Three-floor Machining & Assembly Plant (Asteria) | Assign work to mobile vehicles and coordinate transport across floors. | Job queues, vehicle movements, lift trips and shipments. |
+
+For example, in one hour of simulated factory operations with the same order list and random seed, Asteria’s urgency-first policy shipped 11 batches on time and its balanced policy shipped 16. Open both reports to see which jobs and trips account for the difference. These counts describe that simulated comparison.
+
+## Open an example in the candidate client
+
+1. From **Home**, open **Project Library**. Find a built-in scene and choose **Create editable copy**.
+2. Select **Preview interface** in the project toolbar. This opens the **Simulation preview**. You can play the demonstration or move to a different observation without launching an evaluation.
+3. Return to the **Project graph** and open an evaluation node. Read the report, then choose **Replay in 3D** to see the saved trace for the selected measurement. Use **Add comparison** to put a compatible measurement next to it.
+4. Open the saved conversation to see how the task, candidate and metric were chosen. In the graph, follow the connections from the evaluation to the versions it used.
+
+The candidate includes 12 saved reports for Wafer Fab, 17 for the lab and 13 for Asteria. Preview and replay use the bundled viewer. You can inspect all three without connecting an assistant, creating an API key or starting an evaluation. If you want to change the setup and test it, create a separate run from **Set up simulation evaluation**. Check the run setup for the runtime and project requirements.
+
+The three previews follow the Desktop language setting. You can switch between English and Simplified Chinese in **Settings**. The preview reloads in the selected language.
+
+## Asteria manufacturing floor
+
+Asteria's manufacturing level combines enclosed CNC machining, roller conveyors and fenced robot workcells. The equipment was modeled in Blender from industrial references. The original simulation supplies the job and vehicle states shown in the viewer.
+
+<AsteriaMachining />
+
+To run an experiment in Python, follow the [Core quickstart](../start.mdx). The [Asteria case study](https://minds-thu.github.io/OptPilot/reference/case-study-asteria/) covers a separate headless dispatch comparison, with its own inputs and limitations.

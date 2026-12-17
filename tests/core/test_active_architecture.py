@@ -46,6 +46,9 @@ def reachable_modules(root=ROOT):
 
 
 class ActiveArchitectureTest(unittest.TestCase):
+    def test_retired_cli_is_absent_from_runtime_source(self):
+        self.assertFalse((ROOT / "_retired_cli.py").exists())
+
     def test_active_entry_points_do_not_reach_retained_controllers(self):
         reached = reachable_modules()
         self.assertGreater(len(reached), 20, "The import inventory must not pass without traversing the runtime")

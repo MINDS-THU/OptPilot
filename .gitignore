@@ -2,6 +2,8 @@ __pycache__/
 .DS_Store
 *.py[cod]
 *.egg-info/
+/MANIFEST
+/src/optpilot/**/*.py.orig
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/

@@ -10,11 +10,17 @@ English · [简体中文](https://github.com/MINDS-THU/OptPilot/blob/main/README
 
 [Website](https://minds-thu.github.io/OptPilot/) · [Documentation](https://minds-thu.github.io/OptPilot/reference/) · [Desktop downloads](https://github.com/MINDS-THU/OptPilot/releases/latest) · [Roadmap](https://github.com/MINDS-THU/OptPilot/blob/main/ROADMAP.md)
 
-OptPilot Core is a Python library and CLI for iterative optimization. Define candidates, evaluation cases and metrics; freeze their versions before execution; inspect measurements, failures and evidence afterward. Compare programs, policies or parameter settings, including candidates proposed by an AI assistant.
+OptPilot Core is a Python library and CLI for iterative optimization. Choose candidates, evaluation cases and metrics. OptPilot freezes their versions before execution and records the measurements, failures and evidence. Compare programs, policies or parameter settings, including candidates proposed by an AI assistant.
 
-[![OptPilot Desktop project workspace and evaluation results](https://raw.githubusercontent.com/MINDS-THU/OptPilot/main/website/static/media/optpilot-desktop-demo-poster.webp)](https://minds-thu.github.io/OptPilot/)
+## Simulation scenes
 
-*Watch the captioned Desktop demo on the website. Desktop is distributed separately from the open-source Core.*
+Preview the three built-in scenes planned for Desktop 0.3.0.
+
+| Wafer Fab | Automated Chemistry Lab | Three-floor Machining & Assembly Plant |
+| :---: | :---: | :---: |
+| [![Lithography tools in the wafer fab](website/static/media/scenes/wafer-fab.webp)](website/static/media/scenes/wafer-fab.webp) | [![Robots and instruments in the automated lab](website/static/media/scenes/automated-lab.webp)](website/static/media/scenes/automated-lab.webp) | [![Multilevel Asteria factory cutaway](website/static/media/scenes/asteria-factory.webp)](website/static/media/scenes/asteria-factory.webp) |
+
+[Explore the simulation scenes](website/content/docs/scenes/index.mdx) · [Watch the Desktop demo](https://minds-thu.github.io/OptPilot/#walkthrough-title)
 
 ## Run your first experiment
 
@@ -27,7 +33,7 @@ uv sync
 uv run optpilot demo ./my-first-experiment
 ```
 
-**Release status:** `init`, `demo` and the new first-run guides describe the development checkout. They are not included in the currently published Core **0.2.0** package. For that release, use the [manual comparison workflow](https://github.com/MINDS-THU/OptPilot/blob/main/docs/getting-started.md#manual-workflow-for-core-020).
+`init` and `demo` are available in the development checkout. If you installed Core **0.2.0** from PyPI, use the installed CLI and matching example files to run the same comparison. [First experiment with Core 0.2.0](https://minds-thu.github.io/OptPilot/docs/start#core-020)
 
 The demo creates an editable project, reviews its inputs and runs 10 trials. Its summary reports:
 
@@ -45,11 +51,13 @@ Change a ranker in the project, then rerun the command to retain a new compariso
 | Use it for | Scripts, custom graders, repeatable experiments and integrations | A local workspace for project files, assistant conversations and result inspection |
 | Get it | [PyPI](https://pypi.org/project/optpilot/) or this checkout | [Release installers](https://github.com/MINDS-THU/OptPilot/releases/latest) |
 | Platforms | Python 3.10+; some runners have additional requirements | macOS Apple Silicon, Windows x64, Linux x64 |
-| Source and license | Public; [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) | Closed-source client in a private repository; Core's Apache license does not cover Desktop |
+| Source and license | Public source under [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) | Private source repository. See binary license below. |
 
 Install the released Core CLI in a Python virtual environment with `python -m pip install "optpilot==0.2.0"`. See [installation](https://github.com/MINDS-THU/OptPilot/blob/main/docs/installation.md) for checkout and runner requirements.
 
-Desktop 0.2.0 includes a managed Python runtime. The [download guide](https://minds-thu.github.io/OptPilot/docs/demo) explains signing status and checksums. English/Chinese switching is in development and is not in the 0.2.0 installer. Bundled component notices apply to those components; they do not grant a license to Desktop source.
+Desktop 0.2.0 includes a managed Python runtime. The [download guide](https://minds-thu.github.io/OptPilot/docs/demo) explains signing status and checksums. English/Chinese switching is in development and is not in the 0.2.0 installer.
+
+For the upcoming Desktop 0.3.0 series, [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) covers OptPilot’s own client binaries distributed with `LICENSE-DESKTOP.txt`. You can use them commercially at no charge, modify them and redistribute them under the license terms. Third-party components and bundled reference materials retain their own terms. Earlier releases keep their original terms.
 
 ## What you can inspect
 

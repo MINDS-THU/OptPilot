@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recorded queue</title>
+  <style>
+    :root { color-scheme: light dark; font: 15px system-ui, sans-serif; }
+    body { margin: 0; padding: clamp(18px, 4vw, 44px); background: Canvas; color: CanvasText; }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 { font-size: clamp(1.45rem, 5vw, 2rem); margin: 0 0 10px; }
+    p { margin: 0 0 18px; }
+    .timeline { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 24px 0; }
+    button { min-height: 36px; min-width: 76px; font: inherit; }
+    input { flex: 1; min-width: 112px; }
+    dl { margin: 0; }
+    dt { font-weight: 600; }
+    dd { margin: 4px 0 18px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    output { font-variant-numeric: tabular-nums; min-width: 3ch; }
+    .lot { width: 20px; height: 16px; border-radius: 3px; background: #c2761c; }
+    .served { background: #178779; }
+    #tick { font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 data-label="title">Recorded queue</h1>
+    <p id="message" role="status" data-label="loading">Loading saved queue events…</p>
+    <section id="playback" hidden>
+      <p id="tick" role="status"></p>
+      <dl>
+        <dt data-label="waitingJobs">Waiting jobs</dt>
+        <dd><output id="backlog"></output><span id="backlog-lots" aria-hidden="true"></span></dd>
+        <dt data-label="completedJobs">Completed jobs</dt>
+        <dd><output id="completed"></output><span id="completed-lots" aria-hidden="true"></span></dd>
+        <dt data-label="cumulativeWaiting">Cumulative waiting</dt>
+        <dd><output id="waiting"></output> <span data-label="waitingUnit">job-ticks</span></dd>
+      </dl>
+      <div class="timeline">
+        <button id="play" type="button" data-label="play">Play</button>
+        <button id="previous" type="button" data-label="previous">Previous</button>
+        <input id="position" type="range" min="0" value="0">
+        <button id="next" type="button" data-label="next">Next</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    const current = new URL(location.href);
+    const language = current.searchParams.get('lang') || navigator.language;
+    const chinese = /^zh(?:-|$)/i.test(language);
+    document.documentElement.lang = chinese ? 'zh-CN' : 'en';
+    const labels = chinese ? {
+      title: '队列回放', loading: '正在读取已保存的队列事件…', waitingJobs: '等待中的任务',
+      completedJobs: '已完成的任务', cumulativeWaiting: '累计等待量', waitingUnit: '任务·步',
+      play: '播放', pause: '暂停', previous: '上一步', next: '下一步',
+      playback: '队列事件回放', position: '已记录的事件',
+      event: (index, count) => `第 ${index} / ${count} 个事件`,
+      time: (time) => `仿真时间 ${time} 秒`,
+      empty: '这项试验没有保存队列事件。',
+      ready: '每一步显示评测运行时记录的队列状态。',
+      error: '无法读取已保存的队列事件。',
+    } : {
+      title: 'Recorded queue', loading: 'Loading saved queue events…', waitingJobs: 'Waiting jobs',
+      completedJobs: 'Completed jobs', cumulativeWaiting: 'Cumulative waiting', waitingUnit: 'job-ticks',
+      play: 'Play', pause: 'Pause', previous: 'Previous', next: 'Next',
+      playback: 'Queue event playback', position: 'Recorded event',
+      event: (index, count) => `Event ${index} of ${count}`,
+      time: (time) => `Simulation time ${time} s`,
+      empty: 'This measurement has no saved queue events.',
+      ready: 'Each step shows the queue state recorded during the evaluation.',
+      error: 'The recorded queue events could not be loaded.',
+    };
+    document.title = labels.title;
+    for (const element of document.querySelectorAll('[data-label]')) {
+      element.textContent = labels[element.dataset.label];
+    }
+    const byId = (id) => document.getElementById(id);
+    const metrics = ['completed', 'backlog', 'waiting'];
+    const play = byId('play');
+    const previous = byId('previous');
+    const next = byId('next');
+    const position = byId('position');
+    byId('playback').setAttribute('aria-label', labels.playback);
+    position.setAttribute('aria-label', labels.position);
+    let timer = null;
+    let events = [];
+    let step = 0;
+
+    function showLots(id, count, served) {
+      const lots = document.createDocumentFragment();
+      for (let n = 0; n < Math.min(count, 100); n++) {
+        const lot = document.createElement('span');
+        lot.className = served ? 'lot served' : 'lot';
+        lot.style.display = 'inline-block';
+        lot.style.marginInlineEnd = '4px';
+        lots.append(lot);
+      }
+      byId(id).replaceChildren(lots);
+    }
+
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      play.textContent = labels.play;
+    }
+
+    function show(index) {
+      step = index;
+      const { data, system_time: time } = events[step];
+      position.value = String(step);
+      const eventLabel = labels.event(step + 1, events.length);
+      position.setAttribute('aria-valuetext', eventLabel);
+      byId('tick').textContent = `${eventLabel} · ${labels.time(time)}`;
+      for (const metric of metrics) byId(metric).value = String(data[metric]);
+      showLots('backlog-lots', data.backlog, false);
+      showLots('completed-lots', data.completed, true);
+      previous.disabled = step === 0;
+      next.disabled = step === events.length - 1;
+      if (next.disabled) stop();
+    }
+
+    play.addEventListener('click', () => {
+      if (timer !== null) {
+        stop();
+        return;
+      }
+      if (step === events.length - 1) show(0);
+      play.textContent = labels.pause;
+      timer = setInterval(() => show(step + 1), 850);
+    });
+    previous.addEventListener('click', () => { stop(); show(step - 1); });
+    next.addEventListener('click', () => { stop(); show(step + 1); });
+    position.addEventListener('input', () => { stop(); show(Number(position.value)); });
+
+    async function load() {
+      const path = current.searchParams.get('playback');
+      if (!path || !path.startsWith('/')) throw new Error('Missing event records');
+      const source = new URL(path, current);
+      if (source.origin !== current.origin) throw new Error('Event records must come from this preview');
+      const response = await fetch(source);
+      if (!response.ok) throw new Error('Could not load event records');
+      const data = await response.json();
+      if (!Array.isArray(data.events)) throw new Error('Expected measurement events');
+      events = data.events.filter(event => event.name === 'queue_tick' && Number.isFinite(event.system_time) &&
+        event.data && metrics.every(key => Number.isSafeInteger(event.data[key]) && event.data[key] >= 0));
+      if (!events.length) {
+        byId('message').textContent = labels.empty;
+        return;
+      }
+      if (events.length !== data.events.length) throw new Error('Unexpected event records');
+      position.max = String(events.length - 1);
+      position.disabled = play.disabled = events.length < 2;
+      byId('message').textContent = labels.ready;
+      byId('playback').hidden = false;
+      show(0);
+    }
+
+    load().catch(() => {
+      byId('message').textContent = labels.error;
+    });
+    addEventListener('pagehide', stop);
+  </script>
+</body>
+</html>

@@ -20,6 +20,8 @@ The default site URL is `http://localhost:3000/OptPilot/`. Use
 
 - `src/pages/index.tsx` contains the homepage and its Desktop demo player.
 - `static/media/` contains the demo recording, poster and English and Chinese captions.
+- `static/media/scenes/` contains stills rendered by the example simulators. See [capture credits](SCENE-CAPTURES.md).
+- `content/docs/scenes/` describes what each simulation models and how to open the previews.
 - `content/docs/intro.mdx` and `src/components/OverviewPage/` explain the experiment model.
 - `content/docs/demo/` describes the Desktop client and links to public releases.
 - `content/docs/start.mdx` provides the first-run path; its Chinese counterpart lives under `i18n/zh-CN/docusaurus-plugin-content-docs/current/`.
@@ -52,10 +54,10 @@ uv run python scripts/check_site_links.py site --base-path /OptPilot/
 ```
 
 The browser smoke suite uses Chromium at desktop and mobile sizes. It covers
-both localized first-result/download routes, keyboard access, a failed demo
-playback with a direct-file fallback, locale switching on the current guide and
-the combined reference route. After building both sites and combining them into
-`site/` as CI does, run from `website/`:
+the scene gallery and full-size images in both languages, the first-result and
+download routes, keyboard access, failed demo playback with a direct-file
+fallback, language switching and the combined reference route. Build both sites
+and combine them into `site/` as CI does, then run the tests from `website/`.
 
 ```sh
 npx --no-install playwright install chromium

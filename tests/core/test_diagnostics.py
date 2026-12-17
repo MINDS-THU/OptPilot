@@ -15,6 +15,7 @@ from optpilot import diagnostics
 from optpilot._active_schemas import EXPERIMENT_SCHEMA
 from optpilot._database_migrations import open_database
 from optpilot.cli import main
+from optpilot.starter import initialize
 
 
 class DiagnosticsTest(unittest.TestCase):
@@ -49,6 +50,26 @@ class DiagnosticsTest(unittest.TestCase):
         before = list(self.root.iterdir())
         self.assertTrue(diagnostics.inspect(self.root)["ok"])
         self.assertEqual(list(self.root.iterdir()), before)
+
+    def test_cli_checks_initialized_definition_project_from_its_root(self):
+        project = initialize(self.root / "definitions project")
+        ledger = project / ".optpilot" / "experiments" / "experiments.sqlite3"
+        before = ledger.read_bytes()
+        output = StringIO()
+        with patch("optpilot.cli.Path.cwd", return_value=project), redirect_stdout(output):
+            self.assertEqual(main(["doctor", "--project", str(project), "--json"]), 0)
+        report = json.loads(output.getvalue())
+        self.assertTrue(report["ok"])
+        checks = {check["name"]: check for check in report["checks"]}
+        self.assertEqual(checks["project-definition"]["status"], "ok")
+        self.assertEqual(checks[EXPERIMENT_SCHEMA.name]["schemaVersion"], EXPERIMENT_SCHEMA.version)
+        self.assertEqual(ledger.read_bytes(), before)
+        self.assertFalse(list(ledger.parent.glob("*.backup-*")))
+
+        ledger.unlink()
+        checks = {check["name"]: check for check in diagnostics.inspect(project)["checks"]}
+        self.assertEqual(checks[EXPERIMENT_SCHEMA.name]["status"], "error")
+        self.assertFalse(ledger.exists())
 
     def test_legacy_database_warns_without_migration_or_backup(self):
         path = self.root / "legacy.sqlite3"

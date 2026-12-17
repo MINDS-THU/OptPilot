@@ -7,7 +7,7 @@ description: 选择 Desktop 或 Core，运行一次本地比较并检查证据�
 
 ## Core：运行离线示例
 
-以下命令适用于**开发分支**。当前发布的 Core 0.2.0 尚不包含 `init` 或 `demo`。
+下面的 `demo` 命令使用**开发版源码**。如果从 PyPI 安装了 Core 0.2.0，请按[已发布版本的步骤](#core-020)操作。
 
 安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)、Git 和 Python 3.10+，然后运行：
 
@@ -27,9 +27,55 @@ uv run optpilot demo ./my-first-experiment
 
 摘要会给出运行 ID 和查看证据的命令。对于问题 *how can I change files without changing the original?*，词频排序将目标文章排在第三位，BM25 将它排在第一位。每次试验都会保留这项差异的证据。
 
+要分享比较结果，执行示例输出中 `Report` 一行的命令。生成的 `comparison.html` 可离线打开。[报告选项（英文）](https://minds-thu.github.io/OptPilot/reference/diagnostics-and-reports/#share-a-recorded-comparison)
+
 修改 `my-first-experiment` 中的排序程序后，再次执行相同命令。此前的比较保留在该目录下的 `.optpilot/experiments` 中。这五个问题用于说明工作流程，不能作为一般检索质量的基准。
 
-使用已发布的 0.2.0 CLI 时，请参照[手动运行指南（英文）](https://minds-thu.github.io/OptPilot/reference/getting-started/#manual-workflow-for-core-020)。[技术指南（英文）](https://minds-thu.github.io/OptPilot/reference/getting-started/)分别解释了审阅和执行步骤。
+[技术指南（英文）](https://minds-thu.github.io/OptPilot/reference/getting-started/)分别解释了审阅和执行步骤。
+
+### 使用已发布的 Core 0.2.0 运行比较 {/* #core-020 */}
+
+需要 Git 和 Python 3.10 或更新版本。安装依赖和下载示例需要联网。如果已安装 Core 0.2.0，激活对应的 Python 环境后，直接从下载示例开始。
+
+在 macOS 或 Linux 上，创建并激活虚拟环境。
+
+```sh
+python3 -m venv optpilot-020
+source optpilot-020/bin/activate
+```
+
+在 Windows 的命令提示符中运行以下命令。
+
+```bat
+py -3 -m venv optpilot-020
+optpilot-020\Scripts\activate.bat
+```
+
+安装软件包，确认命令行工具显示的版本为 `0.2.0`。
+
+```sh
+python -m pip install "optpilot==0.2.0"
+optpilot --version
+```
+
+从对应的 Git 标签下载示例。在示例目录中验证项目清单，并审阅比较方案。
+
+```sh
+git clone --branch v0.2.0 --depth 1 https://github.com/MINDS-THU/OptPilot.git optpilot-v0.2.0
+cd optpilot-v0.2.0
+cd tests/fixtures/catalog/document_search
+optpilot validate optpilot.experiment.yaml
+optpilot experiment review --suite help-questions --candidate word-count --candidate bm25 --metric reciprocal_rank --direction maximize
+```
+
+审阅结果应包含 `"plannedTrials": 10`。复制其中以 `study-` 开头的完整 `id`，替换下面的 `REVIEW_ID`。第二条命令用运行 ID 重新打开已保存的结果。
+
+```sh
+optpilot experiment run --review REVIEW_ID --run-id first-search
+optpilot experiment detail first-search
+```
+
+结果应包含 `"state": "succeeded"` 和 `"completedTrials": 10`。`aggregates` 部分包含上表的汇总值。每次试验都会记录目标文章的排名，可以用排名解释该试验的得分。[查看完整结果解读（英文）](https://minds-thu.github.io/OptPilot/reference/getting-started/#explain-one-of-the-scores)
 
 ## Desktop：查看内置工厂示例
 
@@ -40,11 +86,11 @@ uv run optpilot demo ./my-first-experiment
 
 Desktop 0.2.0 自带托管 Python 和 Asteria 所需依赖。查看示例和运行仿真不需要模型账号。配置助手可能需要服务商凭据，并产生相应费用。
 
-Desktop 0.2.0 的界面为中文。中英文切换功能仍在开发中，将随之后的安装包提供。网站的语言选择器仅切换网站指南，两者相互独立。
+Desktop 0.2.0 安装包使用中文界面。在开发版中，打开 **设置 → 界面语言**，即可选择 **English** 或 **简体中文**。网站的语言选择器只切换网站指南。
 
 ## 遇到问题时
 
-- **找不到 `demo` 命令：** 在开发分支根目录使用 `uv run`，或按 0.2.0 手动流程操作。
+- **找不到 `demo` 命令：** 在开发分支根目录使用 `uv run`，或按[已发布版本的步骤](#core-020)操作。
 - **`init` 提示目录非空：** 选择新的空目录。重复运行已有示例时使用 `demo`。
 - **系统阻止打开安装包：** 校验下载文件，阅读[平台签名说明](./demo/index.mdx)，不要全局关闭系统保护。
 - **试验失败或缺少评分：** 比较均值前，先检查试验错误及有效试验数量。

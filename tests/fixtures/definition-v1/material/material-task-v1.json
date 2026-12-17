@@ -1,0 +1,173 @@
+{
+  "$schema": "https://optpilot.io/schemas/definition-v1.schema.json",
+  "kind": "Task",
+  "spec": {
+    "environment_interface": "material-interface/v1",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "decisions": {
+      "recipe": {
+        "operations": [
+          "synthesize_and_measure"
+        ],
+        "arguments_scope": {
+          "source": {
+            "class": "Directory",
+            "ref": "material-functions/v1"
+          },
+          "command": [
+            "python",
+            "functions.py",
+            "allow_recipe"
+          ]
+        },
+        "value_schema": {
+          "type": "object",
+          "properties": {
+            "ratio_a": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "temperature": {
+              "type": "number",
+              "minimum": 600,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "ratio_a",
+            "temperature"
+          ],
+          "additionalProperties": false
+        },
+        "call_mode": "proactive",
+        "observe": {
+          "sources": {},
+          "project": {
+            "source": {
+              "class": "Directory",
+              "ref": "material-functions/v1"
+            },
+            "command": [
+              "python",
+              "functions.py",
+              "project_null"
+            ]
+          },
+          "schema": {
+            "type": "null"
+          },
+          "delivery": "continuous"
+        }
+      }
+    },
+    "context": {
+      "sources": {},
+      "project": {
+        "source": {
+          "class": "Directory",
+          "ref": "material-functions/v1"
+        },
+        "command": [
+          "python",
+          "functions.py",
+          "project_null"
+        ]
+      },
+      "schema": {
+        "type": "null"
+      }
+    },
+    "score": {
+      "sources": {
+        "calls": {
+          "kind": "calls",
+          "name": "synthesize_and_measure",
+          "take": "history",
+          "window": "measurement",
+          "origin": "measurement"
+        },
+        "target": {
+          "kind": "parameters",
+          "pointer": "/target"
+        }
+      },
+      "compute": {
+        "source": {
+          "class": "Directory",
+          "ref": "material-functions/v1"
+        },
+        "command": [
+          "python",
+          "functions.py",
+          "score"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "strength": {
+            "type": "number"
+          },
+          "gap": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "strength",
+          "gap"
+        ],
+        "additionalProperties": false
+      },
+      "interpretation": {
+        "objectives": {
+          "/strength": "maximize"
+        },
+        "constraints": [
+          "/gap"
+        ]
+      }
+    },
+    "stop": {
+      "sources": {
+        "calls": {
+          "kind": "calls",
+          "name": "synthesize_and_measure",
+          "take": "history",
+          "window": "measurement",
+          "origin": "measurement"
+        }
+      },
+      "compute": {
+        "source": {
+          "class": "Directory",
+          "ref": "material-functions/v1"
+        },
+        "command": [
+          "python",
+          "functions.py",
+          "stop"
+        ]
+      },
+      "schedule": {
+        "on": [
+          {
+            "kind": "call",
+            "name": "synthesize_and_measure"
+          }
+        ]
+      }
+    }
+  }
+}

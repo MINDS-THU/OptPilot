@@ -84,9 +84,14 @@ def _normalized_sql(sql: str) -> tuple[str, ...]:
     return tuple(tokens[:-1] if tokens and tokens[-1] == ";" else tokens)
 
 
+_cached_sql_tokens = lru_cache(maxsize=512)(_normalized_sql)
+
+
 def _objects(db: sqlite3.Connection) -> dict[str, tuple[str, tuple[str, ...]]]:
+    # Read the current DDL on every open. Only reuse tokenization of the
+    # same SQL text. Large extension definitions bypass the process cache.
     return {
-        name: (kind, _normalized_sql(sql))
+        name: (kind, _cached_sql_tokens(sql) if len(sql) <= 8192 else _normalized_sql(sql))
         for name, kind, sql in db.execute(
             "SELECT name, type, sql FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' AND sql IS NOT NULL"
         )
@@ -138,7 +143,7 @@ def _validate_schema_snapshot(db: sqlite3.Connection, schema: DatabaseSchema) ->
         expected = _expected(schema, schema.legacy_version)
         required = schema.required_legacy_tables
     else:
-        if objects.get(_HISTORY) != ("table", _normalized_sql(_HISTORY_SQL)):
+        if objects.get(_HISTORY) != ("table", _cached_sql_tokens(_HISTORY_SQL)):
             raise DatabaseSchemaError(f"The {schema.name} database is missing valid migration metadata.")
         rows = [
             tuple(row)
@@ -245,12 +250,24 @@ def _migrate(db: sqlite3.Connection, path: Path, schema: DatabaseSchema) -> None
 
 
 def open_database(
-    path: Path, schema: DatabaseSchema, *, wal: bool = False, timeout: float = 30
+    path: Path,
+    schema: DatabaseSchema,
+    *,
+    wal: bool = False,
+    timeout: float = 30,
+    read_only_application_id: int | None = None,
 ) -> sqlite3.Connection:
     """Open, validate and atomically upgrade a database; the caller owns close."""
     db = sqlite3.connect(path, timeout=timeout)
     db.row_factory = sqlite3.Row
     try:
+        if (
+            read_only_application_id is not None
+            and db.execute("PRAGMA application_id").fetchone()[0] == read_only_application_id
+        ):
+            raise DatabaseSchemaError(
+                "This is an isolated Evaluation archive. Use the read-only ledger archive API."
+            )
         db.execute("PRAGMA foreign_keys=ON")
         _migrate(db, path, schema)
         # Journal mode changes happen only after compatibility and backup checks.

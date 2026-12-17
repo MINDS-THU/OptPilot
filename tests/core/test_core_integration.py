@@ -24,7 +24,7 @@ from optpilot.candidate_materialization import (
     FileCandidateManifestValidator,
     WorkspaceBundleMaterializer,
 )
-from optpilot._retired_cli import build_parser, main as cli_main
+from _retained_cli_fixture import build_parser, main as cli_main
 from optpilot.candidate_staging import CandidateBundleStager, stage_candidate_file
 from optpilot.config import compile_authoring_config
 from optpilot.evidence import EvidenceView
@@ -1402,14 +1402,22 @@ class CoreIntegrationTest(unittest.TestCase):
         self.assertIn(("method", "tune-dispatch-weights"), entry_ids)
 
     def test_core_package_roots_expand_catalog_folder_to_packages(self) -> None:
-        repo_root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as directory:
+            repo_root = Path(directory).resolve()
+            catalog = repo_root / "catalog"
+            first = catalog / "alpha_package"
+            second = catalog / "beta_package"
+            (second / "methods").mkdir(parents=True)
+            (first / "environments").mkdir(parents=True)
+            (catalog / "notes").mkdir()
+            test_package = repo_root / "test_catalog" / "example_package"
+            (test_package / "environments").mkdir(parents=True)
 
-        roots = expand_package_roots([repo_root / "catalog"])
+            roots = expand_package_roots([catalog])
 
-        self.assertEqual(roots, [repo_root / "catalog" / "asteria_factory"])
-        # test_catalog/ is deliberately not a default root: it holds test-only
-        # fixtures that must never be offered to users.
-        self.assertNotIn(repo_root / "test_catalog" / "example_package", roots)
+            self.assertEqual(roots, [first, second])
+            # A sibling test_catalog is not part of the requested catalog.
+            self.assertNotIn(test_package, roots)
 
     def test_cli_package_validate_json_output(self) -> None:
         repo_root = Path(__file__).resolve().parents[2]

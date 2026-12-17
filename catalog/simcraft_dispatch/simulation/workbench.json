@@ -1,0 +1,7 @@
+{
+  "name": "Two-lane packing cell",
+  "entrypoint": "model:build",
+  "duration": 120,
+  "frame_dt": 10,
+  "view": null
+}

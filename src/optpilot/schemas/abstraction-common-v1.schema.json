@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://optpilot.io/schemas/abstraction-common-v1.schema.json",
+  "title": "OptPilot abstraction v1 shared definitions",
+  "description": "Shared authored contracts from docs/design/abstraction/article.md. Referenced content, embedded schemas, source permissions and finite numbers also require semantic validation.",
+  "$defs": {
+    "JSONValue": {
+      "description": "A JSON value. Numeric values must also pass the runtime finite-number check.",
+      "type": ["null", "boolean", "number", "string", "array", "object"],
+      "items": {"$ref": "#/$defs/JSONValue"},
+      "additionalProperties": {"$ref": "#/$defs/JSONValue"}
+    },
+    "JSONSchema": {
+      "description": "An embedded JSON Schema 2020-12 definition; its schema keywords are validated separately.",
+      "type": ["object", "boolean"]
+    },
+    "JSONPointer": {
+      "description": "A JSON Pointer, including the empty pointer for the whole value. Tildes must be escaped as ~0 or ~1.",
+      "type": "string",
+      "pattern": "^(?:/(?:[^~]|~[01])*)?(?![\\s\\S])"
+    },
+    "VersionRef": {
+      "description": "A nonempty immutable version reference. The version store verifies the referenced object type and fixed content.",
+      "type": "string",
+      "minLength": 1
+    },
+    "FileRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "ref"],
+      "properties": {
+        "class": {"const": "File"},
+        "ref": {"type": "string", "minLength": 1}
+      }
+    },
+    "DirectoryRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "ref"],
+      "properties": {
+        "class": {"const": "Directory"},
+        "ref": {"type": "string", "minLength": 1}
+      }
+    },
+    "ProgramRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "command", "options_schema"],
+      "properties": {
+        "source": {"$ref": "#/$defs/DirectoryRef"},
+        "command": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "options_schema": {"$ref": "#/$defs/JSONSchema"}
+      }
+    },
+    "FunctionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "command"],
+      "properties": {
+        "source": {"$ref": "#/$defs/DirectoryRef"},
+        "command": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      }
+    },
+    "Boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position", "wall_time", "system_time"],
+      "properties": {
+        "position": {"type": "integer", "minimum": 0},
+        "wall_time": {"type": "number"},
+        "system_time": {"type": ["number", "null"]}
+      }
+    },
+    "BackendBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["adapter", "config", "credentials"],
+      "properties": {
+        "adapter": {"$ref": "#/$defs/ProgramRef"},
+        "config": {"$ref": "#/$defs/JSONValue"},
+        "credentials": {"type": "object", "additionalProperties": {"type": "string"}}
+      }
+    },
+    "Sources": {
+      "description": "Source selections keyed by input alias. Empty sources are valid. Context-specific source permissions and window availability are validated separately.",
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/Source"}
+    },
+    "Source": {
+      "oneOf": [
+        {"$ref": "#/$defs/SingleValueSource"},
+        {"$ref": "#/$defs/EventSource"},
+        {"$ref": "#/$defs/CallSource"}
+      ]
+    },
+    "SingleValueSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["parameters", "request", "feedback"]},
+        "pointer": {"$ref": "#/$defs/JSONPointer", "default": ""},
+        "missing": {"enum": ["error", "pass"], "default": "error"}
+      }
+    },
+    "EventSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "take", "window"],
+      "properties": {
+        "kind": {"const": "events"},
+        "name": {"type": "string"},
+        "take": {"enum": ["latest", "history"]},
+        "window": {"enum": ["system", "measurement", "interval"]},
+        "missing": {"enum": ["error", "pass"], "default": "error"}
+      }
+    },
+    "CallSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "take", "window"],
+      "properties": {
+        "kind": {"const": "calls"},
+        "name": {"type": "string"},
+        "take": {"enum": ["latest", "history"]},
+        "window": {"enum": ["system", "measurement", "interval"]},
+        "origin": {"enum": ["measurement", "system"], "default": "measurement"},
+        "missing": {"enum": ["error", "pass"], "default": "error"}
+      }
+    },
+    "Projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "project", "schema"],
+      "properties": {
+        "sources": {"$ref": "#/$defs/Sources"},
+        "project": {"$ref": "#/$defs/FunctionRef"},
+        "schema": {"$ref": "#/$defs/JSONSchema"}
+      }
+    },
+    "Observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "project", "schema"],
+      "properties": {
+        "sources": {"$ref": "#/$defs/Sources"},
+        "project": {"$ref": "#/$defs/FunctionRef"},
+        "schema": {"$ref": "#/$defs/JSONSchema"},
+        "delivery": {"enum": ["on_request", "continuous"], "default": "on_request"}
+      }
+    },
+    "Schedule": {
+      "description": "At least one effective trigger is required; false flags and an empty on array do not schedule a calculation.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "on": {"type": "array", "items": {"$ref": "#/$defs/Trigger"}, "default": []},
+        "every": {"$ref": "#/$defs/PeriodicTrigger"},
+        "at_start": {"type": "boolean", "default": false},
+        "at_end": {"type": "boolean", "default": false}
+      },
+      "anyOf": [
+        {"required": ["on"], "properties": {"on": {"minItems": 1}}},
+        {"required": ["every"]},
+        {"required": ["at_start"], "properties": {"at_start": {"const": true}}},
+        {"required": ["at_end"], "properties": {"at_end": {"const": true}}}
+      ]
+    },
+    "PeriodicTrigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clock", "seconds"],
+      "properties": {
+        "clock": {"enum": ["system", "wall"]},
+        "seconds": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "Trigger": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "name"],
+          "properties": {
+            "kind": {"enum": ["event", "request"]},
+            "name": {"type": "string"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "name"],
+          "properties": {
+            "kind": {"const": "call"},
+            "name": {"type": "string"},
+            "origin": {"enum": ["measurement", "system"], "default": "measurement"}
+          }
+        }
+      ]
+    },
+    "Score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "compute", "schema", "interpretation"],
+      "properties": {
+        "sources": {"$ref": "#/$defs/Sources"},
+        "compute": {"$ref": "#/$defs/FunctionRef"},
+        "schema": {"$ref": "#/$defs/JSONSchema"},
+        "interpretation": {"$ref": "#/$defs/ScoreInterpretation"}
+      }
+    },
+    "ScoreInterpretation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectives", "constraints"],
+      "properties": {
+        "objectives": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/JSONPointer"},
+          "additionalProperties": {"enum": ["minimize", "maximize"]}
+        },
+        "constraints": {"type": "array", "items": {"$ref": "#/$defs/JSONPointer"}}
+      }
+    },
+    "Reward": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "compute", "schema", "schedule", "recipients"],
+      "properties": {
+        "sources": {"$ref": "#/$defs/Sources"},
+        "compute": {"$ref": "#/$defs/FunctionRef"},
+        "schema": {"$ref": "#/$defs/JSONSchema"},
+        "schedule": {"$ref": "#/$defs/Schedule"},
+        "recipients": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}}
+      }
+    },
+    "Stop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "compute", "schedule"],
+      "properties": {
+        "sources": {"$ref": "#/$defs/Sources"},
+        "compute": {
+          "oneOf": [
+            {"$ref": "#/$defs/FunctionRef"},
+            {"$ref": "#/$defs/SystemClockThreshold"}
+          ]
+        },
+        "schedule": {"$ref": "#/$defs/StopSchedule"}
+      },
+      "if": {"properties": {"compute": {"$ref": "#/$defs/SystemClockThreshold"}}},
+      "then": {
+        "properties": {
+          "sources": {
+            "required": ["seconds"],
+            "additionalProperties": false,
+            "properties": {
+              "seconds": {
+                "type": "object",
+                "required": ["kind"],
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {"const": "parameters"},
+                  "pointer": {"$ref": "#/$defs/JSONPointer"}
+                }
+              }
+            }
+          },
+          "schedule": {"const": {"every": {"clock": "system", "seconds": 1}}}
+        }
+      }
+    },
+    "SystemClockThreshold": {
+      "type": "object",
+      "required": ["kind", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"const": "elapsed_system_time_at_least"},
+        "version": {"const": 1}
+      }
+    },
+    "StopSchedule": {
+      "allOf": [
+        {"$ref": "#/$defs/Schedule"},
+        {"properties": {"at_end": {"const": false}}}
+      ]
+    }
+  }
+}

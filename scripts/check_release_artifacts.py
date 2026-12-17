@@ -35,6 +35,7 @@ CORE_FORBIDDEN_SDIST_PREFIXES = (
     "tests/",
     "test_catalog/",
     "workspace/",
+    "src/optpilot/_retired_cli.py",
     *RESEARCH_SCRATCH_PREFIXES,
 )
 
@@ -43,18 +44,131 @@ CORE_FORBIDDEN_WHEEL_PREFIXES = (
     "optpilot/assistant_assets/",
     "optpilot/docs_assets/",
     "optpilot_examples/",
+    "optpilot/_retired_cli.py",
     *RESEARCH_SCRATCH_PREFIXES,
 )
 
+# Require critical entry points even if a release checkout itself omits them.
+# The distribution check below also discovers every Python module present.
 CORE_REQUIRED_WHEEL_ENTRIES = {
     "optpilot/__init__.py",
     "optpilot/__main__.py",
     "optpilot/cli.py",
+    "optpilot/definition_cli.py",
+    "optpilot/definition_validation.py",
+    "optpilot/definition_resources.py",
+    "optpilot/definition_store.py",
+    "optpilot/definition_bundle.py",
+    "optpilot/legacy_candidate_conversion.py",
+    "optpilot/evaluation_archive.py",
+    "optpilot/evaluation_report_bundle.py",
+    "optpilot/evaluation_runtime_bundle.py",
+    "optpilot/evaluation_runtime_shards.py",
+    "optpilot/evaluation_ledger_archive.py",
+    "optpilot/_evaluation_ledger_archive_source.py",
+    "optpilot/_evaluation_ledger_archive_snapshot.py",
+    "optpilot/_evaluation_runtime_archive_source.py",
+    "optpilot/_definition_semantics.py",
+    "optpilot/_evaluation_schema.py",
+    "optpilot/_evaluation_store.py",
+    "optpilot/_evaluation_requests.py",
+    "optpilot/_evaluation_records.py",
+    "optpilot/_evaluation_computations.py",
+    "optpilot/_evaluation_measurements.py",
+    "optpilot/_evaluation_executions.py",
+    "optpilot/_evaluation_results.py",
+    "optpilot/_evaluation_calls.py",
+    "optpilot/_evaluation_call_updates.py",
+    "optpilot/_evaluation_sources.py",
+    "optpilot/function_runtime.py",
+    "optpilot/adapter_runtime.py",
+    "optpilot/_adapter_transport_contracts.py",
+    "optpilot/_native_docker_engine.py",
+    "optpilot/docker_execution_backend.py",
+    "optpilot/_docker_execution_contract.py",
+    "optpilot/_docker_execution_journal.py",
+    "optpilot/_docker_execution_resources.py",
+    "optpilot/_docker_execution_worker.py",
+    "optpilot/sdk/__init__.py",
+    "optpilot/sdk/protocol.py",
+    "optpilot/sdk/journal.py",
+    "optpilot/evaluation_ledger.py",
+    "optpilot/evaluation_preflight.py",
+    "optpilot/local_evaluation.py",
+    "optpilot/_local_interaction.py",
+    "optpilot/evaluation_queries.py",
+    "optpilot/_evaluation_activity_queries.py",
+    "optpilot/evaluation_simulation.py",
     "optpilot/authoring/contract.json",
     "optpilot/authoring/optpilot-evaluation/SKILL.md",
     "optpilot/config.py",
     "optpilot/runner.py",
     "optpilot/realm/__init__.py",
+    # Isolated Generator and its budget ledger.
+    "optpilot/_candidate_artifact_capture.py",
+    "optpilot/_evaluation_budget_reservations.py",
+    "optpilot/_evaluation_candidate_selection.py",
+    "optpilot/_evaluation_trial_completion.py",
+    "optpilot/_evaluation_trials.py",
+    "optpilot/_evaluation_usage_allocations.py",
+    "optpilot/_evaluation_wall_time.py",
+    # Clock and supervision modules are loaded in workers and during recovery.
+    "optpilot/_batch_execution.py",
+    "optpilot/_candidate_guardian.py",
+    "optpilot/_docker_execution_clock.py",
+    "optpilot/_docker_execution_host_guard.py",
+    "optpilot/_docker_execution_procedure.py",
+    "optpilot/_docker_execution_procedure_host.py",
+    "optpilot/_docker_execution_supervisor.py",
+    "optpilot/_docker_execution_watchdog.py",
+    "optpilot/_evaluation_execution_deadlines.py",
+    "optpilot/_generator_execution.py",
+    "optpilot/_generator_services.py",
+    "optpilot/_interaction_runner.py",
+    "optpilot/_procedure_broker.py",
+    "optpilot/_procedure_contract.py",
+    "optpilot/_procedure_store.py",
+    "optpilot/procedure_runtime.py",
+    "optpilot/procedure_services.py",
+    # Guarded batch startup and settlement can run in separate processes.
+    # The adapter loads the bridge by filename, outside normal import discovery.
+    "optpilot/_guarded_batch_adapter.py",
+    "optpilot/_guarded_settlement.py",
+    "optpilot/_batch_adapter_guarded.py",
+    "optpilot/_batch_adapter_guarded_bridge.py",
+    "optpilot/_batch_adapter_host.py",
+    "optpilot/batch_adapter_runtime.py",
+    "optpilot/_batch_runner.py",
+    "optpilot/_batch_measurements.py",
+    "optpilot/_batch_services.py",
+    "optpilot/_batch_support.py",
+    "optpilot/_batch_coordinator.py",
+    "optpilot/_active_schemas.py",
+    "optpilot/_background_preparation.py",
+    "optpilot/_content_identity.py",
+    "optpilot/_evaluation_lifecycle.py",
+    "optpilot/_execution_use_runtime.py",
+    "optpilot/_experiment_store.py",
+    "optpilot/_tool_execution.py",
+    "optpilot/_tool_services.py",
+    "optpilot/schema_validation.py",
+    # SimCraft import, external control and shared service. A base installation
+    # can load Core without exercising these lazy imports or installing SimCraft.
+    "optpilot/_batch_adapter_host_rpc.py",
+    "optpilot/_callback_adapter_host.py",
+    "optpilot/_callback_receipts.py",
+    "optpilot/_simcraft_callback.py",
+    "optpilot/_simcraft_project.py",
+    "optpilot/callback_adapter_runtime.py",
+    "optpilot/schemas/abstraction-common-v1.schema.json",
+    "optpilot/schemas/definition-v1.schema.json",
+    "optpilot/schemas/directory-manifest-v1.schema.json",
+    "optpilot/sdk/_batch_store.py",
+    "optpilot/sdk/_callback_store.py",
+    "optpilot/sdk/batch_adapter.py",
+    "optpilot/sdk/callback_adapter.py",
+    "optpilot/simcraft.py",
+    "optpilot/simcraft_service.py",
 }
 
 CORE_REQUIRED_SDIST_ENTRIES = {
@@ -62,13 +176,7 @@ CORE_REQUIRED_SDIST_ENTRIES = {
     "MANIFEST.in",
     "README.md",
     "pyproject.toml",
-    "src/optpilot/__init__.py",
-    "src/optpilot/cli.py",
-    "src/optpilot/authoring/contract.json",
-    "src/optpilot/authoring/optpilot-evaluation/SKILL.md",
-    "src/optpilot/config.py",
-    "src/optpilot/runner.py",
-    "src/optpilot/realm/__init__.py",
+    *(f"src/{entry}" for entry in CORE_REQUIRED_WHEEL_ENTRIES),
 }
 
 
@@ -168,6 +276,7 @@ def _check_core_artifacts(dist_dir: Path, root: Path, version: str) -> list[str]
     expected_wheel = set(CORE_REQUIRED_WHEEL_ENTRIES)
     expected_sdist = set(CORE_REQUIRED_SDIST_ENTRIES)
     for source_root, wheel_prefix, sdist_prefix, suffix in (
+        (root / "src" / "optpilot", "optpilot", "src/optpilot", ".py"),
         (
             root / "src" / "optpilot" / "schemas",
             "optpilot/schemas",
@@ -182,6 +291,8 @@ def _check_core_artifacts(dist_dir: Path, root: Path, version: str) -> list[str]
         ),
     ):
         for source in source_root.rglob(f"*{suffix}"):
+            if not source.is_file() or "__pycache__" in source.parts:
+                continue
             relative = source.relative_to(source_root).as_posix()
             expected_wheel.add(f"{wheel_prefix}/{relative}")
             expected_sdist.add(f"{sdist_prefix}/{relative}")

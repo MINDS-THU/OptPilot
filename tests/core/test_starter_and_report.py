@@ -4,6 +4,7 @@ from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 import json
 import os
+import shlex
 from pathlib import Path
 import tempfile
 import unittest
@@ -57,6 +58,11 @@ class StarterTests(unittest.TestCase):
             project = Path(temp) / "project"
             with redirect_stdout(StringIO()):
                 self.assertEqual(main(["init", str(project)]), 0)
+            self.assertTrue((project / ".optpilot" / "definition-v1").is_file())
+            self.assertFalse((project / "optpilot.experiment.yaml").exists())
+            from optpilot.definition_store import definition_graph_page
+            self.assertEqual(definition_graph_page(project / ".optpilot" / "experiments")["definitions"], [])
+            project = Path(temp) / "demo"
             output = StringIO()
             with redirect_stdout(output):
                 self.assertEqual(main(["demo", str(project), "--json"]), 0)
@@ -84,6 +90,28 @@ class StarterTests(unittest.TestCase):
             self.assertIn("Compare document rankers", report.read_text())
             with redirect_stderr(StringIO()):
                 self.assertEqual(main(["experiment", "report", "--project", str(project), result["id"], "--output", str(report)]), 1)
+
+    def test_cli_demo_prints_summary_and_commands_for_a_project_path_with_spaces(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(
+            os.environ, {"OPTPILOT_RESOURCE_STORE": str(Path(temp) / "resources")}
+        ):
+            project = (Path(temp) / "first experiment").absolute()
+            output = StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(main(["demo", str(project)]), 0)
+
+            lines = output.getvalue().splitlines()
+            self.assertIn("Compare document rankers: succeeded", lines)
+            self.assertIn("Trials: 10 / 10", lines)
+            run_id = next(line.removeprefix("Run: ") for line in lines if line.startswith("Run: "))
+            store = project / ".optpilot" / "experiments"
+            self.assertEqual(experiment.detail(store, run_id)["state"], "succeeded")
+            project_arg = f'"{project}"' if os.name == "nt" else shlex.quote(str(project))
+            self.assertIn(f"Evidence: optpilot experiment detail --project {project_arg} {run_id}", lines)
+            self.assertIn(
+                f"Report: optpilot experiment report --project {project_arg} {run_id} --output comparison.html",
+                lines,
+            )
 
 
 class ComparisonReportTests(unittest.TestCase):

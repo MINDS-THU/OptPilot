@@ -1,0 +1,50 @@
+{
+  "type": "object",
+  "required": [
+    "jobs",
+    "machines",
+    "temperature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "jobs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "work",
+          "private"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "work": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "private": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "machines": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "temperature": {
+      "type": "number"
+    }
+  }
+}

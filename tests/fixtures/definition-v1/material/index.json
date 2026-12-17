@@ -1,0 +1,16 @@
+{
+  "source": "docs/design/abstraction/material-example.json",
+  "source_sha256": "cb04be94081af630fcc4192f3573e73ad5e4ac94c7ce246dcdc7e44d514a7413",
+  "definitions": {
+    "material-interface/v1": "material-interface-v1.json",
+    "material-lab/v1": "material-lab-v1.json",
+    "material-task/v1": "material-task-v1.json",
+    "material-instance/v1": "material-instance-v1.json",
+    "recipe-a/v1": "recipe-a-v1.json",
+    "recipe-b/v1": "recipe-b-v1.json",
+    "material-search/v1": "material-search-v1.json",
+    "material-suite/v1": "material-suite-v1.json",
+    "material-evaluation/v1": "material-evaluation-v1.json"
+  },
+  "runtime": "runtime.json"
+}
