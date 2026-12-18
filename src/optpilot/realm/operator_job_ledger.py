@@ -6,7 +6,7 @@ import hashlib
 import json
 import sqlite3
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Optional, Tuple
 
 from ._validation import (
@@ -1013,14 +1013,63 @@ class OperatorJobLedgerMixin:
         )
         connection = self._connect()
         try:
+            # Another caller can commit cleanup between _operate() and this
+            # read, including on replay. Read the head and evidence together.
+            connection.execute("BEGIN")
             current = self._operator_job_record_in_txn(connection, job_id)
+            terminal = current
+            if current.cleanup is not None:
+                self._require_operator_job_cleanup_successor(connection, current)
+                terminal = replace(
+                    current,
+                    cleanup=None,
+                    cleanup_state=OperatorJobCleanupState.PENDING,
+                    revision=current.cleanup.evidence.terminal_revision,
+                    updated_at=current.outcome.created_at,
+                )
+            if (
+                receipt.revision != expected_revision + 1
+                or receipt.cleanup_state is not OperatorJobCleanupState.PENDING
+                or terminal.to_dict() != receipt.to_dict()
+            ):
+                raise RealmIntegrityError(
+                    "Operator Job finish receipt differs from its durable terminal state."
+                )
+            return current
         finally:
             connection.close()
-        if current.to_dict() != receipt.to_dict():
+
+    @staticmethod
+    def _require_operator_job_cleanup_successor(
+        connection: sqlite3.Connection, current: OperatorJobRecord
+    ) -> None:
+        # OperatorJobRecord binds cleanup to the preceding revision and
+        # outcome digest. Also require its own committed revision and receipt.
+        cleanup = current.cleanup
+        row = connection.execute(
+            "SELECT txn.receipt_json FROM operator_job_revisions rev "
+            "JOIN ledger_transactions txn ON txn.txn_id = rev.txn_id "
+            "WHERE rev.job_id = ? AND rev.revision = ? AND rev.txn_id = ? "
+            "AND rev.operation_kind = 'operator-job.complete-cleanup' "
+            "AND txn.operation_kind = rev.operation_kind "
+            "AND rev.state = ? AND rev.reconciliation_state = ? "
+            "AND rev.cleanup_state = ? AND rev.created_at = ?",
+            (
+                current.job_id,
+                current.revision,
+                cleanup.created_txn_id,
+                current.state.value,
+                current.reconciliation_state.value,
+                current.cleanup_state.value,
+                cleanup.created_at,
+            ),
+        ).fetchone()
+        if row is None or row["receipt_json"] != canonical_json_bytes(
+            {**current.to_dict(), "receipt_version": 1}
+        ).decode("utf-8"):
             raise RealmIntegrityError(
-                "Operator Job finish receipt differs from its durable terminal state."
+                "Operator Job cleanup successor differs from its durable receipt."
             )
-        return current
 
     def read_operator_job(
         self, *, actor_principal_id: str, job_id: str
@@ -1031,6 +1080,7 @@ class OperatorJobLedgerMixin:
         job_id = required_text(job_id, "operator job id")
         connection = self._connect()
         try:
+            connection.execute("BEGIN")
             self._authorized_operator_job_row(
                 connection,
                 actor_principal_id=actor_principal_id,
