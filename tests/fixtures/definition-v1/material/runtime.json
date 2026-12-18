@@ -1,0 +1,30 @@
+{
+  "$schema": "https://optpilot.io/schemas/definition-v1.schema.json",
+  "kind": "RuntimeSettings",
+  "spec": {
+    "backends": {
+      "compute": {
+        "adapter": {
+          "source": {
+            "class": "Directory",
+            "ref": "local-backend/v1"
+          },
+          "command": [
+            "python",
+            "backend.py"
+          ],
+          "options_schema": {
+            "type": "null"
+          }
+        },
+        "config": {},
+        "credentials": {}
+      }
+    },
+    "participants": {
+      "search": {
+        "generator": "compute"
+      }
+    }
+  }
+}

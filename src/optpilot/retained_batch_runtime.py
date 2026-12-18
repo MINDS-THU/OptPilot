@@ -4243,6 +4243,7 @@ def _validate_socket_path_length(path: Path) -> None:
 def _real_executable(path: Path) -> Path:
     if not isinstance(path, Path) or not path.is_absolute():
         raise ValueError("python_executable must be an absolute Path.")
+    normalized = Path(os.path.normpath(path))
     try:
         # Preserve the invoked path: virtual environments select their prefix
         # from that path even when the executable itself is a symlink to the
@@ -4250,11 +4251,22 @@ def _real_executable(path: Path) -> Path:
         # make the installed ``optpilot`` module unavailable to the child.
         resolved_target = path.resolve(strict=True)
         metadata = resolved_target.stat()
+        if (
+            normalized != path
+            and normalized.parent.resolve(strict=True)
+            != path.parent.resolve(strict=True)
+        ):
+            # Collapsing symlink/.. can change the selected virtualenv even
+            # when both executable symlinks target the same base interpreter.
+            raise ValueError("python_executable has ambiguous parent components.")
     except OSError as error:
         raise ValueError("python_executable is unavailable.") from error
     if not stat.S_ISREG(metadata.st_mode) or not os.access(path, os.X_OK):
         raise ValueError("python_executable must be an executable file.")
-    return path
+    # Python normalizes dot components in an absolute invocation path.  Use
+    # that spelling for both startup and recovery so their request digests
+    # agree, while preserving the final virtualenv executable symlink.
+    return normalized
 
 
 def _exact_result(

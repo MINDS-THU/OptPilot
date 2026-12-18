@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 dependencies = [
   "numpy==2.4.6",
   "pytest==8.3.5",
-  "optpilot==0.2.0",
+  "optpilot",
 ]
 
 [tool.uv.sources]

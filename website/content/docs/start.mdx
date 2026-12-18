@@ -7,7 +7,7 @@ Start with a small comparison you can explain. The document-search example runs 
 
 ## Core: run the offline starter
 
-These commands use the **development checkout**. The published Core 0.2.0 package does not yet include `init` or `demo`.
+The `demo` command below uses the **development checkout**. If you installed Core 0.2.0 from PyPI, follow the [guide for Core 0.2.0](#core-020).
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), Git and Python 3.10+, then run:
 
@@ -27,9 +27,55 @@ Dependency installation needs internet access; the experiment itself runs locall
 
 The summary prints the run ID and a command for inspecting its evidence. In the question *how can I change files without changing the original?*, word count ranks the expected article third; BM25 ranks it first. That difference is recorded per trial.
 
+To share the comparison, run the `Report` command printed by the demo. It saves `comparison.html`, which you can open offline. [Report options](https://minds-thu.github.io/OptPilot/reference/diagnostics-and-reports/#share-a-recorded-comparison)
+
 Change a ranker in `my-first-experiment` and rerun the same command. Earlier comparisons remain in `.optpilot/experiments` inside that directory. These five questions illustrate the workflow; they are not a general benchmark of search quality.
 
-For the released 0.2.0 CLI, use the [manual first experiment](https://minds-thu.github.io/OptPilot/reference/getting-started/#manual-workflow-for-core-020). See the [technical guide](https://minds-thu.github.io/OptPilot/reference/getting-started/) for the review and execution steps separately.
+See the [technical guide](https://minds-thu.github.io/OptPilot/reference/getting-started/) for the review and execution steps separately.
+
+### Run the comparison with published Core 0.2.0 {/* #core-020 */}
+
+You need Git and Python 3.10 or later. Package installation and fetching the example need internet access. If Core 0.2.0 is already installed, activate its environment and skip to the example commands.
+
+On macOS or Linux, create and activate a virtual environment:
+
+```sh
+python3 -m venv optpilot-020
+source optpilot-020/bin/activate
+```
+
+On Windows, use Command Prompt:
+
+```bat
+py -3 -m venv optpilot-020
+optpilot-020\Scripts\activate.bat
+```
+
+Install the package. Check that the CLI reports version `0.2.0`.
+
+```sh
+python -m pip install "optpilot==0.2.0"
+optpilot --version
+```
+
+Fetch the example from the matching Git tag and review the comparison in that directory.
+
+```sh
+git clone --branch v0.2.0 --depth 1 https://github.com/MINDS-THU/OptPilot.git optpilot-v0.2.0
+cd optpilot-v0.2.0
+cd tests/fixtures/catalog/document_search
+optpilot validate optpilot.experiment.yaml
+optpilot experiment review --suite help-questions --candidate word-count --candidate bm25 --metric reciprocal_rank --direction maximize
+```
+
+The review output should show `"plannedTrials": 10`. Copy its full `id` beginning with `study-` and replace `REVIEW_ID` below. The second command reopens the saved result by run ID.
+
+```sh
+optpilot experiment run --review REVIEW_ID --run-id first-search
+optpilot experiment detail first-search
+```
+
+Look for `"state": "succeeded"` and `"completedTrials": 10`. The `aggregates` section contains the values shown above. Individual trials record the rank that produced each score. [Read the full result walkthrough](https://minds-thu.github.io/OptPilot/reference/getting-started/#explain-one-of-the-scores)
 
 ## Desktop: inspect the bundled factory example
 
@@ -40,11 +86,11 @@ For the released 0.2.0 CLI, use the [manual first experiment](https://minds-thu.
 
 Desktop 0.2.0 includes managed Python and the Asteria dependencies. Reading the example and running its simulator do not require a model account. A configured assistant may need its own provider credentials and may incur provider charges.
 
-Desktop 0.2.0 uses a Chinese interface. English/Chinese language selection is in development and will be available in a future installer. The website's language selector changes these guides independently.
+The Desktop 0.2.0 installer uses a Chinese interface. In a development build, open **Settings → Interface language** and choose **English** or **简体中文**. The website's language selector changes these guides independently.
 
 ## If something goes wrong
 
-- **Unknown `demo` command:** use `uv run` from the development checkout, or follow the 0.2.0 manual workflow.
+- **Unknown `demo` command:** use `uv run` from the development checkout, or follow the [guide for Core 0.2.0](#core-020).
 - **Existing directory rejected by `init`:** choose a new or empty directory. Use `demo` to rerun an existing starter.
 - **Installer blocked:** verify the download and read the [platform signing notes](./demo/index.mdx); do not disable system protection globally.
 - **Failed trial or missing score:** inspect the trial's error and valid-trial count before comparing averages.

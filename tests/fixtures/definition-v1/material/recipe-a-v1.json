@@ -1,0 +1,25 @@
+{
+  "$schema": "https://optpilot.io/schemas/definition-v1.schema.json",
+  "kind": "Candidate",
+  "spec": {
+    "implementations": [
+      {
+        "task": "material-task/v1",
+        "bindings": {
+          "recipe": {
+            "kind": "value",
+            "decision": "recipe",
+            "value": {
+              "ratio_a": 0.4,
+              "temperature": 750
+            },
+            "invoke": {
+              "when": "on_start",
+              "operation": "synthesize_and_measure"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

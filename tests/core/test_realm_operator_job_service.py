@@ -6,10 +6,11 @@ import sqlite3
 import threading
 import time
 import unittest
+from dataclasses import replace
 from unittest import mock
 
 from optpilot.realm.attempt_finalizer import RealmAttemptFinalizer
-from optpilot.realm.errors import RealmCapacityUnavailable, RealmConflict
+from optpilot.realm.errors import RealmCapacityUnavailable, RealmConflict, RealmIntegrityError
 from optpilot.realm.environment_preview_binding import RealmEnvironmentPreviewBinder
 from optpilot.realm.inspection_service import RealmInspectionTargetService
 from optpilot.realm.interface_output_service import (
@@ -2038,6 +2039,80 @@ class RealmOperatorJobServiceTest(unittest.TestCase):
             ).fetchone()[0]
         self.assertEqual(projection_count, 0)
         self.assertEqual(volume_count, 0)
+
+    def test_stop_converges_when_executor_cleans_up_before_finish_returns(self) -> None:
+        queued = self._plan("operator-service/stop-before-finish-returns")
+        with mock.patch.object(
+            self.launcher, "start_noncanonical", side_effect=_SimulatedServiceCrash()
+        ):
+            with self.assertRaises(_SimulatedServiceCrash):
+                self.service.execute(job_id=queued.job_id)
+
+        operate = self.fixture.ledger._operate
+        adopted = []
+
+        def clean_after_commit(**kwargs):
+            receipt = operate(**kwargs)
+            if kwargs["operation_kind"] == "operator-job.finish":
+                # The transaction is committed, but the stopping caller has
+                # not yet read back the durable head to validate its receipt.
+                adopted.append(self.service.execute(job_id=queued.job_id))
+            return receipt
+
+        with mock.patch.object(
+            self.fixture.ledger, "_operate", side_effect=clean_after_commit
+        ):
+            stopped = self.service.request_stop(
+                operation_id="operator-service/stop-before-finish-returns/request",
+                job_id=queued.job_id,
+            )
+
+        self.assertEqual(stopped.state, OperatorJobState.CANCELLED)
+        self.assertEqual(stopped.result.result.status, "cancelled")
+        self.assertEqual(stopped.cleanup_state, OperatorJobCleanupState.COMPLETE)
+        self.assertEqual(adopted, [stopped])
+
+    def test_finish_replay_rejects_forged_terminal_and_cleanup_records(self) -> None:
+        queued = self._plan("operator-service/forged-finish")
+        ledger = self.fixture.ledger
+        with mock.patch.object(
+            ledger, "finish_operator_job", wraps=ledger.finish_operator_job
+        ) as finish:
+            completed = self.service.execute(job_id=queued.job_id)
+        arguments = finish.call_args.kwargs
+        self.assertEqual(completed.cleanup_state, OperatorJobCleanupState.COMPLETE)
+        self.assertEqual(ledger.finish_operator_job(**arguments), completed)
+
+        # Even a well-formed receipt with the same result is insufficient.
+        operate = ledger._operate
+        for field, value in (
+            ("owner_id", "different-job-owner"),
+            ("revision", completed.revision + 1),
+            ("updated_at", completed.updated_at + 1),
+        ):
+            with self.subTest(field=field):
+                def forge_receipt(**kwargs):
+                    return {**operate(**kwargs), field: value}
+
+                with mock.patch.object(ledger, "_operate", side_effect=forge_receipt):
+                    with self.assertRaisesRegex(RealmIntegrityError, "finish receipt"):
+                        ledger.finish_operator_job(**arguments)
+
+        with mock.patch.object(
+            ledger, "_operate", return_value=completed.to_dict()
+        ):
+            with self.assertRaisesRegex(RealmIntegrityError, "finish receipt"):
+                ledger.finish_operator_job(**arguments)
+
+        forged = replace(
+            completed,
+            cleanup=replace(completed.cleanup, created_by_principal_id="another"),
+        )
+        with mock.patch.object(
+            ledger, "_operator_job_record_in_txn", return_value=forged
+        ):
+            with self.assertRaisesRegex(RealmIntegrityError, "cleanup successor"):
+                ledger.finish_operator_job(**arguments)
 
     def test_running_stop_converges_both_callers_on_one_cancelled_result(self) -> None:
         slow = _RetainedRuntimeFixture(evaluation_delay_seconds=5.0)

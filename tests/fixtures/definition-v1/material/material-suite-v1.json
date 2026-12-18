@@ -1,0 +1,10 @@
+{
+  "$schema": "https://optpilot.io/schemas/definition-v1.schema.json",
+  "kind": "TaskSuite",
+  "spec": {
+    "name": "材料配方演示",
+    "instances": [
+      "material-instance/v1"
+    ]
+  }
+}

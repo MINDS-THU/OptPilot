@@ -1,0 +1,86 @@
+{
+  "format": "optpilot.simcraft-reference.v1",
+  "upstream": {
+    "repository": "https://github.com/cyrilli/SimCraft",
+    "revision": "pypi:simcraft-worlds@0.2.0a1",
+    "distribution": "simcraft-worlds",
+    "version": "0.2.0a1",
+    "import": "simcraft_worlds",
+    "license": "Apache-2.0",
+    "acquisition": "Install the exact release wheel from https://pypi.org/project/simcraft-worlds/0.2.0a1/.",
+    "package_sha256": "d4b5e280f2438c28150bb269b4d0a4f5fd5f19e0da5d5bbcde86c8e5fd0001b1",
+    "package_digest_encoding": "SHA-256 over sorted package-relative paths prefixed with simcraft_worlds/. Append each UTF-8 path, NUL and raw SHA-256 of the file. Omit generated .pyc files.",
+    "wheel": "simcraft_worlds-0.2.0a1-py3-none-any.whl",
+    "wheel_sha256": "3fa76a11d22a5d54c01229a890ecb874f61147650bf164daf37c49a6db57c896"
+  },
+  "reference": {
+    "source": "Original OptPilot queue model and bridge. Install SimCraft separately.",
+    "seed": null,
+    "randomness": "Deterministic arrivals and service schedule.",
+    "capabilities": {
+      "mode": "create",
+      "clock_mode": "autonomous",
+      "operations": [
+        "evaluate"
+      ],
+      "events": [],
+      "control": null,
+      "extensions": {}
+    }
+  },
+  "qualification": {
+    "date": "2026-12-13",
+    "local_wheel_sha256": "3fa76a11d22a5d54c01229a890ecb874f61147650bf164daf37c49a6db57c896",
+    "standalone": {
+      "python": "3.11.15",
+      "numpy": "2.4.6",
+      "jsonschema": "4.26.0",
+      "status": "passed",
+      "headless_frames": 5,
+      "capacities": [
+        1,
+        2
+      ],
+      "completed": [
+        4,
+        6
+      ],
+      "waiting": [
+        14,
+        6
+      ]
+    },
+    "evaluation": {
+      "status": "not_run",
+      "scope": "Docker batch and interaction qualification"
+    },
+    "limits": [
+      "The pinned PyPI wheel must be installed separately.",
+      "The historical Docker qualification belongs to the previous SDK."
+    ],
+    "native": {
+      "status": "passed",
+      "compared_ticks": [
+        1,
+        4,
+        100
+      ],
+      "matched_capacities": [
+        1,
+        2
+      ]
+    },
+    "shared_callback": {
+      "status": "passed",
+      "responses": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "completed": 6,
+      "backlog": 0,
+      "waiting": 10
+    }
+  }
+}

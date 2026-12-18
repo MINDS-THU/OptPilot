@@ -406,5 +406,59 @@
   },
   "overview.next.start": {
     "message": "运行一次本地比较"
+  },
+  "homepage.hero.download": {
+    "message": "下载桌面客户端"
+  },
+  "homepage.scenes.eyebrow": {
+    "message": "OptPilot Desktop · 0.3.0 预览"
+  },
+  "homepage.scenes.title": {
+    "message": "三个仿真场景"
+  },
+  "homepage.hero.scene": {
+    "message": "Asteria 制造层"
+  },
+  "homepage.demo.release": {
+    "message": "录制版本 · Desktop 0.2.0"
+  },
+  "homepage.demo.title": {
+    "message": "一次工厂调度策略对比"
+  },
+  "homepage.demo.description": {
+    "message": "打开 Asteria 项目，查看调度策略的对比结果，再找到其中一次试验的证据。"
+  },
+  "homepage.scenes.link": {
+    "message": "探索仿真场景"
+  },
+  "scene.fab.name": {
+    "message": "晶圆厂"
+  },
+  "scene.fab.alt": {
+    "message": "三维洁净厂房中的晶圆加工设备与运输路线"
+  },
+  "scene.fab.note": {
+    "message": "为晶圆批次分配光刻设备，观察排队、换型和按时完工情况。"
+  },
+  "scene.lab.name": {
+    "message": "自动化学实验室"
+  },
+  "scene.lab.alt": {
+    "message": "三维实验室中的仪器工位、机械臂和移动载具"
+  },
+  "scene.lab.note": {
+    "message": "安排仪器时段和样品运输，观察交接过程及读数完成时间。"
+  },
+  "scene.asteria.name": {
+    "message": "三层机加装配厂"
+  },
+  "scene.asteria.alt": {
+    "message": "Asteria 工厂的三维剖视图，展示加工与物流楼层"
+  },
+  "scene.asteria.machining.alt": {
+    "message": "Asteria 制造层的封闭式加工中心、滚筒输送线和移动运输车"
+  },
+  "scene.asteria.note": {
+    "message": "为多层工厂内的车辆和作业安排路线，跟踪生产、货梯运输及发货。"
   }
 }

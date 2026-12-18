@@ -1,0 +1,73 @@
+.scenes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2.4vw, 2rem);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.scene {
+  min-width: 0;
+}
+
+.figure {
+  margin: 0;
+}
+
+.machining {
+  margin: 1.25rem 0;
+}
+
+.imageLink {
+  display: block;
+}
+
+.imageLink:focus-visible {
+  outline: 3px solid var(--ifm-color-primary);
+  outline-offset: 3px;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--optpilot-border-strong);
+  border-radius: 0.4rem;
+}
+
+.caption {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.number {
+  color: var(--optpilot-ink-soft);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.75rem;
+}
+
+.caption :is(h2, h3) {
+  margin: 0;
+  color: var(--optpilot-ink);
+  font-size: 1.11rem;
+}
+
+.caption p {
+  margin: 0.4rem 0 0;
+  color: var(--optpilot-ink-soft);
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 790px) {
+  .scenes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.85rem;
+  }
+}

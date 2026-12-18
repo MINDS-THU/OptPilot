@@ -12,9 +12,15 @@
 
 OptPilot Core 是用于迭代优化的 Python 库和命令行工具。你可以定义候选方案、评测案例和指标，在运行前保存它们的确切版本，运行后检查测量值、失败记录和证据。它可以比较程序、策略或参数设置，也可以评测 AI 助手提出的方案。
 
-[![OptPilot 桌面客户端的项目工作区和评测结果](https://raw.githubusercontent.com/MINDS-THU/OptPilot/main/website/static/media/optpilot-desktop-demo-poster.webp)](https://minds-thu.github.io/OptPilot/zh-CN/)
+## 仿真场景
 
-*点击图片，在网站观看带字幕的桌面客户端演示。Desktop 与开源 Core 分开发行。*
+预览 Desktop 0.3.0 计划内置的三个仿真场景。
+
+| 晶圆厂 | 自动化学实验室 | 三层机加装配厂 |
+| :---: | :---: | :---: |
+| [![晶圆厂的光刻设备](website/static/media/scenes/wafer-fab.webp)](website/static/media/scenes/wafer-fab.webp) | [![自动化学实验室的机器人和仪器](website/static/media/scenes/automated-lab.webp)](website/static/media/scenes/automated-lab.webp) | [![Asteria 多层工厂剖视图](website/static/media/scenes/asteria-factory.webp)](website/static/media/scenes/asteria-factory.webp) |
+
+[了解各场景与评测目标](website/i18n/zh-CN/docusaurus-plugin-content-docs/current/scenes/index.mdx) · [观看客户端演示](https://minds-thu.github.io/OptPilot/zh-CN/#walkthrough-title)
 
 ## 运行第一个实验
 
@@ -27,7 +33,7 @@ uv sync
 uv run optpilot demo ./my-first-experiment
 ```
 
-**版本说明：** `init`、`demo` 和新的首次运行指南适用于开发分支，当前已发布的 Core **0.2.0** 尚不包含这些命令。使用该发行版时，请按[手动比较流程（英文）](https://github.com/MINDS-THU/OptPilot/blob/main/docs/getting-started.md#manual-workflow-for-core-020)操作。
+`init` 和 `demo` 可在开发版源码中使用。如果从 PyPI 安装了 Core **0.2.0**，可以使用已安装的 CLI 和该发行版的示例文件完成同一组比较。[Core 0.2.0 中文上手指南](https://minds-thu.github.io/OptPilot/zh-CN/docs/start#core-020)
 
 该命令创建可编辑的项目，审阅输入版本并执行 10 次试验。摘要结果为：
 
@@ -45,11 +51,13 @@ uv run optpilot demo ./my-first-experiment
 | 适用场景 | 脚本、自定义评测程序、可复现的实验及集成 | 在本地工作区中管理项目文件、助手对话和评测结果 |
 | 获取方式 | [PyPI](https://pypi.org/project/optpilot/) 或本仓库源码 | [下载安装包](https://github.com/MINDS-THU/OptPilot/releases/latest) |
 | 平台 | Python 3.10+；部分执行器有额外要求 | macOS Apple 芯片、Windows x64、Linux x64 |
-| 源码与许可 | 公开源码；[Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) | 闭源客户端，在私有仓库中开发；Core 的 Apache 许可不适用于 Desktop |
+| 源码与许可 | 源码按 [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) 公开 | 源码仓库保持私有。二进制许可见下文。 |
 
 在 Python 虚拟环境中运行 `python -m pip install "optpilot==0.2.0"` 可安装已发布的 Core。源码安装和执行器要求见[安装文档（英文）](https://github.com/MINDS-THU/OptPilot/blob/main/docs/installation.md)。
 
-Desktop 0.2.0 自带托管 Python 环境。[下载指南](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo)说明了校验方式和签名状态。中英文切换仍在开发中，0.2.0 安装包不包含此功能。安装包中的组件许可声明仅适用于对应组件，不授予 Desktop 源码的许可。
+Desktop 0.2.0 自带托管 Python 环境。[下载指南](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo)说明了校验方式和签名状态。中英文切换仍在开发中，0.2.0 安装包不包含此功能。
+
+计划发布的 Desktop 0.3.0 系列中，随附 `LICENSE-DESKTOP.txt` 的 OptPilot 自有客户端二进制文件采用 [Apache 2.0 许可](https://www.apache.org/licenses/LICENSE-2.0)。你可以免费商用，并按许可条款修改和再分发。第三方组件和随附参考资料适用各自的条款。旧版本仍适用原有条款。
 
 ## 可以检查哪些内容
 

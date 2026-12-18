@@ -38,6 +38,10 @@ theme:
 plugins:
   - search
 
+# Internal design reviews, recordings, and verification artifacts are not published.
+exclude_docs: |
+  /design/**
+
 markdown_extensions:
   - admonition
   - attr_list
@@ -92,6 +96,8 @@ nav:
       - Generator API: methods.md
       - Optuna integration: optuna.md
       - API and compatibility policy: api-contracts.md
+      - Definition v1 contracts: definition-contracts.md
+      - Local Evaluation deployment API: local-evaluation.md
   - Contributing:
       - Development and validation: development.md
       - Scoped first contributions: contributor-starter-tasks.md

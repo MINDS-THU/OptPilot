@@ -11,6 +11,8 @@ OptPilot Desktop brings project files, assistant conversations and evaluation re
 
 The current published Desktop release is **0.2.0**. These filenames refer to that release; use its release notes for platform-specific updates.
 
+[Preview the three simulation scenes](../scenes/index.mdx) planned for Desktop 0.3.0.
+
 | Platform | 0.2.0 asset | Download | Installation |
 | --- | --- | ---: | --- |
 | macOS, Apple Silicon | `OptPilot-0.2.0-macOS-arm64.dmg` | 468.5 MiB | Open the disk image and drag OptPilot to Applications. |
@@ -69,6 +71,8 @@ A matching hash checks that your file matches the release asset. It does not rep
 
 ## Signing and first launch
 
+Desktop 0.3.0 is planned as a formal release **without distribution signing**. The macOS app will use an ad hoc signature without Developer ID or Apple notarization. Neither the Windows app nor the installer will have an Authenticode signature. The operating system may warn you or block installation.
+
 The 0.2.0 macOS package is **ad hoc signed**; Apple notarization is pending. If macOS blocks a download you have verified and chosen to trust, follow [Apple's instructions for opening an app](https://support.apple.com/en-us/102445#openanyway). Do not disable Gatekeeper globally.
 
 The 0.2.0 Windows installer is **unsigned**, so Windows may display an unknown-publisher or reputation warning. Check the release source and file hash before deciding whether to proceed.
@@ -79,7 +83,9 @@ Desktop includes a managed Python runtime and the dependencies for the Asteria f
 
 The 0.2.0 interface is Chinese. **English/Chinese language selection is in development**, not in the current installer. The website already offers both languages.
 
-Core is public under [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE). Desktop is a closed-source client developed in a private repository. Core's license and bundled third-party notices apply to their respective components, not to the Desktop client source.
+Core is public under [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE). The Desktop source repository remains private.
+
+For the upcoming Desktop 0.3.0 series, [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) covers OptPilot’s own client binaries distributed with `LICENSE-DESKTOP.txt`. You can use them commercially at no charge, modify them and redistribute them under the license terms. Third-party components and bundled reference materials retain their own terms. Earlier releases keep their original terms.
 
 ## Find and back up your data
 

@@ -1,0 +1,586 @@
+{
+  "description": "当前拟议格式的完整设计例。objects 与 resources 是本例的固定版本引用目录；runtime 是本次启动使用的 RuntimeSettings，不是 artifact。此文件用于文档推演，不能作为当前 Core 的运行配置。",
+  "objects": {
+    "material-interface/v1": {
+      "type": "EnvironmentInterface",
+      "value": {
+        "operations": {
+          "synthesize_and_measure": {
+            "arguments_schema": {
+              "type": "object",
+              "properties": {
+                "ratio_a": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "temperature": {
+                  "type": "number",
+                  "minimum": 600,
+                  "maximum": 1000
+                }
+              },
+              "required": [
+                "ratio_a",
+                "temperature"
+              ],
+              "additionalProperties": false
+            },
+            "result_schema": {
+              "type": "object",
+              "properties": {
+                "strength": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "strength"
+              ],
+              "additionalProperties": false
+            },
+            "call_mode": "proactive",
+            "description": "接纳一份配方，合成并取得强度结果后完成。"
+          }
+        },
+        "events": {}
+      }
+    },
+    "material-lab/v1": {
+      "type": "Environment",
+      "value": {
+        "environment_interface": "material-interface/v1",
+        "implementation": {
+          "source": {
+            "class": "Directory",
+            "ref": "material-adapter/v1"
+          },
+          "command": [
+            "python",
+            "adapter.py"
+          ],
+          "options_schema": {
+            "type": "null"
+          }
+        },
+        "mode": "connect",
+        "config": {
+          "backend": "lab"
+        },
+        "backends": {
+          "lab": {
+            "adapter": {
+              "source": {
+                "class": "Directory",
+                "ref": "lab-backend/v1"
+              },
+              "command": [
+                "python",
+                "backend.py"
+              ],
+              "options_schema": {
+                "type": "null"
+              }
+            },
+            "config": {
+              "lab_id": "demo-lab"
+            },
+            "credentials": {}
+          }
+        }
+      }
+    },
+    "material-task/v1": {
+      "type": "Task",
+      "value": {
+        "environment_interface": "material-interface/v1",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "target"
+          ],
+          "additionalProperties": false
+        },
+        "decisions": {
+          "recipe": {
+            "operations": [
+              "synthesize_and_measure"
+            ],
+            "arguments_scope": {
+              "source": {
+                "class": "Directory",
+                "ref": "material-functions/v1"
+              },
+              "command": [
+                "python",
+                "functions.py",
+                "allow_recipe"
+              ]
+            },
+            "value_schema": {
+              "type": "object",
+              "properties": {
+                "ratio_a": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "temperature": {
+                  "type": "number",
+                  "minimum": 600,
+                  "maximum": 1000
+                }
+              },
+              "required": [
+                "ratio_a",
+                "temperature"
+              ],
+              "additionalProperties": false
+            },
+            "call_mode": "proactive",
+            "observe": {
+              "sources": {},
+              "project": {
+                "source": {
+                  "class": "Directory",
+                  "ref": "material-functions/v1"
+                },
+                "command": [
+                  "python",
+                  "functions.py",
+                  "project_null"
+                ]
+              },
+              "schema": {
+                "type": "null"
+              },
+              "delivery": "continuous"
+            }
+          }
+        },
+        "context": {
+          "sources": {},
+          "project": {
+            "source": {
+              "class": "Directory",
+              "ref": "material-functions/v1"
+            },
+            "command": [
+              "python",
+              "functions.py",
+              "project_null"
+            ]
+          },
+          "schema": {
+            "type": "null"
+          }
+        },
+        "score": {
+          "sources": {
+            "calls": {
+              "kind": "calls",
+              "name": "synthesize_and_measure",
+              "take": "history",
+              "window": "measurement",
+              "origin": "measurement"
+            },
+            "target": {
+              "kind": "parameters",
+              "pointer": "/target"
+            }
+          },
+          "compute": {
+            "source": {
+              "class": "Directory",
+              "ref": "material-functions/v1"
+            },
+            "command": [
+              "python",
+              "functions.py",
+              "score"
+            ]
+          },
+          "schema": {
+            "type": "object",
+            "properties": {
+              "strength": {
+                "type": "number"
+              },
+              "gap": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "strength",
+              "gap"
+            ],
+            "additionalProperties": false
+          },
+          "interpretation": {
+            "objectives": {
+              "/strength": "maximize"
+            },
+            "constraints": [
+              "/gap"
+            ]
+          }
+        },
+        "stop": {
+          "sources": {
+            "calls": {
+              "kind": "calls",
+              "name": "synthesize_and_measure",
+              "take": "history",
+              "window": "measurement",
+              "origin": "measurement"
+            }
+          },
+          "compute": {
+            "source": {
+              "class": "Directory",
+              "ref": "material-functions/v1"
+            },
+            "command": [
+              "python",
+              "functions.py",
+              "stop"
+            ]
+          },
+          "schedule": {
+            "on": [
+              {
+                "kind": "call",
+                "name": "synthesize_and_measure"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "material-instance/v1": {
+      "type": "TaskInstance",
+      "value": {
+        "task": "material-task/v1",
+        "parameters": {
+          "target": 95
+        },
+        "background": {
+          "prepare": [],
+          "checks": [],
+          "programs": {}
+        }
+      }
+    },
+    "recipe-a/v1": {
+      "type": "Candidate",
+      "value": {
+        "implementations": [
+          {
+            "task": "material-task/v1",
+            "bindings": {
+              "recipe": {
+                "kind": "value",
+                "decision": "recipe",
+                "value": {
+                  "ratio_a": 0.4,
+                  "temperature": 750
+                },
+                "invoke": {
+                  "when": "on_start",
+                  "operation": "synthesize_and_measure"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "recipe-b/v1": {
+      "type": "Candidate",
+      "value": {
+        "implementations": [
+          {
+            "task": "material-task/v1",
+            "bindings": {
+              "recipe": {
+                "kind": "value",
+                "decision": "recipe",
+                "value": {
+                  "ratio_a": 0.6,
+                  "temperature": 800
+                },
+                "invoke": {
+                  "when": "on_start",
+                  "operation": "synthesize_and_measure"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "material-search/v1": {
+      "type": "CandidateGenerator",
+      "value": {
+        "program": {
+          "source": {
+            "class": "Directory",
+            "ref": "material-generator/v1"
+          },
+          "command": [
+            "python",
+            "search.py"
+          ],
+          "options_schema": {
+            "type": "object",
+            "properties": {
+              "candidates": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "instance": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "candidates",
+              "instance"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "options": {
+          "candidates": [
+            "recipe-a/v1",
+            "recipe-b/v1"
+          ],
+          "instance": "material-instance/v1"
+        }
+      }
+    },
+    "material-suite/v1": {
+      "type": "TaskSuite",
+      "value": {
+        "name": "材料配方演示",
+        "instances": [
+          "material-instance/v1"
+        ]
+      }
+    },
+    "material-evaluation/v1": {
+      "type": "Evaluation",
+      "value": {
+        "instances": [
+          "material-suite/v1"
+        ],
+        "participants": {
+          "recipe_a": "recipe-a/v1",
+          "recipe_b": "recipe-b/v1",
+          "search": "material-search/v1"
+        },
+        "assignments": [
+          {
+            "participant": "recipe_a",
+            "instances": [
+              "material-instance/v1"
+            ]
+          },
+          {
+            "participant": "recipe_b",
+            "instances": [
+              "material-instance/v1"
+            ]
+          },
+          {
+            "participant": "search",
+            "instances": [
+              "material-instance/v1"
+            ]
+          }
+        ],
+        "environments": {
+          "lab": "material-lab/v1"
+        },
+        "procedure": {
+          "source": {
+            "class": "Directory",
+            "ref": "material-procedure/v1"
+          },
+          "command": [
+            "python",
+            "compare.py"
+          ],
+          "options_schema": {
+            "type": "object",
+            "properties": {
+              "repetitions": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "repetitions"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "procedure_options": {
+          "repetitions": 1
+        },
+        "permissions": {
+          "source": {
+            "class": "Directory",
+            "ref": "material-functions/v1"
+          },
+          "command": [
+            "python",
+            "functions.py",
+            "permissions"
+          ]
+        },
+        "trials": {
+          "search": {
+            "instances": [
+              "material-instance/v1"
+            ],
+            "feedback": {
+              "source": {
+                "class": "Directory",
+                "ref": "material-functions/v1"
+              },
+              "command": [
+                "python",
+                "functions.py",
+                "feedback"
+              ]
+            },
+            "feedback_schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "complete",
+                    "accepted",
+                    "running",
+                    "succeeded",
+                    "failed",
+                    "cancelled",
+                    "unsupported"
+                  ]
+                },
+                "strength": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "gap": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "strength",
+                "gap"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "budget": {
+          "limits": [
+            {
+              "meter": "trial_count",
+              "limit": 2,
+              "participant": "search",
+              "enforcement": "hard"
+            }
+          ]
+        },
+        "report": {}
+      }
+    }
+  },
+  "resources": {
+    "material-functions/v1": {
+      "class": "Directory",
+      "provided_path": "material-example-code",
+      "entries": [
+        "functions.py"
+      ],
+      "purpose": "本文随附的纯函数，可独立用JSON输入输出验证。"
+    },
+    "material-adapter/v1": {
+      "class": "Directory",
+      "entries": [
+        "adapter.py"
+      ],
+      "purpose": "拟议 Environment Adapter，实现第 2 节接口；material-lab/v1 的 config.backend 选择该 Environment 的 lab 后端，由后端配置确定实验室连接。实现不随本设计例提供。"
+    },
+    "material-generator/v1": {
+      "class": "Directory",
+      "entries": [
+        "search.py"
+      ],
+      "purpose": "拟议Candidate Generator；并行试评options.candidates，在完整反馈中按可行性、强度选出一个Candidate；实现流程见文章。"
+    },
+    "material-procedure/v1": {
+      "class": "Directory",
+      "entries": [
+        "compare.py"
+      ],
+      "purpose": "拟议 Evaluation 执行程序；选择 environments.lab，服务 Candidate Generator 试评，测量并报告三个参与者的最终结果。参评程序的计算后端由 RuntimeSettings 选择；实现流程见文章。"
+    },
+    "local-backend/v1": {
+      "class": "Directory",
+      "entries": [
+        "backend.py"
+      ],
+      "purpose": "拟议计算Backend Adapter；config={}，按固定Python环境启动参评程序，凭据为空。实现不随本设计例提供。"
+    },
+    "lab-backend/v1": {
+      "class": "Directory",
+      "entries": [
+        "backend.py"
+      ],
+      "purpose": "拟议实验Backend Adapter；config={lab_id:demo-lab}，处理演示合成流程和资源排队，凭据为空。实现不随本设计例提供。"
+    }
+  },
+  "runtime": {
+    "backends": {
+      "compute": {
+        "adapter": {
+          "source": {
+            "class": "Directory",
+            "ref": "local-backend/v1"
+          },
+          "command": [
+            "python",
+            "backend.py"
+          ],
+          "options_schema": {
+            "type": "null"
+          }
+        },
+        "config": {},
+        "credentials": {}
+      }
+    },
+    "participants": {
+      "search": {
+        "generator": "compute"
+      }
+    }
+  }
+}

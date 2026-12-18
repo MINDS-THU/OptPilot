@@ -33,6 +33,8 @@ jobs:
           src/optpilot/comparison_report.py src/optpilot/diagnostics.py
           src/optpilot/starter.py src/optpilot/optuna_generator.py
       - run: uv run --locked --group quality python scripts/check_workflow_pins.py
+      - name: Compare bilingual onboarding commands
+        run: python3 scripts/check_bilingual_commands.py
       - name: Validate optional Optuna adapter and frozen holdout workflow
         run: uv run --locked --extra optuna python -m unittest discover -s tests/core -p 'test_optuna_generator.py' -v
 
@@ -99,6 +101,10 @@ jobs:
           /tmp/optpilot-sdist-check/bin/python -m pip install --upgrade pip
           /tmp/optpilot-sdist-check/bin/python -m pip install dist-check/optpilot-*.tar.gz
           /tmp/optpilot-sdist-check/bin/optpilot --help
+
+      - name: Run the installed source distribution smoke test
+        if: matrix.python-version == '3.12'
+        run: /tmp/optpilot-sdist-check/bin/python scripts/check_platform_install.py
 
       - name: Validate versioned experiment manifests
         run: |
