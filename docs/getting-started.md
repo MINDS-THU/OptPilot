@@ -1,7 +1,5 @@
-# Start a comparison
+# Start an evaluation
 
-For a first look at the 0.3.0 workflow, open the [Desktop scene guide](https://minds-thu.github.io/OptPilot/docs/scenes/). It describes the three built-in projects in the candidate and shows how to open a saved evaluation, trace its score to a measurement and watch the corresponding 3D playback.
-
-For a comparison you can run at the command line, use the [factory dispatch case study](case-study-asteria.md). It compares three dispatch rules on five matched seeds, shows a case where on-time percentage and shipment count disagree, and gives commands for inspecting the recorded input versions and exporting a report.
-
-If you are modeling a project from scratch, start with an [Environment Interface and Environment](definition-contracts.md#starting-a-project). Save a Task after you can express the decision and the measurement you want to assess.
+- **Inspect an existing project.** The [Desktop projects](https://minds-thu.github.io/OptPilot/docs/scenes/) include Tasks, Candidates and measured results. Open an Evaluation to follow a result back to the versions it used.
+- **Run a local comparison.** The [agent tool workflow](agent-tool-workflow.md) runs a fixed request workload through different tool workflows, admission rules and retry policies.
+- **Model your own system.** Start with an [Environment Interface and Environment](definition-contracts.md#starting-a-project). Describe one decision, specify what the candidate can observe, and use a case with a measurable result. The [runner guide](capabilities.md) explains which combinations can execute on your setup.

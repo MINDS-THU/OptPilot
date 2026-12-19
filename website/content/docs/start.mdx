@@ -1,72 +1,24 @@
 ---
-title: Run your first experiment
-description: Compare three dispatch policies in a local factory simulation and trace a score back to the inputs that produced it.
+title: Run your first evaluation
+description: Inspect a saved Desktop evaluation or run an agent tool workflow comparison locally with Core.
 ---
 
-Should a free vehicle take the nearest pickup or travel farther for an urgent job? Use [Core](#core-dispatch) to run a headless comparison. In [Desktop](#desktop-scenes), replay a separate comparison recorded in the Three-floor Machining & Assembly Plant. The two examples have their own models, inputs and results.
+## Open a Desktop project
 
-## Core: compare dispatch policies {/* #core-dispatch */}
+The [example projects](./scenes/index.mdx) come with Tasks, Candidates, saved evaluations and simulation traces. Open one and follow a connection from a Task to a Candidate and Evaluation. The Evaluation report shows which inputs and versions it used. **Replay in 3D** opens a saved measurement in the workspace. Browsing and playback require no assistant account.
 
-The public factory example runs without a graphical viewer, Docker or a model account. It compares **Urgency first**, **Travel first** and **Balanced service** at normal demand. Each policy sees the same type of observation and set of allowed actions. The simulator gives all three policies the same seed for each of five repetitions, so they face matched scenarios.
+## Run a comparison with Core
 
-Use a **0.3.0 Core source checkout** and run the commands from its root. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). The first command uses Python 3.12 and installs the locked dependencies. Setup may need an internet connection. The simulation runs locally.
+The [reporting agent example](https://minds-thu.github.io/OptPilot/reference/agent-tool-workflow/) evaluates tool workflow, request admission and retry behavior on the same fixed workloads. The tools run real SQLite queries on synthetic data. Request timing and service capacity are model inputs.
 
-```sh
-uv sync --locked --python 3.12 --project catalog/asteria_factory
-uv run --locked --project catalog/asteria_factory optpilot validate catalog/asteria_factory/optpilot.experiment.yaml
-uv run --locked --project catalog/asteria_factory optpilot experiment review --project catalog/asteria_factory --study compare-normal --store ./asteria-guided-records
-```
-
-The review should show `"plannedTrials": 15`. It also records the input versions and sets `throughput_per_hour` as the comparison metric. Copy the full `id` beginning with `study-` and replace `REVIEW_ID` below to run the reviewed inputs.
+From the Core source checkout, with [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run:
 
 ```sh
-uv run --locked --project catalog/asteria_factory optpilot experiment run --project catalog/asteria_factory --review REVIEW_ID --store ./asteria-guided-records --run-id asteria-normal-01
+uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 ```
 
-A verified run completed all 15 trials. In its `aggregates`, the shipment rates were:
+Use a new output directory. Open `report.html` for the results and `run.json` for individual trials and tool attempts. The review records the exact input and Candidate versions used by the run.
 
-| Dispatch policy | Scored trials | Mean lots shipped per hour | Observed min–max |
-| --- | ---: | ---: | ---: |
-| Urgency first | 5 / 5 | 16.6 | 11–21 |
-| Travel first | 5 / 5 | 19.2 | 5–33 |
-| Balanced service | 5 / 5 | 9.6 | 2–21 |
+## Define a project
 
-Travel first had the highest mean in this run, but shipped fewer lots than urgency first on two of the five matched seeds. The ranges show the lowest and highest scores observed in five trials. This comparison describes an illustrative simulation; it does not establish a general ranking of the policies. The [case study](https://minds-thu.github.io/OptPilot/reference/case-study-asteria/) includes more metrics and the recorded evidence.
-
-## Trace a score to its inputs {/* #inspect-first-run */}
-
-Reopen the saved run. Look for `"state": "succeeded"` and `"completedTrials": 15` before comparing means. If a trial failed, read its error and check how many trials contributed a score.
-
-```sh
-uv run --locked --project catalog/asteria_factory optpilot experiment detail asteria-normal-01 --store ./asteria-guided-records
-```
-
-1. In `trials`, find the entries with `repetition: 4` and seed `129573599566127`. Match `candidateVersionId` to the policy by copying it into the `experiment version` command below. The output names the policy and lists its recorded source file and hash.
-2. Travel first shipped five lots in one simulated hour, so `throughput_per_hour` is 5.0. Open `evidence.policy_actions` in the same trial. Of 1,800 decisions, it held 1,673 times, assigned a vehicle 124 times and issued a charge command three times. The headless grader saves the counts, without recording when each choice occurred.
-3. On the same seed, urgency first shipped 13 lots, nine of them on time. Travel first delivered all five of its lots on time. Compare shipment counts alongside the on-time percentage: 100% on time can still mean fewer on-time shipments.
-
-```sh
-uv run --locked --project catalog/asteria_factory optpilot experiment version VERSION_ID --store ./asteria-guided-records
-uv run --locked --project catalog/asteria_factory optpilot experiment report asteria-normal-01 --store ./asteria-guided-records --output ./asteria-normal-01.html
-```
-
-The HTML report opens offline and keeps the scores and reviewed input versions together. It omits raw trial evidence by default; use `experiment detail` to inspect it. For a second comparison, keep the ledger directory and pick a new run ID and report filename. If you change a policy, review again to record its new source version. [Report options](https://minds-thu.github.io/OptPilot/reference/diagnostics-and-reports/#share-a-recorded-comparison)
-
-## Desktop: explore the simulation scenes {/* #desktop-scenes */}
-
-This walkthrough uses [Desktop 0.3.0](./demo/index.mdx). Its [built-in projects](./scenes/index.mdx) include a wafer fab, an automated chemistry lab and a three-floor machining and assembly plant. Each example includes a saved conversation, a relationship graph and recorded evaluations.
-
-Choose **Create editable copy** in **Project library**. Double-click an evaluation node in **Project structure → Relationship graph**, then select **Replay in 3D** to follow what happened in the simulation. No assistant account is needed to inspect the saved material. These 3D sessions use separate recordings from the public Core experiment above.
-
-### Compare two measurements from the same shift {/* #desktop-measurements */}
-
-In **Relationship graph**, look for the task **增加准时发运的批次** (increase on-time shipments). Open either evaluation named **均衡派车调梯 · 增加准时发运的批次** or **急单优先派车 · 增加准时发运的批次**. The saved project keeps the original Chinese names. Open the arrow beside **Replay in 3D** (**Choose and compare**). Pick a measurement, then select **Add comparison** to add the other. Both measurements use the same Task Instance, Environment v1 and seed 42. Balanced dispatch and lift scheduling shipped 22 lots, 16 on time. Urgency-first dispatch shipped 21, 11 on time. Both met the 12-lot shipment minimum.
-
-Select **Compare in 3D** and look at 0 seconds. Both controllers see nine queued jobs. They reply to `dispatch_fleet` with `balanced` and `urgency`, respectively. At five minutes, they first reply to `sequence_lifts` with `balanced` and `oldest`. Each measurement records six dispatch and six lift decisions. The shipment totals reflect both changes, so this comparison cannot isolate the effect of dispatch. To see the revised forklift routes in Environment v3, use **Preview interface** on the project toolbar. The report replay keeps the trace from the environment that produced that measurement.
-
-[See how a score links to its measurement](https://minds-thu.github.io/OptPilot/reference/evidence/#trace-a-desktop-score-to-a-measurement)
-
-## Keep going {/* #keep-going */}
-
-- [Change one dispatch weight and inspect both source versions](/blog/frozen-dispatch-review). Run two frozen reviews after editing the working file, then retrieve the exact source used by each.
-- [Run an interactive Evaluation](./interactive-evaluation.mdx). Use SimCraft to follow four candidate replies from the simulator's requests to a sealed report.
+Start with the [definition model](./intro.mdx). Choose an environment your project can run, describe the decision at its interface, and create a case with a clear success condition. The [definition reference](https://minds-thu.github.io/OptPilot/reference/definition-contracts/#starting-a-project) shows the required fields. The [interactive evaluation guide](./interactive-evaluation.mdx) follows a simulator that requests decisions during a run.

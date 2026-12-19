@@ -3,7 +3,7 @@ title: Run an interactive Evaluation
 description: Follow four SimCraft decisions from candidate replies to the score in a definition-v1 report.
 ---
 
-In the factory quickstart, the policy runs inside the grader for a whole trial. The SimCraft queue exposes each decision as a request. Use this smaller model to inspect how a definition-v1 Evaluation connects the candidate replies, the simulator events and the saved score.
+The SimCraft queue requests decisions during a run. The saved evaluation connects each reply to the resulting simulator event and final score.
 
 The queue starts with six jobs. At each simulated second, it asks the candidate how many to serve. The example candidate replies with `1, 2, 1, 2`. After the fourth tick, the evaluation scores the final state and seals the report.
 

@@ -18,12 +18,12 @@ The default site URL is `http://localhost:3000/OptPilot/`. Use
 
 ## Content
 
-- `src/pages/index.tsx` contains the homepage, including a five-seed dispatch table and a separate comparison from two saved Desktop measurements.
+- `src/pages/index.tsx` contains the homepage, with a cross-domain decision diagram, a definition graph and links to executable projects.
 - `static/media/scenes/` contains simulator stills and the receiving-area clip with its WebP poster. See [capture credits](SCENE-CAPTURES.md).
 - `content/docs/scenes/` describes what each simulation models and how to open the previews.
-- `content/docs/intro.mdx` and `src/components/OverviewPage/` explain the experiment model.
+- `content/docs/intro.mdx` and `src/components/SystemExplainer/` explain the decision model and its definitions.
 - `content/docs/demo/` describes the Desktop client and links to public releases.
-- `content/docs/start.mdx` provides the first-run path; its Chinese counterpart lives under `i18n/zh-CN/docusaurus-plugin-content-docs/current/`.
+- `content/docs/start.mdx` provides first-run paths for Desktop and Core; its Chinese counterpart lives under `i18n/zh-CN/docusaurus-plugin-content-docs/current/`.
 - `content/docs/interactive-evaluation.mdx` follows a real SimCraft request and response through a definition-v1 report.
 - `content/blog/` contains engineering notes.
 - `i18n/zh-CN/` contains Chinese pages and interface strings.

@@ -1,35 +1,26 @@
 ---
-title: Simulation scenes
-description: Explore OptPilot Desktop's wafer fab, automated chemistry lab and three-floor machining and assembly plant simulations.
+title: Example projects
+description: Explore the decisions and recorded measurements in three complete OptPilot Desktop simulation projects.
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import SceneShowcase, {AsteriaMachining} from '@site/src/components/SceneShowcase';
 
-OptPilot Desktop 0.3.0 includes three example projects. Each starts with a saved conversation, a relationship graph and evaluation reports. The images show the simulated environments. Select an image to see it full size. For the currently published installer, see the [download guide](../demo/index.mdx).
+The Desktop examples are editable projects with a simulation, versioned definitions and measured results. They share the same workspace as a project opened from a folder. Open a Task to see its allowed decisions and an Evaluation to inspect the results or play its recorded trajectory.
 
 <SceneShowcase fullSize headingLevel="h2" />
 
-## What to look for
+## Decisions in each project
 
-| Scene | Decision | Evidence |
+| Project | What the model brings together | What to inspect |
 | --- | --- | --- |
-| Wafer Fab | Choose which waiting lot to dispatch to a lithography tool. | Lot movement, queue delays, tool setup and completion times. |
-| Automated Chemistry Lab | Reserve an instrument slot and coordinate the sample handoff. | Transport and handoff phases, instrument occupancy and completed readouts. |
-| Three-floor Machining & Assembly Plant | Assign work to mobile vehicles and coordinate transport across floors. | Job queues, vehicle movements, lift trips and shipments. |
+| Wafer Fab | Process routes, tool readiness, overhead transport and stocker capacity | The joint Task binds lot dispatch, vehicle assignment, stocker selection and furnace batching. The layout and route are inputs to this study. |
+| Automated Chemistry Lab | Fixture layout, robot motion and a shared commissioning schedule | The receiving-station study evaluates a fixture move and handoff trajectory together. Its checks include contact, qualification and rejection of an obsolete work order. |
+| Three-floor Machining & Assembly Plant | Work release, fleet and lift scheduling, equipment recovery and vehicle control | The shift Task ties dispatch, lift order, repair, charging and travel speed to the same orders and resource constraints. |
 
-In the three-floor plant, find the task **增加准时发运的批次** (increase on-time shipments). Its two evaluations, **均衡派车调梯 · 增加准时发运的批次** and **急单优先派车 · 增加准时发运的批次**, compare two controllers that use different rules for dispatch and lift scheduling. They use the same order list and random seed. Check how many lots shipped and how many arrived on time. In the replay, follow a job through pickup, a lift transfer and its next station.
+From **Home**, open a project in **Project library**. Open the **Relationship graph** to trace a result to the versions that produced it. In an Evaluation report, **Replay in 3D** opens the saved measurement in another workspace tab. **Preview interface** opens the current project scene.
 
-## Open an example in Desktop
-
-1. From **Home**, open **Project library**. Find a built-in scene and choose **Create editable copy**.
-2. In **Project structure**, select **Preview interface** to open the **Simulation preview** tab. You can play the demonstration or move to a different observation without launching an evaluation.
-3. Return to **Project structure**, select **Relationship graph** and double-click an evaluation node. Its report opens in a tab on the right. Select **Replay in 3D** to watch the saved measurement in another tab in the same window. To compare two measurements, open the arrow beside **Replay in 3D** (**Choose and compare**) in the report. Select the first measurement, choose **Add comparison**, select a compatible second measurement, then choose **Compare in 3D**.
-4. Open the saved conversation to see how the task, candidate and metric were chosen. In the graph, follow the connections from the evaluation to the versions it used.
-
-The example projects include 12 saved reports for Wafer Fab, 17 for the lab and 13 for the three-floor plant. Preview and replay use the bundled viewer. You can inspect all three without connecting an assistant, creating an API key or starting an evaluation. The Windows build is intended for inspecting saved reports, previews and replays. To start a new local simulation evaluation on a supported macOS or Linux configuration, open **Runs and results** and select **New run**. Check the project requirements and the runtime and Docker settings in the evaluation setup.
-
-The three previews follow the Desktop language setting. You can switch between English and Simplified Chinese in **Settings**. The preview reloads in the selected language.
+The projects include 42 saved evaluations. Browsing needs no assistant account. Platform and runtime requirements for a new run are listed in the [Desktop guide](../demo/index.mdx).
 
 ## The receiving area {/* #receiving-area */}
 
@@ -68,4 +59,4 @@ The machining floor combines enclosed CNC machining, roller conveyors and fenced
 
 <AsteriaMachining />
 
-To run an experiment in Python, follow the [Core quickstart](../start.mdx). The [Factory dispatch case study](https://minds-thu.github.io/OptPilot/reference/case-study-asteria/) covers a separate headless dispatch comparison, with its own inputs and limitations.
+Use the [Core quickstart](../start.mdx) for an example outside the simulations. The [factory dispatch case study](https://minds-thu.github.io/OptPilot/reference/case-study-asteria/) documents a separate headless model.
