@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import stat
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -294,7 +295,8 @@ class DefinitionResourceTest(unittest.TestCase):
         def replace_parent(path, owned):
             original(path, owned)
             if path == target / "nested":
-                self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o700)
+                if os.name != "nt":
+                    self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o700)
                 path.rename(moved)
                 try:
                     path.symlink_to(outside, target_is_directory=True)
@@ -428,6 +430,55 @@ class DefinitionResourceTest(unittest.TestCase):
             resources.freeze_file(self.store, fifo)
         with self.assertRaises(ValueError):
             resources.freeze_directory(self.store, self.source)
+
+    def test_windows_cross_accessor_snapshot_preserves_stable_fields(self):
+        common = dict(st_dev=2, st_ino=3, st_size=4, st_mode=stat.S_IFREG | 0o644,
+                      st_mtime_ns=10, st_birthtime_ns=11)
+        path = SimpleNamespace(**common, st_ctime_ns=11)
+        descriptor = SimpleNamespace(**common, st_ctime_ns=12)
+        with patch.object(resources.os, "name", "nt"):
+            self.assertTrue(resources._same_open_file(path, descriptor))
+            for field, value in common.items():
+                with self.subTest(field=field):
+                    changed = SimpleNamespace(**{**common, field: value + 1}, st_ctime_ns=12)
+                    self.assertFalse(resources._same_open_file(path, changed))
+            del descriptor.st_birthtime_ns
+            self.assertFalse(resources._same_open_file(path, descriptor))
+            del path.st_birthtime_ns
+            self.assertFalse(resources._same_open_file(path, descriptor))
+            descriptor.st_ctime_ns = path.st_ctime_ns
+            self.assertTrue(resources._same_open_file(path, descriptor))
+
+    @unittest.skipUnless(os.name == "nt", "Windows file timestamps")
+    def test_windows_file_with_distinct_creation_and_modification_timestamps(self):
+        path = self.source / "fixture.py"
+        path.write_bytes(b"pass\n")
+        os.utime(path, (1700000000, 1700000000))
+        ref = resources.freeze_directory(self.store, self.source)
+        self.assertEqual(ref, resources.freeze_directory(self.store, self.source))
+        self.assertEqual(resources.read_file(self.store, resources.freeze_file(self.store, path)), b"pass\n")
+
+    def test_file_metadata_change_during_capture_is_rejected(self):
+        path = self.source / "file"
+        path.write_bytes(b"original")
+        file_stat = os.fstat
+        calls = 0
+
+        def metadata_changed(descriptor):
+            nonlocal calls
+            info = file_stat(descriptor)
+            calls += 1
+            if calls == 1:
+                return info
+            return SimpleNamespace(st_dev=info.st_dev, st_ino=info.st_ino, st_mode=info.st_mode,
+                                   st_size=info.st_size, st_mtime_ns=info.st_mtime_ns,
+                                   st_ctime_ns=info.st_ctime_ns + 1)
+
+        with patch.object(resources.os, "fstat", side_effect=metadata_changed):
+            with self.assertRaisesRegex(ValueError, "changed during capture"):
+                resources.freeze_file(self.store, path)
+        self.assertEqual(calls, 2)
+        self.assertFalse(self.store.exists())
 
     def test_file_changes_during_capture_are_rejected(self):
         source = self.source / "file"

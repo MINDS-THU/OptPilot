@@ -63,13 +63,16 @@ def request_cleanup(cancel, process, record):
         try:
             # The child tests marker existence. If atomic JSON replacement
             # failed, an exclusive empty marker still requests the same cleanup.
-            descriptor = os.open(cancel, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0)
+            descriptor = os.open(cancel, flags, 0o600)
             os.close(descriptor)
             record['cancel_marker_written'] = True
             record['cancel_marker_fallback'] = True
         except FileExistsError:
             try:
-                record['cancel_marker_written'] = stat.S_ISREG(cancel.lstat().st_mode)
+                info = cancel.lstat()
+                reparse = getattr(info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0)
+                record['cancel_marker_written'] = stat.S_ISREG(info.st_mode) and not reparse
             except BaseException as inspect_error:
                 record['cancel_marker_written'] = False
                 record['cancel_marker_error'] = f'{type(inspect_error).__name__}: {inspect_error}'

@@ -319,6 +319,19 @@ def _signature(info: os.stat_result) -> tuple:
     return (info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
+def _same_open_file(path_info: os.stat_result, descriptor_info: os.stat_result) -> bool:
+    path_signature, descriptor_signature = _signature(path_info), _signature(descriptor_info)
+    # Python 3.12 on Windows can mix creation and metadata change times in
+    # st_ctime depending on the accessor. Compare explicit creation times
+    # across accessors and keep st_ctime for comparisons within one accessor.
+    if os.name == "nt":
+        path_birth = getattr(path_info, "st_birthtime_ns", None)
+        descriptor_birth = getattr(descriptor_info, "st_birthtime_ns", None)
+        if path_birth is not None or descriptor_birth is not None:
+            return path_birth == descriptor_birth and path_signature[:-1] == descriptor_signature[:-1]
+    return path_signature == descriptor_signature
+
+
 def _require_kind(info: os.stat_result, kind: str, label: str) -> None:
     reparse = getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
     expected = stat.S_ISREG if kind == "file" else stat.S_ISDIR
@@ -336,6 +349,7 @@ def _read_file_descriptor(descriptor: int) -> bytes:
 
 
 def _capture_file(path, before, *, directory_fd=None) -> bytes:
+    _require_kind(before, "file", str(path))
     try:
         descriptor = os.open(path, _FILE_FLAGS, dir_fd=directory_fd)
     except OSError as error:
@@ -343,12 +357,13 @@ def _capture_file(path, before, *, directory_fd=None) -> bytes:
     try:
         opened = os.fstat(descriptor)
         _require_kind(opened, "file", str(path))
-        if _signature(before) != _signature(opened):
+        if not _same_open_file(before, opened):
             raise ValueError("Source file changed before capture.")
         payload = _read_file_descriptor(descriptor)
         after = os.fstat(descriptor)
         current = os.stat(path, dir_fd=directory_fd, follow_symlinks=False)
-        if _signature(opened) != _signature(after) or _signature(opened) != _signature(current):
+        _require_kind(current, "file", str(path))
+        if _signature(opened) != _signature(after) or _signature(before) != _signature(current):
             raise ValueError("Source file changed during capture.")
         if len(payload) != opened.st_size:
             raise ValueError("Source file size changed during capture.")

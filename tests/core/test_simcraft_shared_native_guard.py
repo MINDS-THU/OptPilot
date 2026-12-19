@@ -290,6 +290,20 @@ class SupervisionTests(unittest.TestCase):
             self.assertTrue(record['cancel_marker_fallback'])
             self.assertIn('synthetic JSON replace failure',record['cancel_record_error'])
 
+    def test_cancel_marker_without_nofollow_flag_is_exclusive(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            marker = Path(temporary)/'cancel.json'
+            child = SimpleNamespace(pid=12345)
+            record = {'cancel_reason':'test'}
+            with patch.object(guard.os, 'O_NOFOLLOW', 0, create=True), \
+                    patch.object(guard, 'write_json', side_effect=OSError('synthetic JSON replace failure')):
+                guard.request_cleanup(marker, child, record)
+                self.assertTrue(record['cancel_marker_fallback'])
+                marker.write_bytes(b'previous cancellation')
+                guard.request_cleanup(marker, child, record)
+            self.assertTrue(record['cancel_marker_written'])
+            self.assertEqual(marker.read_bytes(), b'previous cancellation')
+
     def test_repeated_primary_record_failure_uses_fallback_and_still_waits(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

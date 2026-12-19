@@ -170,7 +170,7 @@ class VersionedStudiesTest(unittest.TestCase):
             "unicode.txt": "方案版本\n".encode("utf-8"),
             "windows.txt": b"line one\r\nline two\r\n",
             "invalid.bin": b"\xff\xfe",
-            "nul.bin": b"valid utf-8\0binary",
+            "embedded-nul.bin": b"valid utf-8\0binary",
             "limit.txt": b"a" * (512 * 1024),
             "large.txt": "é".encode("utf-8") * (256 * 1024 + 1),
         }
@@ -187,7 +187,7 @@ class VersionedStudiesTest(unittest.TestCase):
                 self.assertEqual({key: preview[key] for key in ("path", "size", "sha256")}, metadata[path])
                 self.assertEqual(preview["size"], len(data))
                 self.assertEqual(preview["sha256"], hashlib.sha256(data).hexdigest())
-                if path in ("invalid.bin", "nul.bin", "large.txt"):
+                if path in ("invalid.bin", "embedded-nul.bin", "large.txt"):
                     self.assertNotIn("content", preview)
                     self.assertEqual(preview["unavailable"], "too-large" if path == "large.txt" else "binary")
                 else:
