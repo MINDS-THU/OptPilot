@@ -18,7 +18,7 @@ for (const locale of [
     model: 'The versions behind a measurement', measurement: 'Saved measurement',
     scenes: 'Example projects', explore: 'Browse the project gallery', sceneGuide: /simulation|example/i,
     sceneNames: ['Wafer Fab', 'Automated Chemistry Lab', 'Three-floor Machining & Assembly Plant'],
-    sceneEvidence: ['95 lots within the shift', 'one qualified change', 'shipped 23 lots']},
+    sceneEvidence: ['95 lots within the shift', 'one qualified change', 'both policies shipped 23 lots']},
   {prefix: 'zh-CN/', lang: 'zh-CN', title: '优化复杂系统中的决策',
     method: '了解工作原理', start: '开始使用 Core', download: '下载桌面客户端',
     reference: '查阅定义规范（英文）', navigationReference: '文档',
@@ -28,7 +28,7 @@ for (const locale of [
     model: '一次测量背后的定义版本', measurement: '已保存的测量',
     scenes: '示例项目', explore: '查看全部示例', sceneGuide: /仿真|示例/,
     sceneNames: ['晶圆厂', '自动化学实验室', '三层机加装配厂'],
-    sceneEvidence: ['班内各完成 95 批', '通过了一项变更验收', '发运了 23 批']},
+    sceneEvidence: ['班内各完成 95 批', '通过了一项变更验收', '两种方案均发运 23 批']},
 ]) {
   test(`${locale.lang}: simulation gallery loads and reflows`, async ({page, isMobile}, info) => {
     await page.goto(locale.prefix);
