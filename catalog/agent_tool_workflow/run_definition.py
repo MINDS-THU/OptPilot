@@ -214,18 +214,23 @@ def main():
     parser.add_argument("project", type=Path)
     parser.add_argument("--image", help="Immutable ID of an existing Linux Python Docker image")
     parser.add_argument("--docker", default="docker", help="Docker executable")
-    parser.add_argument("--execute", action="store_true", help="Approve execution of the checked-in local Adapter and Procedure")
-    parser.add_argument("--verify-only", action="store_true", help="Verify a saved run without Docker using the same catalog source")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--execute", action="store_true", help="Approve execution of the checked-in local Adapter and Procedure")
+    mode.add_argument("--register-only", action="store_true", help="Create an inspectable project without contacting Docker")
+    mode.add_argument("--verify-only", action="store_true", help="Verify a saved run without Docker using the same catalog source")
     args = parser.parse_args()
     project = args.project.expanduser().resolve()
     if args.verify_only:
-        if args.execute or args.image:
-            parser.error("--verify-only cannot be combined with --execute or --image")
+        if args.image:
+            parser.error("--verify-only cannot be combined with --image")
         verify_project(project)
         return
     if args.image is None:
         parser.error("--image is required when registering a new project")
     root, store, selected, deployment = registrations(project, args.image, args.docker)
+    if args.register_only:
+        print(json.dumps({"registered": True, "project": str(root), "evaluation": selected["evaluation"]}, indent=2))
+        return
     review = inspect_local_deployment(store, **deployment)
     write_json(root / "deployment-review.json", review)
     if not review["ready"]:

@@ -32,16 +32,25 @@ class AgentToolWorkflowTests(unittest.TestCase):
             self.assertIsNone(tools.combined("unknown", "2026-07-01", "2026-07-02"))
 
     def test_definition_v1_project_registers_the_same_candidates_and_instances(self):
-        from catalog.agent_tool_workflow.run_definition import registrations
         from optpilot.definition_store import read_definition
 
         with tempfile.TemporaryDirectory(prefix="optpilot-agent-workflow-registration.") as tmp:
-            root, store, selected, deployment = registrations(Path(tmp) / "project", "sha256:" + "7" * 64, sys.executable)
+            root = Path(tmp) / "project"
+            result = subprocess.run(
+                [sys.executable, str(PROJECT / "run_definition.py"), str(root), "--image", "sha256:" + "7" * 64,
+                 "--docker", str(Path(tmp) / "unavailable-docker"), "--register-only"],
+                check=True, capture_output=True, text=True, timeout=30,
+            )
+            selected = json.loads((root / "versions.json").read_bytes())
+            store = root / ".optpilot" / "experiments"
+            self.assertEqual(json.loads(result.stdout), {
+                "registered": True, "project": str(root.resolve()), "evaluation": selected["evaluation"],
+            })
             self.assertTrue((root / ".optpilot" / "definition-v1").is_file())
             self.assertFalse((root / "optpilot.recording.json").exists())
+            self.assertFalse((root / "deployment-review.json").exists())
             self.assertEqual(len(selected["candidates"]), 5)
             self.assertEqual(set(selected["instances"]), {"steady", "burst", "faults"})
-            self.assertEqual(deployment["evaluation_ref"], selected["evaluation"])
             fixed = read_definition(store, selected["evaluation"])["document"]["spec"]
             self.assertEqual(fixed["environments"], {"reporting": selected["environment"]})
             self.assertEqual(fixed["participants"], selected["candidates"])
