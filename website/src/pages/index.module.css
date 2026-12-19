@@ -7,7 +7,7 @@
   padding: clamp(2.6rem, 6.4vw, 6.2rem) 0 clamp(2.8rem, 5.5vw, 5.2rem);
   border-bottom: 1px solid var(--optpilot-border);
   background:
-    radial-gradient(ellipse at 74% 4%, rgba(53, 131, 126, 0.11), transparent 56%),
+    radial-gradient(ellipse at 74% 4%, rgba(126, 72, 152, 0.10), transparent 56%),
     var(--ifm-background-color);
 }
 
@@ -17,6 +17,20 @@
   grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
   align-items: center;
   gap: clamp(1.6rem, 5.05vw, 4.6rem);
+}
+
+.heroLayout {
+  row-gap: clamp(0.95rem, 3vw, 2.15rem);
+}
+
+.heroScope {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--optpilot-border);
+  color: var(--optpilot-ink-soft);
+  font-size: 0.81rem;
+  line-height: 1.6;
 }
 
 .eyebrow {
@@ -41,7 +55,6 @@
 :global(html[lang='zh-CN']) .heroTitle {
   max-width: none;
   font-size: clamp(2.4rem, 3.45vw, 3.68rem);
-  white-space: nowrap;
   letter-spacing: -0.035em;
   line-height: 1.13;
 }
@@ -169,6 +182,10 @@
     grid-template-columns: 1fr;
   }
 
+  .heroLayout {
+    row-gap: 1.35rem;
+  }
+
   .heroTitle {
     max-width: 17ch;
   }
@@ -195,11 +212,5 @@
   .heroActions .inlineLink {
     min-height: 2.75rem;
     align-items: center;
-  }
-}
-
-@media (max-width: 300px) {
-  :global(html[lang='zh-CN']) .heroTitle {
-    white-space: normal;
   }
 }

@@ -363,7 +363,7 @@
     "message": "复杂系统优化"
   },
   "home.meta.description": {
-    "message": "定义复杂系统在结构、运行和执行各层的决策。在明确的条件下评测方案，并追查结果来自哪里。"
+    "message": "OptPilot 是面向复杂系统优化的工作台。将决策定义为任务，评测候选方案，并追溯每项结果。"
   },
   "home.hero.eyebrow": {
     "message": "复杂系统优化工作台"
@@ -372,7 +372,7 @@
     "message": "优化复杂系统中的决策"
   },
   "home.hero.lead": {
-    "message": "把系统结构、运行策略和执行动作写成可评测的任务。智能体可以据此提出改动，团队可以核对每次评测用过的条件与方案。"
+    "message": "为智能体明确哪些决策可以调整，在相同条件下评测候选方案，看清一处改动如何影响系统的其他环节。"
   },
   "home.hero.method": {
     "message": "了解工作原理"
@@ -387,10 +387,10 @@
     "message": "先定义决策，再改变系统"
   },
   "home.model.problem": {
-    "message": "结构改变可用的动作。调度规则可能把瓶颈移到另一个环节。执行又会改变后续决策所看到的状态。"
+    "message": "一个项目可以定义关于布局、工具权限、调度或控制的决策。这些决策可能相互影响。图中的工具组合变化，就改变了请求在哪个环节排队。"
   },
   "home.model.method": {
-    "message": "环境接口规定决策能观察什么、能做什么。OptPilot 把方案绑定到明确的任务，并记录评测使用的输入版本、执行流程和实测结果。"
+    "message": "环境接口规定决策能观察什么、能做什么。任务定义可以调整的决策及其衡量方式。评测记录案例、版本和测量结果，方便复核。"
   },
   "home.model.link": {
     "message": "查阅定义规范（英文）"
@@ -421,123 +421,6 @@
   },
   "home.start.guide": {
     "message": "开始使用 Core"
-  },
-  "systemModel.domain.agents": {
-    "message": "智能体系统"
-  },
-  "systemModel.domain.power": {
-    "message": "电力系统"
-  },
-  "systemModel.domain.network": {
-    "message": "通信网络"
-  },
-  "systemModel.domain.production": {
-    "message": "生产系统"
-  },
-  "systemModel.agent.design": {
-    "message": "工具权限与工作流"
-  },
-  "systemModel.agent.operations": {
-    "message": "请求路由与并发配额"
-  },
-  "systemModel.agent.execution": {
-    "message": "工具调用与失败恢复"
-  },
-  "systemModel.agent.designDetail": {
-    "message": "工作流规定每个请求可以使用哪些工具，以及哪些步骤需要等待上游输出。"
-  },
-  "systemModel.agent.operationsDetail": {
-    "message": "把请求分配给可用的执行节点。并发配额会改变排队情况，也会影响各个步骤能用到的资源。"
-  },
-  "systemModel.agent.executionDetail": {
-    "message": "工具调用可能成功、失败或超时。重试会占用资源，也可能改变下一个请求的分配。"
-  },
-  "systemModel.power.design": {
-    "message": "电网拓扑与储能配置"
-  },
-  "systemModel.power.operations": {
-    "message": "电源调度与备用安排"
-  },
-  "systemModel.power.execution": {
-    "message": "功率设定值与响应"
-  },
-  "systemModel.power.designDetail": {
-    "message": "网络连接和储能容量决定功率可以输送到哪里、哪些资源能够应对需求变化。"
-  },
-  "systemModel.power.operationsDetail": {
-    "message": "分时安排发电和备用容量，同时考虑线路潮流和设备限额。"
-  },
-  "systemModel.power.executionDetail": {
-    "message": "运行条件变化时，控制器调整设定值。观测到的响应可以用于下一轮调度。"
-  },
-  "systemModel.network.design": {
-    "message": "链路与边缘节点部署"
-  },
-  "systemModel.network.operations": {
-    "message": "流量路由与准入"
-  },
-  "systemModel.network.execution": {
-    "message": "速率控制与重传"
-  },
-  "systemModel.network.designDetail": {
-    "message": "链路容量和边缘节点位置决定各类流量可以走哪些路径。"
-  },
-  "systemModel.network.operationsDetail": {
-    "message": "流量负载变化时，准入和路由规则在各类流量之间分配路径。"
-  },
-  "systemModel.network.executionDetail": {
-    "message": "速率调整和重传影响丢包率与队列占用，进而影响下一轮路由决策。"
-  },
-  "systemModel.production.design": {
-    "message": "布局与设备容量"
-  },
-  "systemModel.production.operations": {
-    "message": "派工与共享资源分配"
-  },
-  "systemModel.production.execution": {
-    "message": "运动控制与设备交接"
-  },
-  "systemModel.production.designDetail": {
-    "message": "布局决定有哪些搬运路线和中转位置。"
-  },
-  "systemModel.production.operationsDetail": {
-    "message": "派工决定将工单交给哪台设备、在哪些时段占用共享运输资源。"
-  },
-  "systemModel.production.executionDetail": {
-    "message": "交接是否顺利，会影响调度可用的设备以及下一轮可以安排的工单。"
-  },
-  "systemModel.layer.design": {
-    "message": "结构"
-  },
-  "systemModel.layer.operations": {
-    "message": "运行"
-  },
-  "systemModel.layer.execution": {
-    "message": "执行"
-  },
-  "systemModel.edge.design": {
-    "message": "约束可用的动作"
-  },
-  "systemModel.edge.operations": {
-    "message": "分配工作和资源"
-  },
-  "systemModel.edge.feedback": {
-    "message": "执行改变后续决策所看到的状态"
-  },
-  "systemModel.schematic": {
-    "message": "系统决策示意图"
-  },
-  "systemModel.illustration": {
-    "message": "建模举例"
-  },
-  "systemModel.domainSelect": {
-    "message": "系统领域"
-  },
-  "systemModel.layerLabel": {
-    "message": "决策层级"
-  },
-  "systemModel.disclaimer": {
-    "message": "系统模型和评测方法由各个项目提供。"
   },
   "systemModel.relation.eyebrow": {
     "message": "核心抽象"
@@ -589,5 +472,59 @@
   },
   "home.model.case": {
     "message": "查看智能体工具编排案例"
+  },
+  "home.hero.scope": {
+    "message": "适用于智能体工作流、电力系统、通信网络、生产设施等复杂系统。"
+  },
+  "home.workflow.kicker": {
+    "message": "已评测项目示例"
+  },
+  "home.workflow.title": {
+    "message": "报表智能体"
+  },
+  "home.workflow.control": {
+    "message": "工具工作流"
+  },
+  "home.workflow.separate": {
+    "message": "拆分工具"
+  },
+  "home.workflow.combined": {
+    "message": "合并工具"
+  },
+  "home.workflow.queue": {
+    "message": "请求队列"
+  },
+  "home.workflow.lookup": {
+    "message": "识别账户"
+  },
+  "home.workflow.aggregate": {
+    "message": "汇总用量"
+  },
+  "home.workflow.query": {
+    "message": "合并查询"
+  },
+  "home.workflow.verify": {
+    "message": "核验结果"
+  },
+  "home.workflow.separatePath": {
+    "message": "队列中的请求先识别账户，再汇总用量，最后核验结果。"
+  },
+  "home.workflow.combinedPath": {
+    "message": "队列中的请求运行一次合并查询，随后核验结果。"
+  },
+  "home.workflow.attempts": {
+    "message": "工具调用次数"
+  },
+  "home.workflow.onTime": {
+    "message": "按时完成"
+  },
+  "home.workflow.valid": {
+    "message": "结果正确"
+  },
+  "home.workflow.conditions": {
+    "message": "同一组突发负载 · {count} 个请求"
+  },
+  "home.workflow.evidence": {
+    "message": "查看调用记录"
   }
 }

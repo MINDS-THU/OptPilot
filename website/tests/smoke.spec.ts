@@ -12,22 +12,18 @@ for (const locale of [
   {prefix: '', lang: 'en', title: 'Optimize decisions in complex systems',
     method: 'How OptPilot works', start: 'Start with Core', download: 'Download Desktop',
     reference: 'Read the definition reference', navigationReference: 'Documentation',
-    agents: 'Agent systems', power: 'Power systems', network: 'Communication networks', production: 'Production systems',
-    structure: 'Structure', operations: 'Operations', execution: 'Execution',
-    agentsChoice: 'Tool access and workflow', powerChoice: 'Grid topology and storage',
-    powerExecution: 'Power setpoints and response',
-    scopeNote: 'Projects supply the system model and evaluation method.',
+    workflow: 'Reporting agent', separate: 'Separate tools', combined: 'Combined tool',
+    scope: 'For systems such as agent workflows, power grids, communication networks, and production facilities.',
+    traceLink: 'View the call traces', evidenceTitle: 'The queue behind a reporting agent',
     model: 'The versions behind a measurement', measurement: 'Saved measurement',
     scenes: 'Example projects', explore: 'Browse the project gallery', sceneGuide: /simulation|example/i,
     sceneNames: ['Wafer Fab', 'Automated Chemistry Lab', 'Three-floor Machining & Assembly Plant']},
   {prefix: 'zh-CN/', lang: 'zh-CN', title: '优化复杂系统中的决策',
     method: '了解工作原理', start: '开始使用 Core', download: '下载桌面客户端',
     reference: '查阅定义规范（英文）', navigationReference: '文档',
-    agents: '智能体系统', power: '电力系统', network: '通信网络', production: '生产系统',
-    structure: '结构', operations: '运行', execution: '执行',
-    agentsChoice: '工具权限与工作流', powerChoice: '电网拓扑与储能配置',
-    powerExecution: '功率设定值与响应',
-    scopeNote: '系统模型和评测方法由各个项目提供。',
+    workflow: '报表智能体', separate: '拆分工具', combined: '合并工具',
+    scope: '适用于智能体工作流、电力系统、通信网络、生产设施等复杂系统。',
+    traceLink: '查看调用记录', evidenceTitle: '报表智能体的工具队列',
     model: '一次测量背后的定义版本', measurement: '已保存的测量',
     scenes: '示例项目', explore: '查看全部示例', sceneGuide: /仿真|示例/,
     sceneNames: ['晶圆厂', '自动化学实验室', '三层机加装配厂']},
@@ -124,22 +120,18 @@ for (const locale of [
     await expect(page.locator('html')).toHaveAttribute('lang', locale.lang);
     const hero = page.getByRole('region', {name: locale.title});
     await expect(hero.getByRole('heading', {level: 1, name: locale.title})).toBeVisible();
-    const diagram = hero.getByRole('figure');
-    const tabs = diagram.getByRole('tab');
-    await expect(tabs).toHaveText([locale.agents, locale.power, locale.network, locale.production]);
-    await expect(diagram.getByRole('tab', {name: locale.agents})).toHaveAttribute('aria-selected', 'true');
-    const panel = diagram.getByRole('tabpanel');
-    await expect(panel).toContainText(locale.agentsChoice);
-    await expect(panel).toContainText(locale.structure);
-    await expect(panel).toContainText(locale.operations);
-    await expect(panel).toContainText(locale.execution);
-    await expect(diagram.getByText(locale.scopeNote)).toBeVisible();
-    await expect(hero.getByRole('img')).toHaveCount(0);
+    const diagram = hero.getByRole('figure', {name: locale.workflow});
+    await expect(diagram.getByRole('tab')).toHaveText([locale.separate, locale.combined]);
+    await expect(diagram.getByRole('tab', {name: locale.separate})).toHaveAttribute('aria-selected', 'true');
+    await expect(diagram.getByRole('tabpanel').locator('dd')).toHaveText(['15', '5/8', '8/8']);
+    await expect(hero.getByText(locale.scope)).toBeVisible();
     await expect(page.locator('main').getByRole('table')).toHaveCount(0);
     await expect(page.locator('main')).not.toContainText(/BM25|which dispatch rule handles the same shift|同样一个班次/i);
     const viewport = page.viewportSize();
-    const visibleLayer = await panel.getByRole('button', {name: new RegExp(locale.operations)}).boundingBox();
-    expect(visibleLayer!.y).toBeLessThan(viewport!.height);
+    const figureBounds = await diagram.boundingBox();
+    expect(figureBounds!.y).toBeLessThan(viewport!.height);
+    expect(figureBounds!.x + figureBounds!.width).toBeLessThanOrEqual(viewport!.width + 1);
+    await expect(diagram.locator('svg g[data-active=true]')).toHaveCSS('transition-duration', '0s');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth + 1));
     for (const image of await page.getByRole('region', {name: locale.scenes}).getByRole('img').all()) {
       await image.scrollIntoViewIfNeeded();
@@ -149,32 +141,29 @@ for (const locale of [
     await page.screenshot({path: info.outputPath('scope.png'), fullPage: true});
   });
 
-  test(`${locale.lang}: model diagram supports mouse, touch and keyboard`, async ({page}) => {
+  test(`${locale.lang}: evaluated workflow can be compared by pointer and keyboard`, async ({page}) => {
     await page.goto(locale.prefix);
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
-    const figure = page.locator('#decision-layers').getByRole('figure');
-    const agentTab = figure.getByRole('tab', {name: locale.agents});
-    await reachWithTab(page, agentTab);
-    await expect(agentTab).toHaveCSS('outline-width', '2px');
-    await page.keyboard.press('ArrowRight');
-    const powerTab = figure.getByRole('tab', {name: locale.power});
-    await expect(powerTab).toBeFocused();
-    await expect(powerTab).toHaveAttribute('aria-selected', 'true');
+    const figure = page.getByRole('figure', {name: locale.workflow});
+    const separate = figure.getByRole('tab', {name: locale.separate});
+    const combined = figure.getByRole('tab', {name: locale.combined});
     const panel = figure.getByRole('tabpanel');
-    await expect(panel).toContainText(locale.powerChoice);
-    const status = panel.getByRole('status');
-    const oldDetail = await status.textContent();
-    const execution = panel.getByRole('button', {name: new RegExp(locale.powerExecution)});
-    await execution.click();
-    await expect(execution).toHaveAttribute('aria-pressed', 'true');
-    await expect(status).not.toHaveText(oldDetail!);
-    await powerTab.focus();
-    await page.keyboard.press('End');
-    await expect(figure.getByRole('tab', {name: locale.production})).toBeFocused();
+    await reachWithTab(page, separate);
+    await expect(separate).toHaveCSS('outline-width', '2px');
+    await page.keyboard.press('ArrowRight');
+    await expect(combined).toBeFocused();
+    await expect(combined).toHaveAttribute('aria-selected', 'true');
+    await expect(panel).toHaveAccessibleName(locale.combined);
+    await expect(panel.locator('dd')).toHaveText(['8', '1/8', '8/8']);
     await page.keyboard.press('Home');
-    await expect(agentTab).toBeFocused();
-    await expect(agentTab).toHaveAttribute('aria-selected', 'true');
-    await expect(panel).toContainText(locale.agentsChoice);
+    await expect(separate).toBeFocused();
+    await expect(panel.locator('dd')).toHaveText(['15', '5/8', '8/8']);
+    await combined.click();
+    await expect(panel.locator('dd')).toHaveText(['8', '1/8', '8/8']);
+    await figure.getByRole('link', {name: locale.traceLink}).click();
+    await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}blog/agent-workflow-evidence/?$`));
+    await expect(page.getByRole('heading', {name: locale.evidenceTitle, level: 1})).toBeVisible();
+    await page.goBack();
 
     const model = page.locator('#definition-model').getByRole('figure', {name: new RegExp(locale.model)});
     for (const label of ['Environment Interface', 'Environment', 'Task', 'Task Instance', 'Candidate', 'Evaluation', locale.measurement]) {

@@ -8,7 +8,8 @@ import Translate, {translate} from '@docusaurus/Translate';
 
 import ReferenceLink from '@site/src/components/ReferenceLink';
 import SceneShowcase from '@site/src/components/SceneShowcase';
-import {DefinitionModel, SystemLayers} from '@site/src/components/SystemExplainer';
+import HeroWorkflow from '@site/src/components/HeroWorkflow';
+import {DefinitionModel} from '@site/src/components/SystemExplainer';
 import styles from './index.module.css';
 
 export default function Home(): ReactNode {
@@ -17,14 +18,14 @@ export default function Home(): ReactNode {
   const download = useBaseUrl('/docs/demo');
   const start = useBaseUrl('/docs/start');
   const brokenLinks = useBrokenLinks();
-  brokenLinks.collectAnchor('decision-layers');
+  brokenLinks.collectAnchor('tool-workflow');
   brokenLinks.collectAnchor('definition-model');
   brokenLinks.collectAnchor('example-projects');
 
   return (
     <Layout
       title={translate({id: 'home.meta.title', message: 'Optimization for complex systems'})}
-      description={translate({id: 'home.meta.description', message: 'Define decisions across system design, operations, and execution. Compare proposed changes under explicit conditions and trace the results.'})}>
+      description={translate({id: 'home.meta.description', message: 'Define decisions, compare proposed changes, and trace the results. A workbench for agents and teams optimizing complex systems.'})}>
       <main>
         <section className={styles.hero} aria-labelledby="home-title">
           <div className={`${styles.container} ${styles.heroLayout}`}>
@@ -34,7 +35,7 @@ export default function Home(): ReactNode {
                 <Translate id="home.hero.title">Optimize decisions in complex systems</Translate>
               </h1>
               <p className={styles.heroLead}>
-                <Translate id="home.hero.lead">Define what can change in a system’s design, operation, or execution. Give agents clear tasks, evaluate proposed changes, and trace each result to the conditions that produced it.</Translate>
+                <Translate id="home.hero.lead">Give agents a precise definition of what can change. Test proposed changes under the same conditions and see how their effects carry through the system.</Translate>
               </p>
               <div className={styles.heroActions}>
                 <Link className="button button--primary button--lg" href={method}>
@@ -45,9 +46,12 @@ export default function Home(): ReactNode {
                 </Link>
               </div>
             </div>
-            <div id="decision-layers" className={styles.heroFigure}>
-              <SystemLayers />
+            <div id="tool-workflow" className={styles.heroFigure}>
+              <HeroWorkflow />
             </div>
+            <p className={styles.heroScope}>
+              <Translate id="home.hero.scope">For systems such as agent workflows, power grids, communication networks, and production facilities.</Translate>
+            </p>
           </div>
         </section>
 
@@ -59,10 +63,10 @@ export default function Home(): ReactNode {
                 <Translate id="home.model.title">Define the decision before changing the system</Translate>
               </Heading>
               <p>
-                <Translate id="home.model.problem">A change to the structure can open up new actions. A scheduling rule can move a bottleneck. Execution changes the state seen by later decisions.</Translate>
+                <Translate id="home.model.problem">A project can define decisions about layout, tool access, scheduling, or control. Those choices can affect one another. In this workflow, changing the tool arrangement shifts where requests queue.</Translate>
               </p>
               <p>
-                <Translate id="home.model.method">An environment interface specifies what a decision can observe and do. OptPilot binds proposed changes to a task and records the exact inputs, procedures, and measurements used to evaluate them.</Translate>
+                <Translate id="home.model.method">An environment interface specifies what a decision can observe and do. A task states what can change and how to measure it. An evaluation records the cases, versions, and results so the comparison can be checked.</Translate>
               </p>
               <div className={styles.modelLinks}>
                 <ReferenceLink className={styles.inlineLink} relativePath="definition-contracts/">
