@@ -50,7 +50,7 @@ export default function Home(): ReactNode {
               <HeroWorkflow />
             </div>
             <p className={styles.heroScope}>
-              <Translate id="home.hero.scope">For systems such as agent workflows, power grids, communication networks, and production facilities.</Translate>
+              <Translate id="home.hero.scope">Model decisions in agent workflows, power grids, communication networks, or production facilities. Your project provides the environment and evaluation method.</Translate>
             </p>
           </div>
         </section>

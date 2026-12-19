@@ -3,6 +3,8 @@ title: 运行第一次评测
 description: 在客户端查看已保存的评测，或使用 Core 在本地比较智能体工具流程。
 ---
 
+import ReferenceLink from '@site/src/components/ReferenceLink';
+
 ## 打开一个客户端项目
 
 [示例项目](./scenes/index.mdx)包含任务、方案、已保存的评测和仿真轨迹。打开其中一个项目，从任务找到方案和评测。报告里能看到评测所用的输入和版本。「三维回放」会把一条已保存的测量打开在工作区里。浏览和回放无需助手账号。
@@ -18,6 +20,8 @@ uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 ```
 
 每次运行使用一个新的输出目录。用 `report.html` 看对照结果，用 `run.json` 查阅单次试验和工具调用。评审文件记录这次运行所用的输入和方案版本。
+
+同一组负载也可以用<ReferenceLink relativePath="agent-tool-workflow/#run-the-managed-evaluation-and-verify-the-saved-report">托管评测（英文）</ReferenceLink>运行。在 Desktop 打开生成的项目，可以把固定负载、方案版本和已保存的测量放在一起核对。
 
 ## 开始定义自己的项目
 

@@ -3,6 +3,8 @@ title: Run your first evaluation
 description: Inspect a saved Desktop evaluation or run an agent tool workflow comparison locally with Core.
 ---
 
+import ReferenceLink from '@site/src/components/ReferenceLink';
+
 ## Open a Desktop project
 
 The [example projects](./scenes/index.mdx) come with Tasks, Candidates, saved evaluations and simulation traces. Open one and follow a connection from a Task to a Candidate and Evaluation. The Evaluation report shows which inputs and versions it used. **Replay in 3D** opens a saved measurement in the workspace. Browsing and playback require no assistant account.
@@ -18,6 +20,8 @@ uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 ```
 
 Use a new output directory. Open `report.html` for the results and `run.json` for individual trials and tool attempts. The review records the exact input and Candidate versions used by the run.
+
+The same workload also runs as a <ReferenceLink relativePath="agent-tool-workflow/#run-the-managed-evaluation-and-verify-the-saved-report">managed Evaluation</ReferenceLink>. Open that project in Desktop to inspect the fixed workloads, Candidate versions, and saved measurements together.
 
 ## Define a project
 
