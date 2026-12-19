@@ -66,36 +66,36 @@ markdown_extensions:
 
 nav:
   - Overview: index.md
-  - Get started:
+  - Start:
       - Install OptPilot: installation.md
       - Start an evaluation: getting-started.md
-  - Model a system:
+  - Model decisions:
+      - Model a decision: concepts.md
       - Definition v1 contracts: definition-contracts.md
-      - Manifest-based experiments: concepts.md
       - Candidate contracts: candidate-contracts.md
-      - Core architecture: architecture.md
-  - Run and improve:
-      - Choosing a runner: capabilities.md
-      - Local Evaluation deployment API: local-evaluation.md
-      - What happens during a run: how-it-works.md
-      - Run a candidate search: generate-and-optimize.md
+  - Evaluate and inspect:
+      - Local Evaluation deployment: local-evaluation.md
+      - Interpret results and evidence: evidence.md
+      - Diagnose setup and export reports: diagnostics-and-reports.md
+  - Examples:
+      - Reporting-agent workflow: agent-tool-workflow.md
+      - Factory dispatch study: case-study-asteria.md
+      - Resource reservations: resource-tutorial.md
+  - Python Study workflows:
+      - Choose a Study runner: capabilities.md
+      - What happens during a Study run: how-it-works.md
+      - Package a Python Study: tutorial-package.md
+      - Run a Candidate search: generate-and-optimize.md
       - Manage runs, resources and workers: operations.md
       - Run Harbor and import external results: external-results.md
-  - Evidence:
-      - Interpreting results and evidence: evidence.md
-      - Diagnose setup and export reports: diagnostics-and-reports.md
       - Export and replay a portable experiment: portable-experiments.md
-      - Query bounds and performance: query-performance.md
-  - Examples:
-      - Agent tool workflow: agent-tool-workflow.md
-      - Factory dispatch case study: case-study-asteria.md
-      - Build a factory staffing experiment: tutorial-package.md
-      - Share a colorimeter between trials: resource-tutorial.md
   - Reference and support:
       - Project manifest: configuration.md
       - Command-line interface: cli.md
       - Generator API: methods.md
       - Optuna integration: optuna.md
+      - Core architecture: architecture.md
+      - Query bounds and performance: query-performance.md
       - Supported API: api-contracts.md
       - Troubleshoot installation and runs: troubleshooting.md
       - Verify release provenance: release-provenance.md

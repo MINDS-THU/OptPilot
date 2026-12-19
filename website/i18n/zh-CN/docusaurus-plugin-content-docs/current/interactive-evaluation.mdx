@@ -26,4 +26,4 @@ SimCraft 队列在运行中逐次请求决策。保存的评测记录把每次�
 
 累计等待等于每步处理后仍在积压的作业数之和。四步的积压分别为 `5, 3, 2, 0`，相加得到 `10`。任务中声明的停止条件会在第 4 个模拟秒关闭测量。Core 将得分和对应的测量引用保存在封存的报告修订中。
 
-这个示例只用一个固定方案跑一个案例。要比较策略，需要让多种方案在同一组案例下运行。想看看三维仿真中的报告怎样对应到测量，可查看[工厂已保存的评测（英文）](https://minds-thu.github.io/OptPilot/reference/evidence/#trace-a-desktop-score-to-a-measurement)。
+这个示例让一个固定方案运行一个案例。要比较策略，可以让多种方案在同一组案例下运行。[实验室的已保存评测（英文）](https://minds-thu.github.io/OptPilot/reference/evidence/#trace-a-desktop-score-to-a-measurement)展示了如何从报告中的分数追溯到测量及对应的三维回放。

@@ -26,7 +26,7 @@ uv run optpilot --version
 uv run optpilot --help
 ```
 
-From the checkout, try the [factory dispatch comparison](case-study-asteria.md). It uses Python 3.11 or newer and a locked dependency set. Downloading dependencies needs internet access; the simulation itself runs locally and requires no model account or Docker.
+From the checkout, run the [reporting-agent comparison](agent-tool-workflow.md). It runs locally on synthetic data and needs no model account or Docker. The [production dispatch study](case-study-asteria.md) adds a simulator with its own locked dependencies.
 
 ## Desktop installers
 

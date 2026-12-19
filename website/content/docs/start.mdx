@@ -1,28 +1,30 @@
 ---
-title: Run your first evaluation
-description: Inspect a saved Desktop evaluation or run an agent tool workflow comparison locally with Core.
+title: Get started with OptPilot
+description: Inspect an existing evaluation, run a local comparison, or define a decision in your own system.
 ---
 
 import ReferenceLink from '@site/src/components/ReferenceLink';
 
-## Open a Desktop project
+## Inspect a saved evaluation in Desktop
 
-The [example projects](./scenes/index.mdx) come with Tasks, Candidates, saved evaluations and simulation traces. Open one and follow a connection from a Task to a Candidate and Evaluation. The Evaluation report shows which inputs and versions it used. **Replay in 3D** opens a saved measurement in the workspace. Browsing and playback require no assistant account.
+Open a project from the [Desktop project library](./scenes/index.mdx#recorded-runs). Choose a Task in **Project structure → Relationship graph**. Check its decisions and constraints, then open a linked Evaluation. Follow a score to its measurement and run versions. Choose **Replay in 3D** when the measurement includes a compatible simulation recording. Browsing and playback require no assistant account.
 
-## Run a comparison with Core
+[Find an installer and check your platform](./demo/index.mdx)
 
-The [reporting agent example](https://minds-thu.github.io/OptPilot/reference/agent-tool-workflow/) evaluates tool workflow, request admission and retry behavior on the same fixed workloads. The tools run real SQLite queries on synthetic data. Request timing and service capacity are model inputs.
+## Run a comparison with Core {/* #run-a-comparison-with-core */}
 
-From the Core source checkout, with [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run:
+Start with the [reporting-agent case](./scenes/index.mdx#reporting-agent). It compares tool structure, admission and retry policies across fixed request workloads. Its tools execute read-only SQLite queries on synthetic data. Request timings and capacity are model inputs.
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/). From the Core source checkout, run the following command with a fresh output directory.
 
 ```sh
 uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 ```
 
-Use a new output directory. Open `report.html` for the results and `run.json` for individual trials and tool attempts. The review records the exact input and Candidate versions used by the run.
+Open `report.html` to compare results and `run.json` to inspect tool attempts. The saved review identifies the candidate, case and grader versions. The native Study needs no Docker or model account. A separate <ReferenceLink relativePath="agent-tool-workflow/#run-the-managed-evaluation-and-verify-the-saved-report">managed Evaluation guide</ReferenceLink> runs the workload on a supported host and opens its recorded measurements in Desktop.
 
-The same workload also runs as a <ReferenceLink relativePath="agent-tool-workflow/#run-the-managed-evaluation-and-verify-the-saved-report">managed Evaluation</ReferenceLink>. Open that project in Desktop to inspect the fixed workloads, Candidate versions, and saved measurements together.
+## Define a decision in your own system
 
-## Define a project
-
-Start with the [definition model](./intro.mdx). Choose an environment your project can run, describe the decision at its interface, and create a case with a clear success condition. The [definition reference](https://minds-thu.github.io/OptPilot/reference/definition-contracts/#starting-a-project) shows the required fields. The [interactive evaluation guide](./interactive-evaluation.mdx) follows a simulator that requests decisions during a run.
+1. Read the [decision model](./intro.mdx) and choose one change you want to assess.
+2. Specify the allowed actions, observations, case inputs and success criteria. Keep the other conditions fixed for an initial comparison.
+3. Prepare an executable environment and choose a supported evaluation path. The [definition reference](https://minds-thu.github.io/OptPilot/reference/definition-contracts/#starting-a-project) covers the contracts. The [interactive evaluation guide](./interactive-evaluation.mdx) follows a simulator that requests decisions during a run.

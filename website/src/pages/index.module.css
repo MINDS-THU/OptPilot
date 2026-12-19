@@ -77,6 +77,8 @@
 
 .heroFigure,
 .modelSection,
+.evidenceSection,
+.evidenceFigure,
 .scenesSection {
   scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);
 }
@@ -103,19 +105,35 @@
 }
 
 .modelSection,
+.evidenceSection,
 .scenesSection,
 .startSection {
   padding: clamp(2.6rem, 6vw, 5.5rem) 0;
 }
 
 .modelSection,
+.evidenceSection,
 .scenesSection {
   border-bottom: 1px solid var(--optpilot-border);
 }
 
 .modelSection,
+.scenesSection,
 .startSection {
   background: var(--optpilot-surface-soft);
+}
+
+.evidenceLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  align-items: center;
+  gap: clamp(1.45rem, 5.1vw, 5rem);
+}
+
+.evidenceLayout .evidenceContext {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid var(--optpilot-border-strong);
+  font-size: 0.87rem;
 }
 
 .sectionCopy h2,
@@ -178,6 +196,7 @@
 @media (max-width: 900px) {
   .heroLayout,
   .modelLayout,
+  .evidenceLayout,
   .startLayout {
     grid-template-columns: 1fr;
   }

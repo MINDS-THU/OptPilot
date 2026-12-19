@@ -51,7 +51,7 @@ produced.
 A measurement can also own a native model trace. The viewer's compatible
 assets are resolved separately from the report. Its playback attaches to the
 measured Environment version and measurement ID, while a project's ordinary
-preview follows its current declaration. See [the factory walkthrough](evidence.md#trace-a-desktop-score-to-a-measurement).
+preview follows its current declaration. See [the lab walkthrough](evidence.md#trace-a-desktop-score-to-a-measurement).
 
 ### Manifest-based execution path
 
@@ -126,6 +126,8 @@ that unreached modules are safe to delete. See [API compatibility](api-contracts
 the wider `realm/` tree owns its content, authority, projection and execution
 records. `realm/ledger.py` has its own migration history and SQL files in
 `realm/migrations/`. These are separate from the active experiment databases.
+Realm execution requires a POSIX host. The current Desktop and native Windows
+workflows use the active experiment databases.
 
 Older modules such as `storage.py` contain a directory-based
 `LocalEvidenceStore`. They are neither the active experiment ledger nor the

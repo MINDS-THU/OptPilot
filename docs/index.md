@@ -1,23 +1,24 @@
 # OptPilot Core
 
-OptPilot Core is an open-source Python library and CLI for optimizing decisions in complex systems. Use it to describe a decision, connect an environment and measure how a proposed change behaves under defined conditions.
+OptPilot Core is the open-source Python library and command-line interface for defining and evaluating decisions in complex systems.
 
-A change to an agent workflow can shift load between tools. A change to factory dispatch can increase competition for transport and buffers. A project can evaluate a single decision or several that interact across system design, operations and execution. The author supplies the environment, test cases and success criteria.
+A reporting workflow determines which worker pools requests depend on. Its scheduling policy determines who gets capacity, and retries consume capacity that other requests may need. Similar dependencies occur when equipment layout affects a robot's actions, or when network topology changes how traffic can be scheduled. OptPilot records the decisions under study, the conditions in which they run and the evidence used to score them.
 
-## Start with your project
+## Define what you want to change
+
+1. Choose a decision boundary. Identify the available operations and observations, the actions a Candidate may choose and the outcomes you care about.
+2. Set the case inputs and what stays fixed. Compare on shared conditions to study one change, or evaluate a combination when interacting decisions need to be assessed together.
+3. Connect the change to a measurement. A saved result carries the versions and evidence for review after the project evolves.
+
+Read [how to model decisions](concepts.md) for the vocabulary and [Definition v1 contracts](definition-contracts.md) for the precise formats.
+
+## Start with a suitable execution path
 
 | Goal | Where to start |
 | --- | --- |
-| Open a project and inspect its definitions and results | [Desktop first run](https://minds-thu.github.io/OptPilot/docs/demo) |
-| Run a comparison from the command line | [Agent tool workflow](agent-tool-workflow.md) |
-| Define a new decision and its environment | [Definition contracts](definition-contracts.md#starting-a-project) |
-| Connect a simulator that requests decisions during a run | [Interactive evaluation](https://minds-thu.github.io/OptPilot/docs/interactive-evaluation) |
-| Choose a supported execution path | [Runner capabilities](capabilities.md) |
+| Inspect an existing project, report and replay | [Desktop first run](https://minds-thu.github.io/OptPilot/docs/demo) |
+| Run a local Python comparison using a native Study | [Reporting-agent workflow](agent-tool-workflow.md#run-the-native-study) |
+| Run a versioned Evaluation using a reviewed provider | [Start an evaluation](getting-started.md) |
+| Connect an environment that requests decisions while it runs | [Interactive simulation guide](https://minds-thu.github.io/OptPilot/docs/interactive-evaluation) |
 
-## From system to evidence
-
-1. **Define the boundary.** An Environment Interface declares the operations and events the system exposes. An Environment supplies an implementation. A Task states the decisions to make and how an outcome is assessed.
-2. **Specify what runs.** A Task Instance supplies case inputs. A Candidate fills the decisions with values or programs. An Evaluation selects fixed versions and a procedure to execute them.
-3. **Inspect the change.** The ledger links scores and measurements to their inputs and versions. Check constraints and per-case evidence before selecting the next change.
-
-The [definition contracts](definition-contracts.md) cover the Desktop project model and its execution API. Core also supports [manifest-based studies](concepts.md) for scripted batch comparisons. [Install Core 0.3.0](installation.md) to use the library or CLI.
+[Install OptPilot](installation.md) · [Explore measured examples](https://minds-thu.github.io/OptPilot/docs/scenes/) · [Read evidence behind a score](evidence.md)

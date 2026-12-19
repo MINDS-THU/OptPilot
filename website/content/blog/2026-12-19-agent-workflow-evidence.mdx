@@ -1,7 +1,7 @@
 ---
 slug: agent-workflow-evidence
 title: The queue behind a reporting agent
-description: Two tool workflows process the same burst of reporting requests. The call traces show where the deadlines are lost.
+description: Use a fixed workload and per-request records to identify where an agent workflow loses time.
 date: '2026-12-19T06:45:00'
 tags: [architecture]
 ---
@@ -9,18 +9,26 @@ tags: [architecture]
 import AgentWorkflowEvidence from '@site/src/components/AgentWorkflowEvidence';
 import ReferenceLink from '@site/src/components/ReferenceLink';
 
-A reporting agent looks up an account and totals its usage over a date range. We tried separate tools for these steps and a single tool that does both. Across the same burst of eight requests, the combined workflow made eight tool attempts and delivered one result on time. The split workflow made 15 attempts and delivered five on time.
+A proposed change can save work at one stage and increase waiting at another. To see the difference, define what changes, hold the comparison conditions fixed and record what each request actually experienced. The reporting-agent workflow shows how those three parts fit together.
 
 {/* truncate */}
 
+## Define the comparison
+
+The reporting workflow looks up an account, then totals its usage over a date range. One Candidate supplies separate tools for these steps. Another uses a single tool. The separate tools use distinct worker pools. The combined tool uses one pool of its own.
+
+Both Candidates receive the same frozen burst of eight requests. They use arrival-order admission, no retries, the same grader and the same limit of two active calls overall. Each tool has its own worker limit. The comparison measures the two configurations as defined, including how each uses the available capacity.
+
+## Follow a request through the run
+
 <AgentWorkflowEvidence />
 
-Both workflows returned eight correct outcomes, including the expected no-match for an unknown account. The trace shows why some arrived late. Request `r02` was due at tick 6. With separate tools, its account lookup started at tick 1 while the previous request was aggregating usage. It finished at tick 5. The combined tool had one worker slot and was still handling the previous request until tick 4. In that run, `r02` finished at tick 8.
+Both configurations returned eight correct outcomes, including an expected no-match result. The combined tool made eight attempts and met one deadline. The separate tools made 15 attempts and met five deadlines.
 
-## What the comparison holds fixed
+Request `r02` was due at tick six. With separate tools its lookup started at tick one, while the previous request was aggregating usage, and the new request finished at tick five. The combined tool's single worker was occupied until tick four. The same request finished at tick eight in that run. The two timings are recorded in the request's tool attempts.
 
-Both runs use the same frozen workload and grader, admit work by arrival order, and disable retries. The scheduler allows two active calls overall. The split workflow can overlap account lookup with aggregation. The combined workflow is limited to one active call by its own pool. The deadline result depends on those capacities and the modeled service times.
+## Read the limits of the finding
 
-The full Study covers five candidates across steady arrivals, a burst, and transient tool failures. It also varies deadline ordering and whether to retry a failed call. All 15 trials ran actual read-only SQLite queries against synthetic usage records. The timing comes from the model. The Study makes no LLM calls.
+The full Study evaluates five configurations across steady arrivals, a burst, and transient tool failures. It also varies deadline ordering and retries. The 15 trials execute actual read-only SQLite queries on synthetic usage records. The timing and worker capacities are model inputs. The Study makes no LLM calls.
 
-<ReferenceLink relativePath="agent-tool-workflow/">Run the Study and inspect the saved report</ReferenceLink>. Its request records and call traces show how each result was scored. The review identifies the exact workload, grader, and candidate versions behind the comparison.
+The evidence supports a trade-off under this workload and capacity model. To test a different capacity, save a new case, keep the criteria comparable, and check which requests changed and why. <ReferenceLink relativePath="agent-tool-workflow/">Run the Study and inspect the saved report</ReferenceLink>.

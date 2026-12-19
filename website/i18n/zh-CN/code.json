@@ -362,14 +362,11 @@
   "home.meta.description": {
     "message": "OptPilot 是面向复杂系统优化的工作台。将决策定义为任务，评测候选方案，并追溯每项结果。"
   },
-  "home.hero.eyebrow": {
-    "message": "复杂系统优化工作台"
-  },
   "home.hero.title": {
     "message": "优化复杂系统中的决策"
   },
   "home.hero.lead": {
-    "message": "为智能体明确哪些决策可以调整，在相同条件下评测候选方案，看清一处改动如何影响系统的其他环节。"
+    "message": "结构、调度和控制中的一处改动，可能改变系统其他环节面对的约束。OptPilot 把决策明确定义在项目中，让智能体能提出方案，并用运行记录核对影响。"
   },
   "home.hero.method": {
     "message": "了解工作原理"
@@ -381,13 +378,13 @@
     "message": "工作原理"
   },
   "home.model.title": {
-    "message": "先定义决策，再改变系统"
+    "message": "把决策定义成可验证的任务"
   },
   "home.model.problem": {
-    "message": "一个项目可以定义关于布局、工具权限、调度或控制的决策。这些决策可能相互影响。图中的工具组合变化，就改变了请求在哪个环节排队。"
+    "message": "环境接口界定可观测的信息和可执行的操作。任务定义要做的决策和评测标准。候选方案可以是一组设计参数、一条运行规则，也可以是在执行中作出响应的程序。"
   },
   "home.model.method": {
-    "message": "环境接口规定决策能观察什么、能做什么。任务定义可以调整的决策及其衡量方式。评测记录案例、版本和测量结果，方便复核。"
+    "message": "评测固定使用的输入和执行流程。保存的运行记录把结果与约束检查关联到实际运行的版本。团队和智能体可以先核对收益与代价，再决定下一步。"
   },
   "home.model.link": {
     "message": "查阅定义规范（英文）"
@@ -467,11 +464,8 @@
   "systemModel.relation.usesInterface": {
     "message": "任务引用环境接口。"
   },
-  "home.model.case": {
-    "message": "查看智能体工具编排案例"
-  },
   "home.hero.scope": {
-    "message": "可用于定义智能体工作流、电力系统、通信网络和生产设施等系统中的决策。运行环境和评测方法由项目提供。"
+    "message": "可以从一个决策开始，也可以联合评测共享资源或相互影响的决策。环境和评测方法由项目提供。"
   },
   "home.workflow.kicker": {
     "message": "已评测项目示例"
@@ -523,5 +517,158 @@
   },
   "home.workflow.evidence": {
     "message": "查看调用记录"
+  },
+  "decisionMap.agent.design": {
+    "message": "工具划分"
+  },
+  "decisionMap.agent.designEffect": {
+    "message": "工具的拆分方式决定哪些调用可以使用独立的工作池。"
+  },
+  "decisionMap.agent.effects": {
+    "message": "队列长度、完成时限、结果正确率"
+  },
+  "decisionMap.agent.execution": {
+    "message": "重试策略"
+  },
+  "decisionMap.agent.executionEffect": {
+    "message": "重试可能挽回失败的调用，也可能延长队列中其他请求的等待时间。"
+  },
+  "decisionMap.agent.label": {
+    "message": "智能体工作流"
+  },
+  "decisionMap.agent.operations": {
+    "message": "请求准入"
+  },
+  "decisionMap.agent.operationsEffect": {
+    "message": "准入规则决定哪些调用可以执行，以及还有多少容量留给重试。"
+  },
+  "decisionMap.design": {
+    "message": "系统设计"
+  },
+  "decisionMap.execution": {
+    "message": "控制与执行"
+  },
+  "decisionMap.feedback": {
+    "message": "观察指标"
+  },
+  "decisionMap.grid.design": {
+    "message": "馈线与储能布局"
+  },
+  "decisionMap.grid.designEffect": {
+    "message": "网络布局和储能位置决定哪些节点有可用容量。"
+  },
+  "decisionMap.grid.effects": {
+    "message": "电压约束、运行成本、备用容量"
+  },
+  "decisionMap.grid.execution": {
+    "message": "就地电压控制"
+  },
+  "decisionMap.grid.executionEffect": {
+    "message": "逆变器的控制设定会影响电压和剩余的响应能力。"
+  },
+  "decisionMap.grid.label": {
+    "message": "电力系统"
+  },
+  "decisionMap.grid.operations": {
+    "message": "功率调度与备用"
+  },
+  "decisionMap.grid.operationsEffect": {
+    "message": "功率调度决定哪些逆变器还有余量用于就地调压。"
+  },
+  "decisionMap.kicker": {
+    "message": "建模示意"
+  },
+  "decisionMap.lab.design": {
+    "message": "接收夹具布局"
+  },
+  "decisionMap.lab.designEffect": {
+    "message": "接收座移位后，可能需要先试机，再恢复作业。"
+  },
+  "decisionMap.lab.effects": {
+    "message": "调试时间、设备占用、验证结果"
+  },
+  "decisionMap.lab.execution": {
+    "message": "机械臂轨迹"
+  },
+  "decisionMap.lab.executionEffect": {
+    "message": "进给路径会影响安全间隙以及交接能否通过验证。"
+  },
+  "decisionMap.lab.label": {
+    "message": "化学实验室"
+  },
+  "decisionMap.lab.operations": {
+    "message": "设备预约"
+  },
+  "decisionMap.lab.operationsEffect": {
+    "message": "共用设备的可预约时段限制了能试验哪些交接路径。"
+  },
+  "decisionMap.network.design": {
+    "message": "链路与边缘容量"
+  },
+  "decisionMap.network.designEffect": {
+    "message": "链路容量和服务部署位置决定哪些路径可以承载流量。"
+  },
+  "decisionMap.network.effects": {
+    "message": "时延、丢包、带宽分配"
+  },
+  "decisionMap.network.execution": {
+    "message": "拥塞控制"
+  },
+  "decisionMap.network.executionEffect": {
+    "message": "调整发送速率会影响其他流量的时延、丢包率和吞吐量。"
+  },
+  "decisionMap.network.label": {
+    "message": "通信网络"
+  },
+  "decisionMap.network.operations": {
+    "message": "路由与准入"
+  },
+  "decisionMap.network.operationsEffect": {
+    "message": "多路流量共用一条路径时，队列积压可能触发拥塞控制。"
+  },
+  "decisionMap.operations": {
+    "message": "运行调度"
+  },
+  "decisionMap.revision": {
+    "message": "为下一轮调整提供依据"
+  },
+  "decisionMap.system": {
+    "message": "示例系统"
+  },
+  "decisionMap.title": {
+    "message": "决策如何相互影响"
+  },
+  "home.evidence.cases": {
+    "message": "查看已评测的项目"
+  },
+  "home.evidence.conditions": {
+    "message": "该项目对合成数据执行真实的 SQLite 查询，请求到达和服务用时由模型设定。"
+  },
+  "home.evidence.label": {
+    "message": "已记录的评测"
+  },
+  "home.evidence.lead": {
+    "message": "两套报表工作流处理同一批请求。工具的拆分方式和工作池容量决定哪些调用可以并行。运行记录能看出时间花在哪里，哪些请求没有按时完成。"
+  },
+  "home.evidence.title": {
+    "message": "工具设计如何改变请求队列"
+  },
+  "systemModel.type.interface": {
+    "message": "环境接口"
+  },
+  "systemModel.type.environment": {
+    "message": "环境"
+  },
+  "systemModel.type.task": {
+    "message": "任务"
+  },
+  "systemModel.type.instance": {
+    "message": "任务实例"
+  },
+  "systemModel.type.candidate": {
+    "message": "方案"
+  },
+  "systemModel.type.evaluation": {
+    "message": "评测"
   }
 }

@@ -1,19 +1,30 @@
 ---
 title: Example projects
-description: Explore the decisions and recorded measurements in three OptPilot Desktop simulation projects.
+description: Explore recorded evaluations in agent workflows, semiconductor manufacturing, laboratory automation and production logistics.
 ---
 
 import {SceneCase} from '@site/src/components/SceneShowcase';
+import ReferenceLink from '@site/src/components/ReferenceLink';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import Link from '@docusaurus/Link';
 
-These three editable simulation projects use the same workspace as a project opened from a folder. Each includes versioned definitions and recorded evaluations. Open a project from the **Project library** on Home, then use the **Relationship graph** under **Project structure** to find the tasks and evaluations below.
+Four projects show where decisions meet shared constraints. Follow the recorded results, then review the case and the conditions under which each result was measured.
+
+## Reporting agent {/* #reporting-agent */}
+
+Tool structure determines how requests share worker pools. The admission rule decides which request is served first and the retry policy determines how failures use the same capacity.
+
+With arrival order and no retries, both tool configurations returned eight correct outcomes for a burst of eight requests. Separate tools took 15 attempts and met five deadlines. The combined tool took eight attempts and met one deadline. The recorded request timelines show where work waited under the modeled worker limits. The case uses real read-only SQLite queries, synthetic inputs and modeled service times.
+
+<Link to={useBaseUrl('/blog/agent-workflow-evidence')}>Inspect the request timelines</Link> · [Run it with Core](../start.mdx#run-a-comparison-with-core)
 
 ## <span id="wafer-fab-label">Wafer Fab</span> {/* #wafer-fab */}
 
 <SceneCase scene="wafer-fab" labelId="wafer-fab-label">
 
-The joint production task holds the fab layout and process routes fixed. It decides which lots go to available tools, which overhead vehicles move them, where they wait for the next operation, and when furnaces start a batch. Those decisions share the same rail network and storage capacity.
+Lot assignments, overhead transport, stockers and furnace batching compete for the same rail and storage capacity. The comparison holds the facility and process routes fixed.
 
-Open **Raise shift output during vehicle maintenance** (提高天车检修期间的班产量). Both saved runs use a fleet of 20 and finish 95 lots within the shift. When vehicles are assigned by predicted arrival instead of longest idle time, the last lot leaves about 55 minutes earlier in this simulation.
+Both dispatch policies complete 95 lots during the 12-hour maintenance shift. Assigning vehicles by predicted arrival clears the full workload about 55 simulated minutes earlier. In Desktop, find **提高天车检修期间的班产量** (raise shift output during vehicle maintenance).
 
 </SceneCase>
 
@@ -21,9 +32,11 @@ Open **Raise shift output during vehicle maintenance** (提高天车检修期间
 
 <SceneCase scene="automated-lab" labelId="automated-lab-label">
 
-Moving a receiving fixture changes where the manipulator hands off samples. The project models how the layout and handoff trajectory affect commissioning, while trial reservations share equipment with scheduled work.
+Moving the receiving fixture changes the manipulator's handoff trajectory. Commissioning trials also compete for equipment with scheduled work. The evaluation measures commissioning time and checks whether the proposed change qualifies.
 
-Open **Shorten commissioning after moving the receiving fixture** (缩短接收座移位后的调试时间). The fixture-only candidate did not qualify the change. The candidate that compares four approaches records one qualified change and one blocked use of an obsolete authorization. The report keeps commissioning time and the qualification checks together.
+Under the same equipment reservation, moving the fixture alone failed the contact check. A search across four layout and trajectory combinations selected a joint change that passed a separate simulation check. It covered both classes of demand and required more development time in the model.
+
+In Desktop, find **缩短接收座移位后的调试时间** (shorten commissioning after moving the receiving fixture). <ReferenceLink relativePath="evidence/#trace-a-desktop-score-to-a-measurement">Follow the saved comparison</ReferenceLink>.
 
 </SceneCase>
 
@@ -31,14 +44,14 @@ Open **Shorten commissioning after moving the receiving fixture** (缩短接收�
 
 <SceneCase scene="asteria-factory" labelId="machining-plant-label">
 
-The plant links work release on the production floors to a fleet, shared lifts, equipment recovery, and shipping. The whole-plant task covers when to release orders, how to prioritize lifts and repairs, and how to set fleet charging and travel speed.
+Work release changes queues for a shared fleet and lifts. The demand-surge task compares dispatch and release policies with the arrival case and simulation version held fixed.
 
-Open **Increase shipments during an arrival surge** (提高到货高峰期的发运量). In the latest one-hour comparison, both policies shipped 23 lots. The dynamic policy lowered the peak number of released lots from 60 to 25, while total equipment time waiting for material increased from 3.3 to 3.9 hours.
+Each policy ships 23 lots. Dynamic release and lift scheduling reduce the peak number of released lots from 60 to 25 while aggregate equipment time waiting for material rises from 3.3 to 3.9 hours. In Desktop, open **提高到货高峰期的发运量** (increase shipments during an arrival surge) and inspect the two Evaluations on Environment v4.
 
 </SceneCase>
 
 ## Explore the recorded runs {/* #recorded-runs */}
 
-The three projects include 44 saved evaluations. Double-click an Evaluation to open its report. **Replay in 3D** opens the trajectory recorded for that measurement in a workspace tab. **Preview interface** opens the current environment, whose version can differ from the one used in the saved evaluation.
+The fab, lab and plant are editable projects in the Desktop **Project library**. They use the same workspace as a project opened from a folder, and together include 44 saved evaluations. In **Project structure → Relationship graph**, open an Evaluation to inspect its report. **Replay in 3D** opens the trajectory recorded for the selected measurement. **Preview interface** opens the project's current declared view, which may illustrate a different run or Environment version.
 
-Reports and replays open without an assistant account. See the [Desktop guide](../demo/index.mdx) for the requirements for running a new evaluation. The [Core quickstart](../start.mdx) runs a reporting-agent workflow with the same approach to versioning and evidence.
+Browsing and playback require no assistant account. The [Desktop guide](../demo/index.mdx) covers installation and the requirements for starting a new evaluation. The [Core quickstart](../start.mdx) opens the reporting case through its local command-line workflow.

@@ -18,9 +18,9 @@ The default site URL is `http://localhost:3000/OptPilot/`. Use
 
 ## Content
 
-- `src/pages/index.tsx` contains the homepage, with an interactive diagram backed by an evaluated reporting-agent project, a definition graph and links to executable projects.
+- `src/pages/index.tsx` introduces coupled decisions with modeling illustrations, then shows the definition graph and a comparison from the evaluated reporting-agent project.
 - `static/media/scenes/` contains the three simulator stills used in the gallery. See [capture credits](SCENE-CAPTURES.md).
-- `content/docs/scenes/` explains one task and its saved evaluations from each simulation project.
+- `content/docs/scenes/` links the reporting-agent comparison and the three Desktop simulation cases to their recorded evidence.
 - `content/docs/intro.mdx` and `src/components/SystemExplainer/` explain the decision model and its definitions.
 - `content/docs/demo/` describes the Desktop client and links to public releases.
 - `content/docs/start.mdx` provides first-run paths for Desktop and Core; its Chinese counterpart lives under `i18n/zh-CN/docusaurus-plugin-content-docs/current/`.
@@ -54,10 +54,10 @@ uv run python scripts/check_site_links.py site --base-path /OptPilot/
 ```
 
 The browser smoke suite uses Chromium at desktop and mobile sizes. It covers
-the scene gallery and full-size images in both languages, the first-result and
-download routes, keyboard access, on-demand video playback and its MP4 link,
-engineering-note navigation, language switching and the combined reference route. Build both sites
-and combine them into `site/` as CI does, then run the tests from `website/`.
+the decision diagram, recorded comparisons, the scene gallery and its
+full-size images, keyboard navigation, language switching, first-run and
+download routes, and the combined reference. Build both sites and combine
+them into `site/` as CI does, then run the tests from `website/`.
 
 ```sh
 npx --no-install playwright install chromium

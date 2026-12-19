@@ -13,29 +13,29 @@ export function DefinitionModel(): ReactNode {
         <div className={styles.inputGroup}>
           <p className={styles.groupLabel}><Translate id="systemModel.relation.system">The system</Translate></p>
           <div className={styles.modelNode}>
-            <strong>Environment Interface</strong>
+            <strong><Translate id="systemModel.type.interface">Environment Interface</Translate></strong>
             <span><Translate id="systemModel.relation.interface">Defines the operations and events the system exposes.</Translate></span>
           </div>
           <p className={styles.modelEdge}><span aria-hidden="true">↑</span> <Translate id="systemModel.relation.implements">Implements</Translate></p>
           <div className={styles.modelNode}>
-            <strong>Environment</strong>
+            <strong><Translate id="systemModel.type.environment">Environment</Translate></strong>
             <span><Translate id="systemModel.relation.environment">A specific implementation of the interface.</Translate></span>
           </div>
         </div>
         <div className={styles.inputGroup}>
           <p className={styles.groupLabel}><Translate id="systemModel.relation.decision">The decision</Translate></p>
           <div className={styles.modelNode}>
-            <strong>Task</strong>
+            <strong><Translate id="systemModel.type.task">Task</Translate></strong>
             <span><Translate id="systemModel.relation.task">Defines decisions and evaluation functions.</Translate></span>
           </div>
           <p className={styles.modelEdge}><span aria-hidden="true">↑</span> <Translate id="systemModel.relation.forTask">Reference the Task version</Translate></p>
           <div className={styles.splitNodes}>
             <div className={styles.modelNode}>
-              <strong>Task Instance</strong>
+              <strong><Translate id="systemModel.type.instance">Task Instance</Translate></strong>
               <span><Translate id="systemModel.relation.instance">Sets the conditions for one case.</Translate></span>
             </div>
             <div className={styles.modelNode}>
-              <strong>Candidate</strong>
+              <strong><Translate id="systemModel.type.candidate">Candidate</Translate></strong>
               <span><Translate id="systemModel.relation.candidate">Supplies values or a decision program.</Translate></span>
             </div>
           </div>
@@ -45,7 +45,7 @@ export function DefinitionModel(): ReactNode {
       <p className={styles.versionEdge}><span aria-hidden="true">↓</span> <Translate id="systemModel.relation.selects">Evaluation selects specific versions</Translate></p>
       <div className={styles.outputGroup}>
         <div className={styles.modelNode}>
-          <strong>Evaluation</strong>
+          <strong><Translate id="systemModel.type.evaluation">Evaluation</Translate></strong>
           <span><Translate id="systemModel.relation.evaluation">Connects cases, participants, and environments. Sets the procedure, permissions, and trial budget.</Translate></span>
         </div>
         <span className={styles.resultEdge} aria-hidden="true">→</span>

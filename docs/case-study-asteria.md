@@ -128,7 +128,7 @@ plan would be needed for a stronger claim.
 
 The package also defines a high-demand saturation case. It was not rerun for
 this case study; the normal-demand evidence above must not be presented as a
-fresh verification of that case. The [recorded Desktop evaluation](evidence.md#trace-a-desktop-score-to-a-measurement) uses a separate model and separate inputs. The table here comes from the public headless model, which needs no 3D physics or Desktop assets.
+fresh verification of that case. The [recorded Desktop evaluations](https://minds-thu.github.io/OptPilot/docs/scenes/#machining-plant) use separate models and inputs. The table here comes from the public headless model, which requires no 3D physics or Desktop assets.
 
 See the package's
 [source provenance](https://github.com/MINDS-THU/OptPilot/blob/main/catalog/asteria_factory/SOURCE_PROVENANCE.md)

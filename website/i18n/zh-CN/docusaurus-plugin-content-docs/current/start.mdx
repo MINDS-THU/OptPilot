@@ -1,28 +1,30 @@
 ---
-title: 运行第一次评测
-description: 在客户端查看已保存的评测，或使用 Core 在本地比较智能体工具流程。
+title: 上手 OptPilot
+description: 查看已保存的评测，用 Core 在本地运行对照试验，或定义自己系统中的一项决策。
 ---
 
 import ReferenceLink from '@site/src/components/ReferenceLink';
 
-## 打开一个客户端项目
+## 在客户端查看已保存的评测
 
-[示例项目](./scenes/index.mdx)包含任务、方案、已保存的评测和仿真轨迹。打开其中一个项目，从任务找到方案和评测。报告里能看到评测所用的输入和版本。「三维回放」会把一条已保存的测量打开在工作区里。浏览和回放无需助手账号。
+从[客户端项目库](./scenes/index.mdx#recorded-runs)打开一个项目。在「项目结构 → 关系图」中选中一个任务，先核对它的决策和约束，再打开关联的评测。从评分追到对应测量与运行版本。如果测量包含可播放的仿真记录，选择「三维回放」即可在工作区查看。浏览和回放无需助手账号。
 
-## 用 Core 跑一组对照试验
+[选择安装包并核对平台要求](./demo/index.mdx)
 
-[智能体工具流程案例（英文）](https://minds-thu.github.io/OptPilot/reference/agent-tool-workflow/)在同一组固定负载上评测工具流程、请求准入和重试。工具在合成数据上执行真实的 SQLite 查询。请求的到达时间和服务容量是模型输入。
+## 用 Core 跑一组对照试验 {/* #run-a-comparison-with-core */}
 
-安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，在 Core 源码目录运行：
+从[报表智能体案例](./scenes/index.mdx#reporting-agent)开始。它在固定的请求负载上比较工具结构、请求准入和重试策略。工具对合成数据执行只读 SQLite 查询，请求时序和容量由模型设定。
+
+安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，然后在 Core 源码目录运行以下命令。每次使用新的输出目录。
 
 ```sh
 uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 ```
 
-每次运行使用一个新的输出目录。用 `report.html` 看对照结果，用 `run.json` 查阅单次试验和工具调用。评审文件记录这次运行所用的输入和方案版本。
+用 `report.html` 比较结果，用 `run.json` 核对单次工具调用。保存的评审记录本次使用的方案、案例和评分程序版本。这个本地对照试验无需 Docker 或模型账号。也可以按<ReferenceLink relativePath="agent-tool-workflow/#run-the-managed-evaluation-and-verify-the-saved-report">受管评测指南（英文）</ReferenceLink>在受支持的主机重跑，随后在客户端打开有运行记录的项目。
 
-同一组负载也可以用<ReferenceLink relativePath="agent-tool-workflow/#run-the-managed-evaluation-and-verify-the-saved-report">托管评测（英文）</ReferenceLink>运行。在 Desktop 打开生成的项目，可以把固定负载、方案版本和已保存的测量放在一起核对。
+## 定义自己系统中的一项决策
 
-## 开始定义自己的项目
-
-先看[工作原理](./intro.mdx)。选一个项目可以运行的环境，明确要在接口边界上做什么决策，再用一个有明确成功条件的案例开始。[定义参考（英文）](https://minds-thu.github.io/OptPilot/reference/definition-contracts/#starting-a-project)列出所需字段。[交互式评测](./interactive-evaluation.mdx)介绍如何接入会在运行中请求决策的仿真。
+1. 了解[决策模型](./intro.mdx)，选定一项想评估的改动。
+2. 明确可选动作、可观测信息、案例输入和判断标准。初次比较时保持其他条件一致。
+3. 准备可以执行的环境，并选择受支持的运行方式。[定义参考（英文）](https://minds-thu.github.io/OptPilot/reference/definition-contracts/#starting-a-project)列出所需契约，[交互式评测](./interactive-evaluation.mdx)展示如何运行会在过程中请求决策的仿真。

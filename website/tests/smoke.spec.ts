@@ -13,22 +13,32 @@ for (const locale of [
     method: 'How OptPilot works', start: 'Start with Core', download: 'Download Desktop',
     reference: 'Read the definition reference', navigationReference: 'Documentation',
     workflow: 'Reporting agent', separate: 'Separate tools', combined: 'Combined tool',
-    scope: 'Model decisions in agent workflows, power grids, communication networks, or production facilities. Your project provides the environment and evaluation method.',
+    scope: 'Start with one decision or evaluate several that share a resource or affect one another. Your project supplies the environment and evaluation method.',
+    map: 'How decisions interact', sketch: 'Modeling examples',
+    systems: ['Agent workflows', 'Chemistry lab', 'Power grids', 'Communications'],
+    boundaries: ['Tool boundaries', 'Fixture placement', 'Feeder and storage layout', 'Link and edge capacity'],
+    layers: ['System design', 'Scheduling', 'Control and execution'],
     traceLink: 'View the call traces', evidenceTitle: 'The queue behind a reporting agent',
     model: 'The versions behind a measurement', measurement: 'Saved measurement',
-    scenes: 'Example projects', explore: 'Browse the project gallery', sceneGuide: /simulation|example/i,
+    types: ['Environment Interface', 'Environment', 'Task', 'Task Instance', 'Candidate', 'Evaluation'],
+    scenes: 'Example projects', explore: 'Browse the project gallery', sceneGuide: /example/i,
     sceneNames: ['Wafer Fab', 'Automated Chemistry Lab', 'Three-floor Machining & Assembly Plant'],
-    sceneEvidence: ['95 lots within the shift', 'one qualified change', 'both policies shipped 23 lots']},
+    sceneEvidence: [/95 lots/, /passed a separate simulation check/, /23 lots/]},
   {prefix: 'zh-CN/', lang: 'zh-CN', title: '优化复杂系统中的决策',
     method: '了解工作原理', start: '开始使用 Core', download: '下载桌面客户端',
     reference: '查阅定义规范（英文）', navigationReference: '文档',
     workflow: '报表智能体', separate: '拆分工具', combined: '合并工具',
-    scope: '可用于定义智能体工作流、电力系统、通信网络和生产设施等系统中的决策。运行环境和评测方法由项目提供。',
+    scope: '可以从一个决策开始，也可以联合评测共享资源或相互影响的决策。环境和评测方法由项目提供。',
+    map: '决策如何相互影响', sketch: '建模示意',
+    systems: ['智能体工作流', '化学实验室', '电力系统', '通信网络'],
+    boundaries: ['工具划分', '接收夹具布局', '馈线与储能布局', '链路与边缘容量'],
+    layers: ['系统设计', '运行调度', '控制与执行'],
     traceLink: '查看调用记录', evidenceTitle: '报表智能体的工具队列',
     model: '一次测量背后的定义版本', measurement: '已保存的测量',
-    scenes: '示例项目', explore: '查看全部示例', sceneGuide: /仿真|示例/,
+    types: ['环境接口', '环境', '任务', '任务实例', '方案', '评测'],
+    scenes: '示例项目', explore: '查看全部示例', sceneGuide: /案例项目/,
     sceneNames: ['晶圆厂', '自动化学实验室', '三层机加装配厂'],
-    sceneEvidence: ['班内各完成 95 批', '通过了一项变更验收', '两种方案均发运 23 批']},
+    sceneEvidence: [/95 批/, /通过独立仿真复核/, /23 批/]},
 ]) {
   test(`${locale.lang}: simulation gallery loads and reflows`, async ({page, isMobile}, info) => {
     await page.goto(locale.prefix);
@@ -65,6 +75,8 @@ for (const locale of [
     await gallery.getByRole('link', {name: new RegExp(locale.explore)}).click();
     await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}docs/scenes/?$`));
     await expect(page.getByRole('heading', {level: 1, name: locale.sceneGuide})).toBeVisible();
+    await expect(page.getByRole('heading', {level: 2, name: new RegExp(locale.workflow)})).toHaveAttribute('id', 'reporting-agent');
+    await expect(page.locator('article a[href$="/blog/agent-workflow-evidence"]')).toBeVisible();
     const caseIds = ['wafer-fab', 'automated-lab', 'machining-plant'];
     for (const [index, filename] of filenames.entries()) {
       const url = `/OptPilot/${locale.prefix}media/scenes/${filename}.webp`;
@@ -76,6 +88,14 @@ for (const locale of [
       await fullSize.scrollIntoViewIfNeeded();
       await expect.poll(() => fullSize.getByRole('img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(1600);
     }
+    const lab = page.getByRole('region', {name: locale.sceneNames[1], exact: true});
+    const labProof = lab.locator('a[href="/OptPilot/reference/evidence/#trace-a-desktop-score-to-a-measurement"]');
+    await labProof.click();
+    await expect(page).toHaveURL(/\/OptPilot\/reference\/evidence\/#trace-a-desktop-score-to-a-measurement$/);
+    const comparison = page.getByRole('img', {name: /Desktop paired replay/});
+    await comparison.scrollIntoViewIfNeeded();
+    await expect.poll(() => comparison.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await page.goBack();
     await expect(page.locator('article video')).toHaveCount(0);
     const viewport = page.viewportSize()!;
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width + 1);
@@ -91,10 +111,13 @@ for (const locale of [
     await expect(page.locator('html')).toHaveAttribute('lang', locale.lang);
     const hero = page.getByRole('region', {name: locale.title});
     await expect(hero.getByRole('heading', {level: 1, name: locale.title})).toBeVisible();
-    const diagram = hero.getByRole('figure', {name: locale.workflow});
-    await expect(diagram.getByRole('tab')).toHaveText([locale.separate, locale.combined]);
-    await expect(diagram.getByRole('tab', {name: locale.separate})).toHaveAttribute('aria-selected', 'true');
-    await expect(diagram.getByRole('tabpanel').locator('dd')).toHaveText(['15', '5/8', '8/8']);
+    const diagram = hero.getByRole('figure', {name: locale.map});
+    await expect(diagram.getByText(locale.sketch, {exact: true})).toBeVisible();
+    await expect(diagram.getByRole('tab')).toHaveText(locale.systems);
+    await expect(diagram.getByRole('tab').first()).toHaveAttribute('aria-selected', 'true');
+    await expect(diagram.getByRole('tabpanel').getByRole('listitem')).toHaveCount(3);
+    for (const layer of locale.layers) await expect(diagram.getByText(layer, {exact: true}).first()).toBeVisible();
+    await expect(hero.getByRole('figure', {name: locale.workflow})).toHaveCount(0);
     await expect(hero.getByText(locale.scope)).toBeVisible();
     await expect(page.locator('main').getByRole('table')).toHaveCount(0);
     await expect(page.locator('main')).not.toContainText(/BM25|which dispatch rule handles the same shift|同样一个班次/i);
@@ -102,14 +125,40 @@ for (const locale of [
     const figureBounds = await diagram.boundingBox();
     expect(figureBounds!.y).toBeLessThan(viewport!.height);
     expect(figureBounds!.x + figureBounds!.width).toBeLessThanOrEqual(viewport!.width + 1);
-    await expect(diagram.locator('svg g[data-active=true]')).toHaveCSS('transition-duration', '0s');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth + 1));
     for (const image of await page.getByRole('region', {name: locale.scenes}).getByRole('img').all()) {
       await image.scrollIntoViewIfNeeded();
       await expect.poll(() => image.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     }
     await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
+    await page.screenshot({path: info.outputPath('opening.png')});
     await page.screenshot({path: info.outputPath('scope.png'), fullPage: true});
+  });
+
+  test(`${locale.lang}: system illustrations switch and stay separate from measured evidence`, async ({page}) => {
+    await page.goto(locale.prefix);
+    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+    const diagram = page.getByRole('figure', {name: locale.map});
+    const tabs = diagram.getByRole('tab');
+    const active = diagram.getByRole('tabpanel');
+    await reachWithTab(page, tabs.first());
+    await expect(tabs.first()).toHaveCSS('outline-width', '2px');
+    for (const [index, title] of locale.boundaries.entries()) {
+      if (index > 0) await page.keyboard.press('ArrowRight');
+      await expect(tabs.nth(index)).toBeFocused();
+      await expect(tabs.nth(index)).toHaveAttribute('aria-selected', 'true');
+      await expect(active).toHaveAccessibleName(locale.systems[index]);
+      await expect(active.getByText(title, {exact: true})).toBeVisible();
+      await expect(active.locator('dd')).toHaveCount(0);
+    }
+    await page.keyboard.press('Home');
+    await expect(tabs.first()).toBeFocused();
+    await tabs.nth(2).click();
+    await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('figure', {name: locale.workflow}).getByRole('tabpanel').locator('dd')).toHaveText(['15', '5/8', '8/8']);
+    await page.locator('html').evaluate(html => html.setAttribute('data-theme', 'dark'));
+    await expect(active).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth + 1));
   });
 
   test(`${locale.lang}: evaluated workflow can be compared by pointer and keyboard`, async ({page}) => {
@@ -137,7 +186,7 @@ for (const locale of [
     await page.goBack();
 
     const model = page.locator('#definition-model').getByRole('figure', {name: new RegExp(locale.model)});
-    for (const label of ['Environment Interface', 'Environment', 'Task', 'Task Instance', 'Candidate', 'Evaluation', locale.measurement]) {
+    for (const label of [...locale.types, locale.measurement]) {
       await expect(model.getByText(label, {exact: true})).toBeVisible();
     }
   });
@@ -160,10 +209,10 @@ for (const locale of [
     const article = page.locator('article');
     await expect(article.getByRole('heading', {level: 1})).toBeVisible();
     await expect(article).not.toContainText(/BM25/i);
-    const workflow = article.locator('a[href="/OptPilot/reference/agent-tool-workflow/"]');
+    const workflow = article.locator('a[href="/OptPilot/reference/agent-tool-workflow/#run-the-managed-evaluation-and-verify-the-saved-report"]');
     await expect(workflow).toBeVisible();
     await workflow.click();
-    await expect(page).toHaveURL(/\/OptPilot\/reference\/agent-tool-workflow\/$/);
+    await expect(page).toHaveURL(/\/OptPilot\/reference\/agent-tool-workflow\/#run-the-managed-evaluation-and-verify-the-saved-report$/);
     await expect(page.getByRole('heading', {level: 1, name: 'Tool orchestration for a reporting agent'})).toBeVisible();
 
     await page.goto(locale.prefix);
