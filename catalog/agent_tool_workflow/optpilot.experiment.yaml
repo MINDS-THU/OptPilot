@@ -1,0 +1,73 @@
+name: Tool orchestration for a reporting agent
+description: Compare workflow structure, request admission, and retry policy against fixed workloads.
+
+tasks:
+  - id: usage-report-workflow
+    name: Produce verifiable usage reports under tool capacity limits
+    evaluator: grading.py:evaluate
+    files: [toolkit.py, usage.csv]
+    decisionContract:
+      format: parameters
+      schema:
+        workflow: {valueType: categorical, values: [separate, combined]}
+        priority: {valueType: categorical, values: [arrival, deadline]}
+        retry_limit: {valueType: int, min: 0, max: 1}
+    metrics:
+      - {name: valid_results, direction: maximize}
+      - {name: on_time_results, direction: maximize}
+      - {name: tool_attempts, direction: minimize}
+      - {name: retries, direction: minimize}
+      - {name: terminal_p95_ticks, direction: minimize}
+
+instances:
+  - id: steady-arrivals
+    name: Steady request arrivals
+    task: usage-report-workflow
+    private: {case: steady}
+  - id: burst-arrivals
+    name: Overlapping deadlines during a burst
+    task: usage-report-workflow
+    private: {case: burst}
+  - id: transient-tool-failures
+    name: Transient failures before tool execution
+    task: usage-report-workflow
+    private: {case: faults}
+
+suites:
+  - id: reporting-workloads
+    name: Reporting workloads
+    instances: [steady-arrivals, burst-arrivals, transient-tool-failures]
+
+candidates:
+  - id: separate-arrival
+    name: Separate tools, arrival order
+    format: parameters
+    value: {workflow: separate, priority: arrival, retry_limit: 0}
+  - id: combined-arrival
+    name: Combined tool, arrival order
+    format: parameters
+    value: {workflow: combined, priority: arrival, retry_limit: 0}
+  - id: separate-deadline
+    name: Separate tools, deadline order
+    format: parameters
+    value: {workflow: separate, priority: deadline, retry_limit: 0}
+  - id: separate-deadline-retry
+    name: Separate tools, deadline order, one retry
+    format: parameters
+    value: {workflow: separate, priority: deadline, retry_limit: 1}
+  - id: combined-deadline-retry
+    name: Combined tool, deadline order, one retry
+    format: parameters
+    value: {workflow: combined, priority: deadline, retry_limit: 1}
+
+studies:
+  - id: compare-workflows
+    title: Workflow and admission choices under constrained tool capacity
+    suiteIds: [reporting-workloads]
+    candidateIds: [separate-arrival, combined-arrival, separate-deadline, separate-deadline-retry, combined-deadline-retry]
+    metric: on_time_results
+    direction: maximize
+    repetitions: 1
+    retries: 0
+    seed: 74
+    timeoutSeconds: 30
