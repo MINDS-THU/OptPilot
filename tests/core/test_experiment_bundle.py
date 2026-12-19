@@ -18,8 +18,8 @@ from optpilot.comparison_report import comparison, html_report
 from optpilot.external_results import import_report
 from optpilot._experiment_store import database, transaction, put_trial_replay
 from optpilot.cli import main
-from optpilot.starter import demo, initialize_demo as initialize
 from optpilot.realm.refs import request_digest
+from tests.core._manifest_study_fixture import copy_project, run_comparison
 
 
 class ExperimentBundleTest(unittest.TestCase):
@@ -30,16 +30,16 @@ class ExperimentBundleTest(unittest.TestCase):
         environment = patch.dict(os.environ, {"OPTPILOT_RESOURCE_STORE": str(self.root / "registry")})
         environment.start()
         self.addCleanup(environment.stop)
-        project = initialize(self.root / "source")
+        self.project = copy_project(self.root / "source")
         import yaml
 
-        manifest = project / "optpilot.experiment.yaml"
+        manifest = self.project / "optpilot.experiment.yaml"
         values = yaml.safe_load(manifest.read_text())
         values["instances"][0].setdefault("private", {})["sentinel"] = "private-sentinel"
         manifest.write_text(yaml.safe_dump(values))
-        self.project, self.result = demo(project)
+        self.result = run_comparison(self.project)
         self.assertEqual(self.result["state"], "succeeded")
-        self.store = project / ".optpilot/experiments"
+        self.store = self.project / ".optpilot/experiments"
         self.archive = self.root / "comparison.optpilot.zip"
 
     def export(self):
@@ -121,7 +121,7 @@ class ExperimentBundleTest(unittest.TestCase):
             put_trial_replay(db, trial_id, ("example-trace", b'{"observed": [1,2,3]}'))
         self.result = experiment.detail(self.store, self.result["id"])
         (self.project / "word_count.py").write_text("raise RuntimeError('new version must not execute')")
-        _, unrelated = demo(self.project)
+        unrelated = run_comparison(self.project, "unrelated-comparison")
         self.assertNotEqual(unrelated["id"], self.result["id"])
         self.export()
         shutil.rmtree(self.project)

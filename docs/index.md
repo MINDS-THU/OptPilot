@@ -1,16 +1,16 @@
 # OptPilot
 
-OptPilot Core is an open-source Python library and CLI for comparing and improving solutions to a decision problem. You define what a candidate can change, which cases it will face, and how to measure the outcome. You can bring two existing solutions or let a generator propose the next one using feedback from earlier trials.
+OptPilot Core is an open-source Python library and command-line tool for comparing programs, policies and parameter settings. You define what can change, which cases it will face and how to measure the outcome. OptPilot records each trial’s result alongside the exact inputs that produced it.
 
-This manual follows the development checkout and marks commands that are not yet in the published 0.2.0 package. The [Desktop client](https://minds-thu.github.io/OptPilot/docs/demo) is distributed separately and its source is private. English and Chinese [first-run guides](https://minds-thu.github.io/OptPilot/docs/start) are available on the website; this technical reference is in English.
+This reference follows the Core 0.3.0 development checkout. See [installation](installation.md) for the Core setup or the [Desktop first-run guide](https://minds-thu.github.io/OptPilot/docs/start) for the graphical workspace.
 
-Suppose you change how a search engine ranks documents. A higher average score is encouraging, but which queries improved? Did both versions search the same collection? OptPilot saves the selected versions of the candidates, evaluation cases and grader before the comparison starts. Each trial links its score to the inputs it used and the evidence the grader returned. You can revisit that comparison after the project changes.
+## Start with factory dispatch
 
-## Start with an experiment
+In the headless Three-floor Machining & Assembly Plant model, a free vehicle can take a nearby pickup or go farther to serve more urgent work. Three dispatch rules faced the same five seeds at normal demand, and all **15 trials** completed. Travel first shipped an average of **19.2 lots per simulated hour**. Individual runs ranged from **5 to 33**, a reminder to read the trials as well as the average.
 
-Run two search algorithms on five questions about OptPilot. On the bundled cases, BM25 puts the labeled article first five times and word count does so three times. Open the trial about editing files independently to see where each algorithm placed the intended article. The example runs locally with Python.
+[Run the comparison and read the results](case-study-asteria.md) · [Inspect the recorded trials](case-studies/asteria.json)
 
-**[Run the comparison and inspect a result](getting-started.md)** · [Install Core](installation.md)
+The example uses the manifest-based experiment workflow below. For the separate definition-based workflow, see [versioned definitions](definition-contracts.md) and the [local evaluation API](local-evaluation.md).
 
 ## How it works
 

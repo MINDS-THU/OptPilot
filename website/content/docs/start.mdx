@@ -1,100 +1,67 @@
 ---
 title: Run your first experiment
-description: Choose Desktop or Core, run a local comparison and inspect the evidence without a model account.
+description: Compare three dispatch policies in a local factory simulation and trace a score back to the inputs that produced it.
 ---
 
-Start with a small comparison you can explain. The document-search example runs two rankers over six articles and five labeled questions. It needs no model account, API key or Docker.
+Should a free vehicle take the nearest pickup or travel farther for an urgent job? Use [Core](#core-dispatch) to run a headless comparison. In [Desktop](#desktop-scenes), replay a separate comparison recorded in the Three-floor Machining & Assembly Plant. The two examples have their own models, inputs and results.
 
-## Core: run the offline starter
+## Core: compare dispatch policies {/* #core-dispatch */}
 
-The `demo` command below uses the **development checkout**. If you installed Core 0.2.0 from PyPI, follow the [guide for Core 0.2.0](#core-020).
+The public factory example runs without a graphical viewer, Docker or a model account. It compares **Urgency first**, **Travel first** and **Balanced service** at normal demand. Each policy sees the same type of observation and set of allowed actions. The simulator gives all three policies the same seed for each of five repetitions, so they face matched scenarios.
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), Git and Python 3.10+, then run:
-
-```sh
-git clone https://github.com/MINDS-THU/OptPilot.git
-cd OptPilot
-uv sync
-uv run optpilot demo ./my-first-experiment
-```
-
-Dependency installation needs internet access; the experiment itself runs locally. The command creates an editable project, reviews its inputs and executes 10 trials.
-
-| Candidate | Scored trials | Mean reciprocal rank |
-| --- | ---: | ---: |
-| Word count | 5 / 5 | 0.7667 |
-| BM25 | 5 / 5 | 1.0000 |
-
-The summary prints the run ID and a command for inspecting its evidence. In the question *how can I change files without changing the original?*, word count ranks the expected article third; BM25 ranks it first. That difference is recorded per trial.
-
-To share the comparison, run the `Report` command printed by the demo. It saves `comparison.html`, which you can open offline. [Report options](https://minds-thu.github.io/OptPilot/reference/diagnostics-and-reports/#share-a-recorded-comparison)
-
-Change a ranker in `my-first-experiment` and rerun the same command. Earlier comparisons remain in `.optpilot/experiments` inside that directory. These five questions illustrate the workflow; they are not a general benchmark of search quality.
-
-See the [technical guide](https://minds-thu.github.io/OptPilot/reference/getting-started/) for the review and execution steps separately.
-
-### Run the comparison with published Core 0.2.0 {/* #core-020 */}
-
-You need Git and Python 3.10 or later. Package installation and fetching the example need internet access. If Core 0.2.0 is already installed, activate its environment and skip to the example commands.
-
-On macOS or Linux, create and activate a virtual environment:
+Use a **0.3.0 Core source checkout** and run the commands from its root. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). The first command uses Python 3.12 and installs the locked dependencies. Setup may need an internet connection. The simulation runs locally.
 
 ```sh
-python3 -m venv optpilot-020
-source optpilot-020/bin/activate
+uv sync --locked --python 3.12 --project catalog/asteria_factory
+uv run --locked --project catalog/asteria_factory optpilot validate catalog/asteria_factory/optpilot.experiment.yaml
+uv run --locked --project catalog/asteria_factory optpilot experiment review --project catalog/asteria_factory --study compare-normal --store ./asteria-guided-records
 ```
 
-On Windows, use Command Prompt:
-
-```bat
-py -3 -m venv optpilot-020
-optpilot-020\Scripts\activate.bat
-```
-
-Install the package. Check that the CLI reports version `0.2.0`.
+The review should show `"plannedTrials": 15`. It also records the input versions and sets `throughput_per_hour` as the comparison metric. Copy the full `id` beginning with `study-` and replace `REVIEW_ID` below to run the reviewed inputs.
 
 ```sh
-python -m pip install "optpilot==0.2.0"
-optpilot --version
+uv run --locked --project catalog/asteria_factory optpilot experiment run --project catalog/asteria_factory --review REVIEW_ID --store ./asteria-guided-records --run-id asteria-normal-01
 ```
 
-Fetch the example from the matching Git tag and review the comparison in that directory.
+A verified run completed all 15 trials. In its `aggregates`, the shipment rates were:
+
+| Dispatch policy | Scored trials | Mean lots shipped per hour | Observed min–max |
+| --- | ---: | ---: | ---: |
+| Urgency first | 5 / 5 | 16.6 | 11–21 |
+| Travel first | 5 / 5 | 19.2 | 5–33 |
+| Balanced service | 5 / 5 | 9.6 | 2–21 |
+
+Travel first had the highest mean in this run, but shipped fewer lots than urgency first on two of the five matched seeds. The ranges show the lowest and highest scores observed in five trials. This comparison describes an illustrative simulation; it does not establish a general ranking of the policies. The [case study](https://minds-thu.github.io/OptPilot/reference/case-study-asteria/) includes more metrics and the recorded evidence.
+
+## Trace a score to its inputs {/* #inspect-first-run */}
+
+Reopen the saved run. Look for `"state": "succeeded"` and `"completedTrials": 15` before comparing means. If a trial failed, read its error and check how many trials contributed a score.
 
 ```sh
-git clone --branch v0.2.0 --depth 1 https://github.com/MINDS-THU/OptPilot.git optpilot-v0.2.0
-cd optpilot-v0.2.0
-cd tests/fixtures/catalog/document_search
-optpilot validate optpilot.experiment.yaml
-optpilot experiment review --suite help-questions --candidate word-count --candidate bm25 --metric reciprocal_rank --direction maximize
+uv run --locked --project catalog/asteria_factory optpilot experiment detail asteria-normal-01 --store ./asteria-guided-records
 ```
 
-The review output should show `"plannedTrials": 10`. Copy its full `id` beginning with `study-` and replace `REVIEW_ID` below. The second command reopens the saved result by run ID.
+1. In `trials`, find the entries with `repetition: 4` and seed `129573599566127`. Match `candidateVersionId` to the policy by copying it into the `experiment version` command below. The output names the policy and lists its recorded source file and hash.
+2. Travel first shipped five lots in one simulated hour, so `throughput_per_hour` is 5.0. Open `evidence.policy_actions` in the same trial. Of 1,800 decisions, it held 1,673 times, assigned a vehicle 124 times and issued a charge command three times. The headless grader saves the counts, without recording when each choice occurred.
+3. On the same seed, urgency first shipped 13 lots, nine of them on time. Travel first delivered all five of its lots on time. Compare shipment counts alongside the on-time percentage: 100% on time can still mean fewer on-time shipments.
 
 ```sh
-optpilot experiment run --review REVIEW_ID --run-id first-search
-optpilot experiment detail first-search
+uv run --locked --project catalog/asteria_factory optpilot experiment version VERSION_ID --store ./asteria-guided-records
+uv run --locked --project catalog/asteria_factory optpilot experiment report asteria-normal-01 --store ./asteria-guided-records --output ./asteria-normal-01.html
 ```
 
-Look for `"state": "succeeded"` and `"completedTrials": 10`. The `aggregates` section contains the values shown above. Individual trials record the rank that produced each score. [Read the full result walkthrough](https://minds-thu.github.io/OptPilot/reference/getting-started/#explain-one-of-the-scores)
+The HTML report opens offline and keeps the scores and reviewed input versions together. It omits raw trial evidence by default; use `experiment detail` to inspect it. For a second comparison, keep the ledger directory and pick a new run ID and report filename. If you change a policy, review again to record its new source version. [Report options](https://minds-thu.github.io/OptPilot/reference/diagnostics-and-reports/#share-a-recorded-comparison)
 
-## Desktop: inspect the bundled factory example
+## Desktop: explore the simulation scenes {/* #desktop-scenes */}
 
-1. [Download and install Desktop](./demo/index.mdx) for your platform.
-2. On first launch, the bundled Asteria factory project opens automatically. To reopen it later, choose the example-project option in the project picker.
-3. Inspect the saved comparisons and open a trial to trace its metrics and evidence. The example compares dispatch policies in a simulated factory; the project files and recorded results provide a starting point for exploration.
-4. Run a new comparison when you want to test a change. Connect an assistant only when you want help editing or analyzing the project.
+This walkthrough uses [Desktop 0.3.0](./demo/index.mdx). Its [built-in projects](./scenes/index.mdx) include a wafer fab, an automated chemistry lab and a three-floor machining and assembly plant. Each example includes a saved conversation, a relationship graph and recorded evaluations.
 
-Desktop 0.2.0 includes managed Python and the Asteria dependencies. Reading the example and running its simulator do not require a model account. A configured assistant may need its own provider credentials and may incur provider charges.
+Choose **Create editable copy** in **Project library**. Double-click an evaluation node in **Project structure → Relationship graph**, then select **Replay in 3D** to follow what happened in the simulation. No assistant account is needed to inspect the saved material. These 3D sessions use separate recordings from the public Core experiment above.
 
-The Desktop 0.2.0 installer uses a Chinese interface. In a development build, open **Settings → Interface language** and choose **English** or **简体中文**. The website's language selector changes these guides independently.
+### Compare two measurements from the same shift {/* #desktop-measurements */}
 
-## If something goes wrong
+In **Relationship graph**, look for the task **增加准时发运的批次** (increase on-time shipments). Open either evaluation named **均衡派车调梯 · 增加准时发运的批次** or **急单优先派车 · 增加准时发运的批次**. The saved project keeps the original Chinese names. Open the arrow beside **Replay in 3D** (**Choose and compare**). Pick a measurement, then select **Add comparison** to add the other. Both measurements use the same Task Instance, Environment v1 and seed 42. Balanced dispatch and lift scheduling shipped 22 lots, 16 on time. Urgency-first dispatch shipped 21, 11 on time. Both met the 12-lot shipment minimum.
 
-- **Unknown `demo` command:** use `uv run` from the development checkout, or follow the [guide for Core 0.2.0](#core-020).
-- **Existing directory rejected by `init`:** choose a new or empty directory. Use `demo` to rerun an existing starter.
-- **Installer blocked:** verify the download and read the [platform signing notes](./demo/index.mdx); do not disable system protection globally.
-- **Failed trial or missing score:** inspect the trial's error and valid-trial count before comparing averages.
+Select **Compare in 3D** and look at 0 seconds. Both controllers see nine queued jobs. They reply to `dispatch_fleet` with `balanced` and `urgency`, respectively. At five minutes, they first reply to `sequence_lifts` with `balanced` and `oldest`. Each measurement records six dispatch and six lift decisions. The shipment totals reflect both changes, so this comparison cannot isolate the effect of dispatch. To see the revised forklift routes in Environment v3, use **Preview interface** on the project toolbar. The report replay keeps the trace from the environment that produced that measurement.
 
-More: [troubleshooting](https://minds-thu.github.io/OptPilot/reference/troubleshooting/) · [support](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md) · [report a problem](https://github.com/MINDS-THU/OptPilot/issues)
-
-Core source is public under Apache-2.0. Desktop source is maintained privately and is not covered by Core's source license.
+[See how a score links to its measurement](https://minds-thu.github.io/OptPilot/reference/evidence/#trace-a-desktop-score-to-a-measurement)

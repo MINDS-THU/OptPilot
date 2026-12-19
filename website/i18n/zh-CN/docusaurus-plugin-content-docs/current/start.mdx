@@ -1,100 +1,67 @@
 ---
 title: 运行第一个实验
-description: 选择 Desktop 或 Core，运行一次本地比较并检查证据，无需模型账号。
+description: 在本地工厂仿真中比较三种调度策略，并查清一次得分用了哪些试验输入。
 ---
 
-从一组能解释清楚的比较开始。文档检索示例使用两个排序算法，对六篇文章和五个带标签的问题进行评测。不需要模型账号、API 密钥或 Docker。
+空闲车辆该去最近的取货点，还是多走一段路接急单？可以用 [Core](#core-dispatch) 跑一组无界面的派工实验，也可以在 [Desktop](#desktop-scenes) 中回放三层机加装配厂保存的评测。两组实验有各自的模型、输入和结果。
 
-## Core：运行离线示例
+## Core：比较调度策略 {/* #core-dispatch */}
 
-下面的 `demo` 命令使用**开发版源码**。如果从 PyPI 安装了 Core 0.2.0，请按[已发布版本的步骤](#core-020)操作。
+这个公开的工厂示例无需图形界面、Docker 或模型账号。它在正常负荷下比较**紧急优先**、**行程优先**和**综合调度**三种策略。三种策略接收相同格式的观测和动作许可信息。每轮重复试验中，仿真给三种策略使用同一个随机种子；五轮下来，每种策略都经历了同样的五组场景。
 
-安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)、Git 和 Python 3.10+，然后运行：
-
-```sh
-git clone https://github.com/MINDS-THU/OptPilot.git
-cd OptPilot
-uv sync
-uv run optpilot demo ./my-first-experiment
-```
-
-安装依赖需要联网，实验本身在本地运行。该命令会创建可编辑的项目，审阅输入版本并执行 10 次试验。
-
-| 候选方案 | 有效评分试验 | 平均倒数排名 |
-| --- | ---: | ---: |
-| 词频排序 | 5 / 5 | 0.7667 |
-| BM25 | 5 / 5 | 1.0000 |
-
-摘要会给出运行 ID 和查看证据的命令。对于问题 *how can I change files without changing the original?*，词频排序将目标文章排在第三位，BM25 将它排在第一位。每次试验都会保留这项差异的证据。
-
-要分享比较结果，执行示例输出中 `Report` 一行的命令。生成的 `comparison.html` 可离线打开。[报告选项（英文）](https://minds-thu.github.io/OptPilot/reference/diagnostics-and-reports/#share-a-recorded-comparison)
-
-修改 `my-first-experiment` 中的排序程序后，再次执行相同命令。此前的比较保留在该目录下的 `.optpilot/experiments` 中。这五个问题用于说明工作流程，不能作为一般检索质量的基准。
-
-[技术指南（英文）](https://minds-thu.github.io/OptPilot/reference/getting-started/)分别解释了审阅和执行步骤。
-
-### 使用已发布的 Core 0.2.0 运行比较 {/* #core-020 */}
-
-需要 Git 和 Python 3.10 或更新版本。安装依赖和下载示例需要联网。如果已安装 Core 0.2.0，激活对应的 Python 环境后，直接从下载示例开始。
-
-在 macOS 或 Linux 上，创建并激活虚拟环境。
+这些命令需要 **Core 0.3.0 源码工作树**。安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，并在源码根目录运行。第一条命令使用 Python 3.12，按锁文件安装依赖。安装可能需要联网，仿真在本机运行。
 
 ```sh
-python3 -m venv optpilot-020
-source optpilot-020/bin/activate
+uv sync --locked --python 3.12 --project catalog/asteria_factory
+uv run --locked --project catalog/asteria_factory optpilot validate catalog/asteria_factory/optpilot.experiment.yaml
+uv run --locked --project catalog/asteria_factory optpilot experiment review --project catalog/asteria_factory --study compare-normal --store ./asteria-guided-records
 ```
 
-在 Windows 的命令提示符中运行以下命令。
-
-```bat
-py -3 -m venv optpilot-020
-optpilot-020\Scripts\activate.bat
-```
-
-安装软件包，确认命令行工具显示的版本为 `0.2.0`。
+审阅结果应包含 `"plannedTrials": 15`。它还会记录输入版本，并将 `throughput_per_hour` 设为比较指标。复制以 `study-` 开头的完整 `id`，替换下方的 `REVIEW_ID`，就能按审阅时记录的输入运行。
 
 ```sh
-python -m pip install "optpilot==0.2.0"
-optpilot --version
+uv run --locked --project catalog/asteria_factory optpilot experiment run --project catalog/asteria_factory --review REVIEW_ID --store ./asteria-guided-records --run-id asteria-normal-01
 ```
 
-从对应的 Git 标签下载示例。在示例目录中验证项目清单，并审阅比较方案。
+一次验证运行完成了全部 15 次试验。结果的 `aggregates` 中记录了以下出货速率：
+
+| 调度策略 | 有评分的试验 | 平均每小时出货批次 | 实测最小值–最大值 |
+| --- | ---: | ---: | ---: |
+| 紧急优先 | 5 / 5 | 16.6 | 11–21 |
+| 行程优先 | 5 / 5 | 19.2 | 5–33 |
+| 综合调度 | 5 / 5 | 9.6 | 2–21 |
+
+这次运行中，行程优先的平均出货量最高，但五组配对试验中，有两组的出货量低于紧急优先。表中的范围是五次试验的实际最小值和最大值。这组仿真用来演示如何比较策略，无法据此给出普遍适用的排名。[案例分析（英文）](https://minds-thu.github.io/OptPilot/reference/case-study-asteria/)提供了更多指标和已记录的证据。
+
+## 把得分追溯到试验输入 {/* #inspect-first-run */}
+
+重新打开已保存的运行。比较均值前，先确认结果中有 `"state": "succeeded"` 和 `"completedTrials": 15`。如果有试验失败，先查看报错，并确认有多少次试验计入了均值。
 
 ```sh
-git clone --branch v0.2.0 --depth 1 https://github.com/MINDS-THU/OptPilot.git optpilot-v0.2.0
-cd optpilot-v0.2.0
-cd tests/fixtures/catalog/document_search
-optpilot validate optpilot.experiment.yaml
-optpilot experiment review --suite help-questions --candidate word-count --candidate bm25 --metric reciprocal_rank --direction maximize
+uv run --locked --project catalog/asteria_factory optpilot experiment detail asteria-normal-01 --store ./asteria-guided-records
 ```
 
-审阅结果应包含 `"plannedTrials": 10`。复制其中以 `study-` 开头的完整 `id`，替换下面的 `REVIEW_ID`。第二条命令用运行 ID 重新打开已保存的结果。
+1. 在 `trials` 中找到 `repetition: 4`、种子为 `129573599566127` 的记录。将 `candidateVersionId` 填入下方的 `experiment version` 命令，可查看对应策略的名称，以及记录下来的源文件和哈希。
+2. 行程优先在一小时仿真中出货五批，所以 `throughput_per_hour` 为 5.0。再看同一条记录里的 `evidence.policy_actions`。1,800 次决策中，有 1,673 次等待、124 次派车、3 次发出充电指令。无界面实验的评分程序只保存分类次数，从这条记录无法定位某次决策发生的时刻。
+3. 在同一个种子下，紧急优先出货 13 批，其中 9 批准时；行程优先出货 5 批，全部准时。应把出货批次和准时率一起看：准时率达到 100%，准时出货的批次仍可能更少。
 
 ```sh
-optpilot experiment run --review REVIEW_ID --run-id first-search
-optpilot experiment detail first-search
+uv run --locked --project catalog/asteria_factory optpilot experiment version VERSION_ID --store ./asteria-guided-records
+uv run --locked --project catalog/asteria_factory optpilot experiment report asteria-normal-01 --store ./asteria-guided-records --output ./asteria-normal-01.html
 ```
 
-结果应包含 `"state": "succeeded"` 和 `"completedTrials": 10`。`aggregates` 部分包含上表的汇总值。每次试验都会记录目标文章的排名，可以用排名解释该试验的得分。[查看完整结果解读（英文）](https://minds-thu.github.io/OptPilot/reference/getting-started/#explain-one-of-the-scores)
+HTML 报告可离线打开，其中包含得分和审阅时记录的输入版本。报告默认省略试验的原始证据，需要时用 `experiment detail` 查看。要再做一次比较，可以继续使用同一个记录目录，换一个运行 ID 和报告文件名。修改策略后，先重新审阅，以记录新的源码版本。[报告选项（英文）](https://minds-thu.github.io/OptPilot/reference/diagnostics-and-reports/#share-a-recorded-comparison)
 
-## Desktop：查看内置工厂示例
+## Desktop：探索仿真场景 {/* #desktop-scenes */}
 
-1. 按操作系统[下载并安装桌面客户端](./demo/index.mdx)。
-2. 首次启动时，内置的 Asteria 工厂项目会自动打开。需要再次打开时，从项目选择器中选择示例项目选项。
-3. 查看已保存的比较，再打开单次试验，沿着指标查看证据。该示例在模拟工厂中比较调度策略，项目文件和记录的结果可作为探索的起点。
-4. 需要测试改动时，运行一轮新的比较；需要协助编辑或分析项目时，再连接助手。
+这一节使用 [Desktop 0.3.0](./demo/index.mdx)。晶圆厂、自动化学实验室和三层机加装配厂是它内置的[三个示例项目](./scenes/index.mdx)。每个示例都有已保存的对话、项目关系图和评测结果。
 
-Desktop 0.2.0 自带托管 Python 和 Asteria 所需依赖。查看示例和运行仿真不需要模型账号。配置助手可能需要服务商凭据，并产生相应费用。
+在「项目库」中选择「创建可编辑副本」。在「项目结构」的「关系图」中双击评测节点，再选「三维回放」，就能查看仿真当时的过程。浏览这些记录不需要助手账号。这里的 3D 回放和上面的公开 Core 实验是分开记录的。
 
-Desktop 0.2.0 安装包使用中文界面。在开发版中，打开 **设置 → 界面语言**，即可选择 **English** 或 **简体中文**。网站的语言选择器只切换网站指南。
+### 核对同一班次的两份评测 {/* #desktop-measurements */}
 
-## 遇到问题时
+在「关系图」找到任务「增加准时发运的批次」，双击「均衡派车调梯 · 增加准时发运的批次」或「急单优先派车 · 增加准时发运的批次」。点击「三维回放」旁的下拉箭头（「选择和对比」），选中一条测量，再用「添加对照」加入另一条。两条测量使用同一个任务实例、第一版环境和随机种子 42。均衡派车调梯出货 22 批，其中 16 批准时。急单优先派车出货 21 批，其中 11 批准时。两种方案都超过了 12 批的发运下限。
 
-- **找不到 `demo` 命令：** 在开发分支根目录使用 `uv run`，或按[已发布版本的步骤](#core-020)操作。
-- **`init` 提示目录非空：** 选择新的空目录。重复运行已有示例时使用 `demo`。
-- **系统阻止打开安装包：** 校验下载文件，阅读[平台签名说明](./demo/index.mdx)，不要全局关闭系统保护。
-- **试验失败或缺少评分：** 比较均值前，先检查试验错误及有效试验数量。
+在「三维对比」中定位到 0 秒。两边都看到 9 个排队作业，对 `dispatch_fleet` 分别回复 `balanced` 和 `urgency`。在第 5 分钟，两边首次向 `sequence_lifts` 回复 `balanced` 和 `oldest`。每条测量保存派车和调梯各 6 次决策。两种设置都变了，因此不能从这组出货结果里单独判断派车规则的影响。要看第三版叉车路线，从项目工具栏打开「预览界面」。这个入口播放当前环境的演示，报告回放播放对应测量的轨迹。
 
-更多帮助：[故障排查（英文）](https://minds-thu.github.io/OptPilot/reference/troubleshooting/) · [支持说明](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md) · [提交问题](https://github.com/MINDS-THU/OptPilot/issues)
-
-Core 源码以 Apache-2.0 许可公开。Desktop 源码在私有仓库中开发，不适用 Core 的源码许可。
+[查看得分和测量的关联（英文）](https://minds-thu.github.io/OptPilot/reference/evidence/#trace-a-desktop-score-to-a-measurement)

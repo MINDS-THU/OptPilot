@@ -1,141 +1,57 @@
 ---
 title: 下载 OptPilot 桌面客户端
-description: 在 macOS、Windows 或 Linux 安装 OptPilot，校验下载文件并打开内置示例。
+description: 选择并校验 OptPilot Desktop 0.3.0 安装包，打开一条已保存的评测。
 ---
 
-OptPilot Desktop 把项目文件、助手对话和评测结果放在同一个本地工作区。你可以检查比较所用的版本，打开产生某项评分的具体试验，并在需要分析结果或修改方案时，把证据附到助手对话中。
+本指南适用于 **OptPilot Desktop 0.3.0**。可下载的安装包见 [GitHub 发行页](https://github.com/MINDS-THU/OptPilot/releases/latest)。下载前请核对页面上的版本号。
 
-[下载最新发行版](https://github.com/MINDS-THU/OptPilot/releases/latest) · [运行第一个实验](../start.mdx)
+## 选择并校验安装包
 
-## 选择安装包
+| 平台 | 下载文件 | 校验后安装 |
+| --- | --- | --- |
+| macOS，Apple 芯片 | arm64 `.dmg` | 打开磁盘映像，将 OptPilot 拖入「应用程序」，再从该目录启动。 |
+| Windows x64 | x64 `.exe` 安装程序 | 运行安装程序，按提示操作。 |
+| Linux x64 | `.AppImage` | 在文件管理器中允许该文件作为程序执行，然后打开。 |
+| Debian 或 Ubuntu x64 | `.deb` | 用系统包管理器打开。也可以在下载目录里运行 `sudo apt install ./FILENAME.deb`，将 `FILENAME.deb` 换成实际文件名。 |
 
-当前发布的 Desktop 版本为 **0.2.0**。以下文件名对应此版本；平台相关变化以发行说明为准。
+从同一个发行页下载 `SHA256SUMS.txt`。在下载目录打开终端，将下面命令中的 `FILENAME` 换成安装包的实际文件名。
 
-[预览 Desktop 0.3.0 计划内置的三个仿真场景](../scenes/index.mdx)。
+| 平台 | 命令 |
+| --- | --- |
+| macOS | `shasum -a 256 "FILENAME"` |
+| Windows PowerShell | `Get-FileHash -Algorithm SHA256 -LiteralPath "FILENAME"` |
+| Linux | `sha256sum "FILENAME"` |
 
-| 平台 | 0.2.0 安装包 | 下载大小 | 安装方式 |
-| --- | --- | ---: | --- |
-| macOS，Apple 芯片 | `OptPilot-0.2.0-macOS-arm64.dmg` | 468.5 MiB | 打开磁盘映像，将 OptPilot 拖入 Applications。 |
-| Windows，x64 | `OptPilot-0.2.0-Windows-x64.exe` | 395.0 MiB | 运行安装程序，按提示操作。 |
-| Linux，x64 | `OptPilot-0.2.0-Linux-x64.AppImage` | 667.3 MiB | 赋予文件执行权限后启动。 |
-| Debian/Ubuntu，x64 | `OptPilot-0.2.0-Linux-x64.deb` | 521.9 MiB | 使用软件包管理器安装。 |
+把完整的哈希值和清单中的同名文件核对。若不一致，先停止安装，再从发行页重新下载。哈希一致说明文件与发布的校验值相符。发布者签名另见发行说明。macOS 的 ad hoc 签名没有 Developer ID，也未经过 Apple 公证。没有 Authenticode 签名的 Windows 安装包可能触发未知发布者提示。若系统阻止安装，请遵守所在机构的软件安装要求。
 
-下载大小于 2026 年 12 月 1 日根据 [0.2.0 发行文件](https://github.com/MINDS-THU/OptPilot/releases/tag/v0.2.0)核对；1 MiB 等于 1,048,576 字节。这里列的是压缩下载大小，不是安装后的大小。请为解压后的应用、备份、项目和实验结果留出空间。
+客户端需要图形桌面。Windows 如果提示缺少 Visual C++ 运行库，请安装微软的 [Visual C++ v14 Redistributable（x64）](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)后重试。AppImage 的支持情况取决于 Linux 发行版。若无法启动，在兼容的 Debian 或 Ubuntu 上可以改用 DEB。
 
-0.2.0 未提供 Intel Mac 或 ARM Windows/Linux 安装包。[Python Core（英文安装指南）](https://minds-thu.github.io/OptPilot/reference/installation/)可单独安装。
+## 打开工厂，回放一条测量
 
-### 运行要求和平台差异
+1. 从「首页 → 项目库」找到「三层机加装配厂」，点击「创建可编辑副本」。后续修改保存在这个项目副本里。
+2. 在「项目结构」工具栏点击「预览界面」，再在查看器里选择「01 · 收货」，看叉车怎样拐进仓库通道。
+3. 回到「关系图」，双击一个评测，在工作区标签页里查看报告。点击「三维回放」，在另一个标签页中查看这条测量的轨迹。回放使用报告中记载的环境版本。
 
-0.2.0 应用内含 Electron 45.4.1；macOS 安装包声明要求 **macOS 13 Ventura 或更新版本**。Electron 的[运行时平台基线（英文）](https://github.com/electron/electron/blob/v45.4.1/README.md#platform-support)为 Windows 10 或更新版本，以及仍受支持的桌面 Linux 发行版；OptPilot 仅提供上表中的架构。Linux 需要图形桌面和 Electron 所需的系统库。不同发行版对 AppImage 的支持情况不同，适用时可在兼容的 Debian/Ubuntu 系统上使用 DEB。这些运行时要求并不表示每个系统版本或 Linux 发行版都已通过 OptPilot 安装流程验证。
+示例自带运行环境和轨迹。预览场景和查看已保存的评测无需另装 Python、启动 Docker 或登录助手。发起新的本地仿真评测需要受支持的 macOS 或 Linux 配置。详见[场景指南](../scenes/index.mdx)和[首跑指南](../start.mdx)。
 
-内置示例无需另装 Python、Node.js 或 Docker，也无需模型账号。其他项目可能需要自己的 Python 依赖；Harbor 任务需要 Docker 和已配置的执行器，助手需要各自的工具和身份验证。保存凭据需要可用的操作系统安全存储；Linux 上若安全存储不可用，可使用助手自身的身份验证方式。目前尚未确定经过测量的最低内存或可用磁盘空间要求。
+客户端支持简体中文和英文，可在「设置」中切换。安装后的 macOS 客户端还提供 CC Switch 管理面板。在 Windows 和 Linux 上，使用助手自己的工具配置账号和服务。
 
-内嵌的 CC Switch 账号、服务商、技能和 MCP 管理功能仅在**已安装的 macOS 应用**中提供，Windows、Linux 和源码开发版不包含这些管理界面。这不影响使用已单独配置的编程助手。独立 CC Switch 正在运行时，内嵌管理组件会将其配置保持为只读。
+## 保留项目和对话
 
-启动 Linux AppImage：
+桌面配置目录保存设置、对话和附件。各项目文件夹保存项目文件和试验记录。卸载客户端会保留用户数据。
 
-```sh
-chmod +x OptPilot-0.2.0-Linux-x64.AppImage
-./OptPilot-0.2.0-Linux-x64.AppImage
-```
-
-在 Debian/Ubuntu 的下载目录中安装：
-
-```sh
-sudo apt install ./OptPilot-0.2.0-Linux-x64.deb
-```
-
-## 校验下载文件
-
-从**同一发行版**下载 `SHA256SUMS.txt`，将安装包对应的条目与本地计算的哈希值比较。
-
-macOS：
-
-```sh
-shasum -a 256 OptPilot-0.2.0-macOS-arm64.dmg
-```
-
-Linux：
-
-```sh
-sha256sum OptPilot-0.2.0-Linux-x64.AppImage
-```
-
-Windows PowerShell：
-
-```powershell
-Get-FileHash .\OptPilot-0.2.0-Windows-x64.exe -Algorithm SHA256
-```
-
-哈希一致说明文件与发行资产一致，不能代替发布者签名，也不能代替你对软件来源的信任判断。
-
-## 签名状态与首次启动
-
-计划正式发布的 Desktop 0.3.0 将明确标注**无发行签名**。macOS 应用仅使用临时签名（ad hoc），没有 Developer ID 发行签名，也未经过 Apple 公证。Windows 应用及安装包均无 Authenticode 签名。系统可能提示风险或阻止安装。
-
-macOS 0.2.0 安装包使用 **ad hoc 签名**，尚未完成 Apple 公证。若 macOS 阻止打开已校验且你决定信任的应用，请参照 [Apple 的打开应用说明](https://support.apple.com/en-us/102445#openanyway)。不要全局关闭 Gatekeeper。
-
-Windows 0.2.0 安装包**尚未签名**，因此系统可能显示未知发布者或信誉提示。决定继续安装前，请核对发行来源和文件哈希。
-
-Desktop 自带托管 Python 及 Asteria 工厂示例所需依赖。该示例在首次启动时自动打开，可直接查看已保存的比较，无需配置助手。需要再次打开时，从项目选择器中选择示例项目选项。其他项目可以在设置中选用自己的 Python 解释器。内置 Asteria 查看器独立使用托管运行环境，不受该选择影响。
-
-## 界面语言与源码范围
-
-0.2.0 界面为中文。**中英文切换功能仍在开发中**，当前安装包尚不包含此功能。网站已提供中英文指南。
-
-Core 源码以 [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) 许可公开。Desktop 源码仓库保持私有。
-
-计划发布的 Desktop 0.3.0 系列中，随附 `LICENSE-DESKTOP.txt` 的 OptPilot 自有客户端二进制文件采用 [Apache 2.0 许可](https://www.apache.org/licenses/LICENSE-2.0)。你可以免费商用，并按许可条款修改和再分发。第三方组件和随附参考资料适用各自的条款。旧版本仍适用原有条款。
-
-## 查找和备份数据
-
-Desktop 的设置、对话与项目中的实验记录分开保存。0.2.0 应用的内部名称是 `@optpilot/desktop`，默认用户配置目录遵循 [Electron 的用户数据目录规则（英文）](https://www.electronjs.org/docs/latest/api/app#appgetpathname)：
-
-| 平台 | Desktop 用户配置目录 |
+| 平台 | 客户端默认配置目录 |
 | --- | --- |
 | macOS | `~/Library/Application Support/@optpilot/desktop` |
 | Windows | `%APPDATA%\@optpilot\desktop` |
-| Linux | `$XDG_CONFIG_HOME/@optpilot/desktop`，通常为 `~/.config/@optpilot/desktop` |
+| Linux | `$XDG_CONFIG_HOME/@optpilot/desktop`，通常是 `~/.config/@optpilot/desktop` |
 
-其中的 `workspace` 子目录包含 `desktop.sqlite`、对话附件、已准备的运行时，以及 `examples/asteria_factory` 中可编辑的内置示例。在其他位置打开的项目仍保留在原目录中，默认实验账本位于 `PROJECT/.optpilot/experiments`；Core 的自定义 `--store` 可以将账本放在其他位置。
+备份前请保存修改、停止运行，并退出客户端和正在使用同一份数据的 Core 进程。复制整个配置目录及各项目文件夹，包括隐藏的 `.optpilot` 目录。如有单独配置的账本目录或[共享资源登记库（英文）](https://minds-thu.github.io/OptPilot/reference/operations/)，也一并备份。备份可能含有对话和源码，请妥善保管。恢复数据库前，先阅读[存储恢复说明（英文）](https://minds-thu.github.io/OptPilot/reference/architecture/#active-storage-and-migration-recovery)。
 
-共享资源和 SSH 目标注册表另行保存：macOS 默认为 `~/Library/Application Support/OptPilot/experiment-resources`，Windows 为 `%LOCALAPPDATA%\OptPilot\experiment-resources`，Linux 为 `$XDG_DATA_HOME/OptPilot/experiment-resources`（通常是 `~/.local/share/OptPilot/experiment-resources`）。显式设置的 `OPTPILOT_RESOURCE_STORE` 优先于这些位置。如果启动时设置了 `OPTPILOT_DATA_DIR`，Desktop 将该目录用作工作区，Core 则默认将注册表放在其 `experiment-resources` 子目录；请备份整个自定义目录。
+卸载时，macOS 可以从「应用程序」删除客户端，Windows 使用「设置 → 应用」，AppImage 直接删除文件。通过 DEB 安装时，运行 `sudo apt remove optpilot-desktop`。如日后还要使用这些项目，请保留项目和配置备份。
 
-更新应用或改动存储前：
+## 源码与许可
 
-1. 保存打开的文件，停止评测和助手会话，退出 Desktop。停止使用相同项目或注册表的 Core 进程。
-2. 将**整个 Desktop 用户配置目录**、每个项目目录（包括隐藏的 `.optpilot` 文件）、这些项目使用的注册表和自定义存储，复制到原目录之外带日期的备份位置。若存在 SQLite `-wal` 和 `-shm` 文件，一并保留；只复制 `desktop.sqlite` 或单个实验数据库不构成完整备份。
-3. 私下保存备份，其中可能包含对话、源文件和加密凭据。恢复到其他操作系统账号或电脑时，凭据可能需要重新验证。
+[Python Core（英文安装指南）](https://minds-thu.github.io/OptPilot/reference/installation/)可单独安装，源码公开。桌面客户端的源码仓库为私有。随附 `LICENSE-DESKTOP.txt` 的 0.3.0 客户端中，OptPilot 自有二进制代码采用 [Apache 2.0 许可](https://www.apache.org/licenses/LICENSE-2.0)。第三方组件和随附参考资料适用各自的条款。
 
-开发版还可以导出[可移植实验包（英文）](https://minds-thu.github.io/OptPilot/reference/portable-experiments/)，包含经用户明确审阅的冻结输入和证据。实验包不备份 Desktop 用户配置，HTML 对比报告也不是可恢复的备份。这些新增导出命令尚未包含在 Core 0.2.0 中。
-
-## 更新和恢复
-
-Desktop 目前通过手动方式更新。阅读新版本的兼容性和签名说明，按上述步骤备份，校验安装包哈希，并在替换应用前退出旧版本：
-
-- **macOS：** 打开新 DMG，替换 Applications 中的应用。
-- **Windows：** 在同一用户账号下运行新安装程序，并按提示操作。
-- **AppImage：** 单独保留旧文件，为新文件赋予执行权限后启动新文件。
-- **Debian/Ubuntu：** 使用 `sudo apt install ./NEW_PACKAGE.deb` 安装下载的新 DEB。
-
-重新打开同一项目，检查一条已知的历史运行和设置，再开始新工作。内置示例在首次复制后会保留；更新应用不会重置已修改的示例目录。
-
-若更新失败，请保留用户配置和项目目录，记录版本和错误。不要删除账本、修改 SQLite 版本字段，或用旧应用打开已升级的存储来强行继续。将完整的**更新前备份**复制到单独的恢复位置，使用兼容的应用或 Core 版本，并保留失败状态供排查。Core 开发版的迁移备份仅覆盖单个数据库，不是整个工作区。参见[存储恢复（英文）](https://minds-thu.github.io/OptPilot/reference/architecture/#active-storage-and-migration-recovery)和[支持说明](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md)。
-
-以上是文档规定的更新和恢复步骤。所有声明支持的平台上的全新安装、卸载和真实跨版本升级仍需发布前验证；通过解包应用测试不等于通过这些验证。
-
-## 卸载
-
-先退出 Desktop 并停止其运行中的工作。macOS 上从 Applications 移除应用；Windows 上在**设置 → 应用**中找到 OptPilot 并选择卸载；AppImage 用户删除下载的 AppImage 文件；DEB 用户运行 `sudo apt remove optpilot-desktop`。
-
-移除应用与删除研究数据是两件事。如果之后可能继续使用，请保留用户配置、注册表和项目备份。确实需要清除本地数据时，卸载后逐一检查上述位置，只移除不再需要的 OptPilot 目录和项目副本。助手工具、独立 CC Switch 数据、操作系统凭据和这些目录之外的文件有各自的管理方式；卸载 Desktop 不会代你撤销账号授权。
-
-## 故障排查
-
-- **架构不匹配：** 下载前核对平台表。
-- **AppImage 无法启动：** 确认执行权限，查看系统错误信息。若发行版无法运行 AppImage，可在兼容系统上使用 Debian 安装包。
-- **Python 报错：** 先使用托管 Python。使用自定义解释器时，检查项目依赖和 Python 版本。
-- **0.2.0 找不到英文设置：** 这是预期行为；语言切换尚未发布。
-- **运行失败：** 重试前先检查试验错误及执行器配置。
-
-参见[首次运行指南](../start.mdx)和[支持说明](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md)。报告问题时请提供安装包文件名、操作系统与架构、版本及已脱敏的错误信息，不要公开 API 密钥或整个设置目录。
+安装遇到问题时，参见[支持指南](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md)。请附上安装包文件名、操作系统、架构及相关错误。分享日志前请移除凭据。

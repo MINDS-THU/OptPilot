@@ -38,7 +38,7 @@ theme:
 plugins:
   - search
 
-# Internal design reviews, recordings, and verification artifacts are not published.
+# Keep internal design records out of the published manual.
 exclude_docs: |
   /design/**
 
@@ -67,13 +67,11 @@ markdown_extensions:
 nav:
   - Overview: index.md
   - Install OptPilot: installation.md
+  - Start a comparison: getting-started.md
+  - Factory dispatch case study: case-study-asteria.md
   - Tutorials:
-      - Compare two document rankers: getting-started.md
       - Build a factory staffing experiment: tutorial-package.md
       - Share a colorimeter between trials: resource-tutorial.md
-  - Case studies:
-      - Inspect a document-search comparison: case-study-document-search.md
-      - Compare factory dispatch policies: case-study-asteria.md
   - How-to guides:
       - Run a candidate search: generate-and-optimize.md
       - Manage runs, resources and workers: operations.md

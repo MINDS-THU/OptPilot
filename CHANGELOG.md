@@ -10,9 +10,8 @@ Core and Desktop are prepared for version `0.3.0`. The published Core package an
 - Development Evaluation commands and ledger for supported local batch and interactive profiles. The ledger records launch and Candidate identities, durable request results, system messages and bounded activity queries. Sealed runs support offline archives for saved report revisions and selected runtime evidence.
 - Recorded event playback for an individual completed measurement in a supported SimCraft Evaluation. Desktop can open the frozen playback view from that measurement's report. Playback leaves the report unchanged.
 - Start an independent simulation from an eligible sealed SimCraft measurement. Review the frozen inputs and simulated duration, then open the separate report from the selected measurement.
-- Three built-in Desktop previews for the wafer fab, automated chemistry lab and three-floor machining and assembly plant. Their controls and telemetry follow the English or Simplified Chinese language setting.
-
-- A bundled offline document-search starter and `optpilot init` / `optpilot demo` commands.
+- Three built-in Desktop previews for the wafer fab, automated chemistry lab and three-floor machining and assembly plant. Their controls and telemetry follow the English or Simplified Chinese language setting. In the plant’s new default preview, forklifts steer between the receiving bays and the warehouse rollers. Saved evaluations replay the original environment version.
+- `optpilot init` creates an empty definition-v1 project. The public [factory dispatch comparison](docs/case-study-asteria.md) runs three policies on five matched seeds.
 - `optpilot doctor` for local setup diagnostics, including JSON output.
 - Explicit, bounded Docker/SSH service probes in `doctor`; default checks remain local and exported diagnostics omit raw connection output.
 - `optpilot experiment report` for portable HTML or JSON comparison summaries, with optional evidence. Reports are not runnable project backups.
@@ -30,11 +29,11 @@ Core and Desktop are prepared for version `0.3.0`. The published Core package an
 
 Desktop changes ship through the separate Desktop installer.
 
-## 0.2.0 — 2026-11-29
+## 0.2.0 · 2026-11-29
 
 - Core 0.2.0 published on PyPI.
 - Desktop installers published for macOS Apple Silicon, Windows x64 and Linux x64.
-- Desktop includes a managed Python runtime and dependencies for the bundled Asteria example.
+- Desktop includes a managed Python runtime and dependencies for the bundled three-floor machining and assembly plant.
 - Release assets include SHA-256 checksums. The macOS installer is ad hoc signed with notarization pending; the Windows installer is unsigned.
 
 See the [0.2.0 release](https://github.com/MINDS-THU/OptPilot/releases/tag/v0.2.0) for the original release notes and assets. Core and Desktop are distributed separately and have different source/license boundaries.

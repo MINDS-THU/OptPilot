@@ -6,7 +6,7 @@ OptPilot is pre-1.0. Public documentation describes the development checkout unl
 
 | Surface | Contract |
 | --- | --- |
-| `optpilot` / `python -m optpilot` | Commands and exit statuses documented in the [CLI reference](cli.md). Inspection/execution operations return JSON; `demo`, `init` and human-mode `doctor` use readable text. |
+| `optpilot` / `python -m optpilot` | Commands and exit statuses documented in the [CLI reference](cli.md). Inspection and execution operations return JSON. `init` and human-mode `doctor` use readable text. |
 | `optpilot.experiment` | Documented discovery, review, execution, cancellation, saved-version and read-projection operations. Prefer the bounded browsing APIs for applications and the explicit complete operations for export. |
 | `optpilot.experiment_bundle` | `preview`, `export`, `inspect` and `restore` for versioned portable run bundles. Restore never executes project code. |
 | `optpilot.definition_validation` | Declaration checks and capability reporting for the development [definition format](definition-contracts.md). |

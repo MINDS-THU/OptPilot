@@ -12,15 +12,13 @@ GROUPS = ("environments", "tasks", "instances", "suites", "candidates", "generat
 
 
 def manifests():
-    return sorted((ROOT / "catalog").glob("*/optpilot.experiment.yaml")) + [
-        ROOT / "src/optpilot/_starter/document_search/optpilot.experiment.yaml"
-    ]
+    return sorted((ROOT / "catalog").glob("*/optpilot.experiment.yaml"))
 
 
 class ShippedComponentNamesTest(unittest.TestCase):
     def test_every_shipped_component_declares_a_display_name(self):
         examples = manifests()
-        self.assertGreater(len(examples), 1, "Check the public catalog as well as the installed starter")
+        self.assertTrue(examples, "The public catalog must contain example manifests")
         for path in examples:
             with self.subTest(manifest=str(path.relative_to(ROOT))):
                 document = yaml.safe_load(path.read_text(encoding="utf-8"))

@@ -46,7 +46,7 @@ The restore response includes the original `reviewId`. After reviewing the code 
 optpilot experiment run --review REVIEW_ID --store ./restored-records
 ```
 
-Omitting `--run-id` gives the execution a new identity and preserves the original result. The installed offline document-search demo can be replayed this way after deleting its original project directory. No source checkout or service account is required once Core is installed.
+Omitting `--run-id` gives the execution a new identity and preserves the original result. For a self-contained manifest-based example, use the [factory dispatch study](case-study-asteria.md) and prepare its locked Python dependencies before replay.
 
 ## Dependencies and limitations
 

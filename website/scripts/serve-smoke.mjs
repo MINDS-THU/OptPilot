@@ -9,7 +9,7 @@ const prefix = '/OptPilot/';
 const types = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript',
   '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
   '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg',
-  '.woff2': 'font/woff2', '.vtt': 'text/vtt', '.mp4': 'video/mp4'};
+  '.woff2': 'font/woff2', '.vtt': 'text/vtt', '.mp4': 'video/mp4', '.webm': 'video/webm'};
 await stat(resolve(root, 'index.html')); // Fail immediately for a missing build.
 createServer(async (request, response) => {
   try {

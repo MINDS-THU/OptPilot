@@ -19,21 +19,23 @@ from scripts.check_release_artifacts import (
 
 
 class ReleaseArtifactCheckerTest(unittest.TestCase):
-    def test_retired_command_adapter_cannot_leak_into_new_distributions(self) -> None:
+    def test_retired_command_and_starter_cannot_leak_into_new_distributions(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
-            (root / "src/optpilot/_starter/document_search").mkdir(parents=True)
             wheel = root / "optpilot-1-py3-none-any.whl"
             sdist = root / "optpilot-1.tar.gz"
-            path = "optpilot/_retired_cli.py"
+            paths = ["optpilot/_retired_cli.py", "optpilot/_starter/document_search/documents.json"]
             with zipfile.ZipFile(wheel, "w") as archive:
-                archive.writestr(path, "")
+                for path in paths:
+                    archive.writestr(path, "")
             with tarfile.open(sdist, "w:gz") as archive:
-                archive.addfile(tarfile.TarInfo(f"optpilot-1/src/{path}"))
+                for path in paths:
+                    archive.addfile(tarfile.TarInfo(f"optpilot-1/src/{path}"))
 
             errors = _check_core_artifacts(root, root, "1")
-            self.assertIn(f"{wheel.name} contains forbidden entry: {path}", errors)
-            self.assertIn(f"{sdist.name} contains forbidden entry: src/{path}", errors)
+            for path in paths:
+                self.assertIn(f"{wheel.name} contains forbidden entry: {path}", errors)
+                self.assertIn(f"{sdist.name} contains forbidden entry: src/{path}", errors)
 
     def test_guarded_runtime_is_required_even_when_missing_from_the_checkout(self) -> None:
         # No Python files in this checkout. The module discovery pass cannot
@@ -49,7 +51,6 @@ class ReleaseArtifactCheckerTest(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
-            (root / "src/optpilot/_starter/document_search").mkdir(parents=True)
             wheel = root / "optpilot-1-py3-none-any.whl"
             sdist = root / "optpilot-1.tar.gz"
             with zipfile.ZipFile(wheel, "w") as archive:
@@ -93,8 +94,7 @@ class ReleaseArtifactCheckerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
             package = root / "src/optpilot"
-            (package / "_starter/document_search").mkdir(parents=True)
-            (package / "sdk").mkdir()
+            (package / "sdk").mkdir(parents=True)
             (package / "sdk/new_callback.py").write_text("", encoding="utf-8")
             (package / "sdk/backup.py.orig").write_text("", encoding="utf-8")
             with zipfile.ZipFile(root / "optpilot-1-py3-none-any.whl", "w"):

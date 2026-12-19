@@ -3,9 +3,10 @@ title: 仿真场景
 description: 浏览 OptPilot Desktop 的晶圆厂、自动化学实验室和三层机加装配厂仿真。
 ---
 
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import SceneShowcase, {AsteriaMachining} from '@site/src/components/SceneShowcase';
 
-OptPilot Desktop 0.3.0 候选版内置三个示例项目。每个项目都带有保存的对话、项目关系图和评测报告。下图展示仿真环境，点击可查看原图。已公开的安装包见[下载指南](../demo/index.mdx)。
+OptPilot Desktop 0.3.0 内置三个示例项目。每个项目都带有保存的对话、项目关系图和评测报告。下图展示仿真环境，点击可查看原图。已公开的安装包见[下载指南](../demo/index.mdx)。
 
 <SceneShowcase fullSize headingLevel="h2" />
 
@@ -15,25 +16,56 @@ OptPilot Desktop 0.3.0 候选版内置三个示例项目。每个项目都带有
 | --- | --- | --- |
 | 晶圆厂 | 选择下一批进入光刻设备的晶圆。 | 批次运输、排队时间、设备换型和完工时间。 |
 | 自动化学实验室 | 预约仪器时段并协调样品交接。 | 运输和交接阶段、仪器占用、已完成的读数。 |
-| 三层机加装配厂（Asteria） | 给仿真车辆分派任务并协调跨楼层运输。 | 作业队列、车辆路线、货梯运行和发货量。 |
+| 三层机加装配厂 | 给仿真车辆分派任务并协调跨楼层运输。 | 作业队列、车辆路线、货梯运行和发货量。 |
 
-例如，Asteria 有一组使用相同订单和随机种子的对比。在一小时仿真中，急单优先方案按时发运 11 批，均衡派车方案按时发运 16 批。打开两份报告，可以追查哪些作业和搬运产生了差异。这些数字对应这一组仿真实验。
+在三层机加装配厂找到任务「增加准时发运的批次」。任务下有两条评测，分别叫「均衡派车调梯 · 增加准时发运的批次」和「急单优先派车 · 增加准时发运的批次」。两条评测使用相同的订单和随机种子，派车和调梯规则均不同。比较共发出多少批、其中多少批准时，再打开回放跟踪一项作业怎样取货、乘梯、到下一站交接。
 
-## 从候选客户端打开示例
+## 从桌面客户端打开示例
 
 1. 在「首页」打开「项目库」，在内置场景卡片上选择「创建可编辑副本」。
-2. 在「项目关系图」中点击「预览界面」，打开「仿真预览」标签页。可以播放演示或查看其中某一时刻，无需启动评测。
-3. 回到「项目关系图」，双击评测节点，在右侧标签页查看报告。点击「三维回放」，即可在同一窗口的新标签页中查看所选测量的轨迹。如要对比两条测量，在报告中打开「三维回放」旁的「选择和对比」。选中第一条测量，点「添加对照」，选中另一条兼容的测量，再点「三维对比」。
+2. 在「项目结构」中点击「预览界面」，打开「仿真预览」标签页。可以播放演示或查看其中某一时刻，无需启动评测。
+3. 回到「项目结构」的「关系图」，双击评测节点，在右侧标签页查看报告。点击「三维回放」，即可在同一窗口的新标签页中查看所选测量的轨迹。如要对比两条测量，在报告中点击「三维回放」旁的下拉箭头（「选择和对比」）。选中第一条测量，点「添加对照」，选中另一条兼容的测量，再点「三维对比」。
 4. 打开保存的对话，看看当时如何确定任务、方案和指标。沿着评测节点的连线，可以找到本次评测所用的版本。
 
-候选版保存了晶圆厂 12 份、实验室 17 份和 Asteria 13 份评测报告。预览和回放使用随包查看器，查看三个项目无需连接助手、配置 API 密钥或启动评测。要试用其他配置，请打开「运行与结果」，点击「新建运行」。启动评测前，先在设置页查看项目和运行时要求。
+示例项目保存了晶圆厂 12 份、实验室 17 份和三层机加装配厂 13 份评测报告。预览和回放使用随包查看器，查看三个项目无需连接助手、配置 API 密钥或启动评测。Windows 版面向已保存报告、预览和回放的查看。如需启动新的本地仿真评测，请在支持的 macOS 或 Linux 配置上打开「运行与结果」，点击「新建运行」。启动前请核对项目要求，并检查评测设置中的运行时和 Docker 配置。
 
 三个场景预览都跟随桌面端的语言设置。在「设置」中切换简体中文或英文后，预览会以所选语言重新打开。
 
-## Asteria 制造层
+## 收货区 {/* #receiving-area */}
 
-Asteria 的制造层有封闭式 CNC 加工中心、滚筒输送线和带护栏的机器人工作单元。设备以真实工业设备为参考，在 Blender 中建模。查看器中的作业进度和车辆状态来自仿真模型。
+要看叉车作业，打开工厂的「仿真预览」，选择「01 · 收货」。开场第一分钟，三台叉车从接货位转入仓库通道，对正滚筒卸货，再倒车返回。SimCraft 调度搬运，MuJoCo 计算车身随时间的运动并检查碰撞。叉车使用低速转向模型，托盘按约定时序交接。模型未计算轮胎侧滑或托盘交接时的接触力。
+
+项目预览使用第三版环境。已保存的工厂评测和三维回放仍对应第一版环境。
+
+<figure style={{margin: '1.25rem 0', maxWidth: '40rem'}}>
+  <video
+    aria-label="收货区叉车转向"
+    aria-describedby="forklift-clip-caption"
+    controls
+    muted
+    playsInline
+    loading="lazy"
+    preload="none"
+    width={882}
+    height={406}
+    poster={useBaseUrl('/media/scenes/forklifts-receiving.webp')}
+    style={{display: 'block', width: '100%', height: 'auto', borderRadius: '0.4rem'}}
+  >
+    <source src={useBaseUrl('/media/scenes/forklifts-receiving.webm')} type="video/webm" />
+    <source src={useBaseUrl('/media/scenes/forklifts-receiving.mp4')} type="video/mp4" />
+  </video>
+  <figcaption id="forklift-clip-caption" style={{marginTop: '0.5rem'}}>
+    默认仿真的第 9 至 19 秒。俯视图中，三辆叉车从接货位转向仓库滚筒线。{' '}
+    <a href={useBaseUrl('/media/scenes/forklifts-receiving.mp4')}>打开 MP4 视频</a>
+  </figcaption>
+</figure>
+
+[查看叉车路线和轨迹是怎样生成的。](/blog/forklift-turning)
+
+## 机加楼层
+
+机加楼层有封闭式 CNC 加工中心、滚筒输送线和带护栏的机器人工作单元。设备以真实工业设备为参考，在 Blender 中建模。查看器中的作业进度和车辆状态来自仿真模型。
 
 <AsteriaMachining />
 
-想用 Python 亲自运行一次评测，可参阅 [Core 上手指南](../start.mdx)。[Asteria 工厂评测案例（英文）](https://minds-thu.github.io/OptPilot/reference/case-study-asteria/)记录了另一组独立的无界面调度实验，并给出该实验的输入和适用范围。
+想用 Python 亲自运行一次评测，可参阅 [Core 上手指南](../start.mdx)。[工厂派工评测案例（英文）](https://minds-thu.github.io/OptPilot/reference/case-study-asteria/)记录了另一组独立的无界面调度实验，并给出该实验的输入和适用范围。

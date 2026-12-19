@@ -358,6 +358,31 @@ authored outputs. Retrieve a requested saved report revision through
 `evaluation_queries.evaluation_report`. Status cannot turn a process exit into
 an overall Evaluation success state.
 
+## Read saved measurement playback
+
+Use the fixed Evaluation version, run ID and report revision. Obtain the
+measurement ID from a saved report row or score row. On supported simulation
+connections, Core reads the public events within that measurement's boundaries.
+
+```python
+from optpilot.evaluation_queries import evaluation_report
+from optpilot.evaluation_simulation import evaluation_measurement_playback
+
+report = evaluation_report(store, evaluation_version, run_id, revision=report_revision)
+playback = evaluation_measurement_playback(
+    store, evaluation_version, run_id,
+    revision=report_revision, measurement_id=measurement_id,
+)
+```
+
+The playback query verifies that the measurement belongs to the selected report
+assignment and uses its saved system and connection. The event window begins
+after the saved start position and ends at the saved end position. Incomplete
+or unsupported measurements and windows over the API's bounds return an
+unavailable status with a reason. The query starts no simulation. A compatible
+viewer can separately play recorded model frames if the run captured them.
+See [a concrete Desktop measurement](evidence.md#trace-a-desktop-score-to-a-measurement).
+
 ## Archive a saved report
 
 Use the fixed Evaluation version, the sealed run ID and the completed report

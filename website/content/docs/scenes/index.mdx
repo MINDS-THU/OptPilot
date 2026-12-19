@@ -3,9 +3,10 @@ title: Simulation scenes
 description: Explore OptPilot Desktop's wafer fab, automated chemistry lab and three-floor machining and assembly plant simulations.
 ---
 
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import SceneShowcase, {AsteriaMachining} from '@site/src/components/SceneShowcase';
 
-The OptPilot Desktop 0.3.0 candidate includes three example projects. Each starts with a saved conversation, a project graph and evaluation reports. The images show the simulated environments. Select an image to see it full size. For the currently published installer, see the [download guide](../demo/index.mdx).
+OptPilot Desktop 0.3.0 includes three example projects. Each starts with a saved conversation, a relationship graph and evaluation reports. The images show the simulated environments. Select an image to see it full size. For the currently published installer, see the [download guide](../demo/index.mdx).
 
 <SceneShowcase fullSize headingLevel="h2" />
 
@@ -15,25 +16,56 @@ The OptPilot Desktop 0.3.0 candidate includes three example projects. Each start
 | --- | --- | --- |
 | Wafer Fab | Choose which waiting lot to dispatch to a lithography tool. | Lot movement, queue delays, tool setup and completion times. |
 | Automated Chemistry Lab | Reserve an instrument slot and coordinate the sample handoff. | Transport and handoff phases, instrument occupancy and completed readouts. |
-| Three-floor Machining & Assembly Plant (Asteria) | Assign work to mobile vehicles and coordinate transport across floors. | Job queues, vehicle movements, lift trips and shipments. |
+| Three-floor Machining & Assembly Plant | Assign work to mobile vehicles and coordinate transport across floors. | Job queues, vehicle movements, lift trips and shipments. |
 
-For example, in one hour of simulated factory operations with the same order list and random seed, Asteria’s urgency-first policy shipped 11 batches on time and its balanced policy shipped 16. Open both reports to see which jobs and trips account for the difference. These counts describe that simulated comparison.
+In the three-floor plant, find the task **增加准时发运的批次** (increase on-time shipments). Its two evaluations, **均衡派车调梯 · 增加准时发运的批次** and **急单优先派车 · 增加准时发运的批次**, compare two controllers that use different rules for dispatch and lift scheduling. They use the same order list and random seed. Check how many lots shipped and how many arrived on time. In the replay, follow a job through pickup, a lift transfer and its next station.
 
-## Open an example in the candidate client
+## Open an example in Desktop
 
-1. From **Home**, open **Project Library**. Find a built-in scene and choose **Create editable copy**.
-2. In **Project graph**, select **Preview interface** to open the **Simulation preview** tab. You can play the demonstration or move to a different observation without launching an evaluation.
-3. Return to **Project graph** and double-click an evaluation node. Its report opens in a tab on the right. Select **Replay in 3D** to watch the saved measurement in another tab in the same window. To compare two measurements, open **Choose and compare** beside **Replay in 3D** in the report. Select the first measurement, choose **Add comparison**, select a compatible second measurement, then choose **Compare in 3D**.
+1. From **Home**, open **Project library**. Find a built-in scene and choose **Create editable copy**.
+2. In **Project structure**, select **Preview interface** to open the **Simulation preview** tab. You can play the demonstration or move to a different observation without launching an evaluation.
+3. Return to **Project structure**, select **Relationship graph** and double-click an evaluation node. Its report opens in a tab on the right. Select **Replay in 3D** to watch the saved measurement in another tab in the same window. To compare two measurements, open the arrow beside **Replay in 3D** (**Choose and compare**) in the report. Select the first measurement, choose **Add comparison**, select a compatible second measurement, then choose **Compare in 3D**.
 4. Open the saved conversation to see how the task, candidate and metric were chosen. In the graph, follow the connections from the evaluation to the versions it used.
 
-The candidate includes 12 saved reports for Wafer Fab, 17 for the lab and 13 for Asteria. Preview and replay use the bundled viewer. You can inspect all three without connecting an assistant, creating an API key or starting an evaluation. To try a different setup, open **Runs and results** and select **New run**. Check the runtime and project requirements before starting the evaluation.
+The example projects include 12 saved reports for Wafer Fab, 17 for the lab and 13 for the three-floor plant. Preview and replay use the bundled viewer. You can inspect all three without connecting an assistant, creating an API key or starting an evaluation. The Windows build is intended for inspecting saved reports, previews and replays. To start a new local simulation evaluation on a supported macOS or Linux configuration, open **Runs and results** and select **New run**. Check the project requirements and the runtime and Docker settings in the evaluation setup.
 
 The three previews follow the Desktop language setting. You can switch between English and Simplified Chinese in **Settings**. The preview reloads in the selected language.
 
-## Asteria manufacturing floor
+## The receiving area {/* #receiving-area */}
 
-Asteria's manufacturing level combines enclosed CNC machining, roller conveyors and fenced robot workcells. The equipment was modeled in Blender from industrial references. The original simulation supplies the job and vehicle states shown in the viewer.
+To watch the forklifts, open the plant's simulation preview and select **01 · Receiving**. In the first minute, three forklifts steer from the receiving bays, line up with the warehouse rollers to unload and reverse back. SimCraft schedules the moves and MuJoCo integrates the chassis motion and checks contacts. The model uses low-speed steering geometry and a timed pallet handoff. Tire slip and pallet contact during the handoff are outside its scope.
+
+The project preview uses the third environment version. The saved plant evaluations and their 3D replays still use the first version.
+
+<figure style={{margin: '1.25rem 0', maxWidth: '40rem'}}>
+  <video
+    aria-label="Forklifts turning in the receiving area"
+    aria-describedby="forklift-clip-caption"
+    controls
+    muted
+    playsInline
+    loading="lazy"
+    preload="none"
+    width={882}
+    height={406}
+    poster={useBaseUrl('/media/scenes/forklifts-receiving.webp')}
+    style={{display: 'block', width: '100%', height: 'auto', borderRadius: '0.4rem'}}
+  >
+    <source src={useBaseUrl('/media/scenes/forklifts-receiving.webm')} type="video/webm" />
+    <source src={useBaseUrl('/media/scenes/forklifts-receiving.mp4')} type="video/mp4" />
+  </video>
+  <figcaption id="forklift-clip-caption" style={{marginTop: '0.5rem'}}>
+    Overhead view from seconds 9 to 19 of the default simulation. Three forklifts turn from the receiving bays toward the warehouse rollers.{' '}
+    <a href={useBaseUrl('/media/scenes/forklifts-receiving.mp4')}>Open the MP4</a>
+  </figcaption>
+</figure>
+
+[Read how the forklift routes and poses are generated.](/blog/forklift-turning)
+
+## The machining floor
+
+The machining floor combines enclosed CNC machining, roller conveyors and fenced robot workcells. The equipment was modeled in Blender from industrial references. The original simulation supplies the job and vehicle states shown in the viewer.
 
 <AsteriaMachining />
 
-To run an experiment in Python, follow the [Core quickstart](../start.mdx). The [Asteria case study](https://minds-thu.github.io/OptPilot/reference/case-study-asteria/) covers a separate headless dispatch comparison, with its own inputs and limitations.
+To run an experiment in Python, follow the [Core quickstart](../start.mdx). The [Factory dispatch case study](https://minds-thu.github.io/OptPilot/reference/case-study-asteria/) covers a separate headless dispatch comparison, with its own inputs and limitations.

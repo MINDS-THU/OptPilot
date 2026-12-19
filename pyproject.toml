@@ -86,7 +86,7 @@ packages = [
 ]
 
 [tool.setuptools.package-data]
-"optpilot" = ["authoring/contract.json", "authoring/optpilot-evaluation/SKILL.md", "_starter/document_search/*"]
+"optpilot" = ["authoring/contract.json", "authoring/optpilot-evaluation/SKILL.md"]
 "optpilot.schemas" = ["*.json", "defs/*.json"]
 "optpilot.realm" = ["migrations/*.sql"]
 

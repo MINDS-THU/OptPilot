@@ -43,6 +43,36 @@ def check_definition_project(cli, project):
     assert saved["document"] == original, saved
 
 
+def write_manifest_project(project):
+    project.mkdir()
+    manifest = {
+        "environments": [{"id": "local"}],
+        "tasks": [{
+            "id": "score",
+            "environment": "local",
+            "evaluator": "grade.py:evaluate",
+            "decisionContract": {"format": "parameters", "schema": {"points": {"valueType": "int"}}},
+            "metrics": ["score"],
+        }],
+        "instances": [{"id": "sample", "task": "score"}],
+        "suites": [{"id": "sample-set", "instances": ["sample"]}],
+        "candidates": [
+            {"id": name, "format": "parameters", "value": {"points": points}}
+            for name, points in (("baseline", 1), ("alternative", 2))
+        ],
+        "studies": [{
+            "id": "compare-points", "title": "Compare point totals", "suiteIds": ["sample-set"],
+            "candidateIds": ["baseline", "alternative"], "repetitions": 5,
+            "metric": "score", "direction": "maximize",
+        }],
+    }
+    (project / "optpilot.experiment.yaml").write_text(json.dumps(manifest), encoding="utf-8")
+    (project / "grade.py").write_text(
+        'def evaluate(candidate, context):\n    return {"metrics": {"score": candidate["points"]}}\n',
+        encoding="utf-8",
+    )
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="optpilot-installed-") as temp:
         root = Path(temp)
@@ -55,6 +85,7 @@ def main():
         def cli(*args, cwd=root):
             return subprocess.check_output([sys.executable, "-m", "optpilot", *args],
                                            cwd=cwd, env=env, text=True, encoding="utf-8")
+        assert "demo" not in cli("--help").replace(",", " ").split()
         cli("init", "definition project")
         initialized = root / "definition project"
         report = json.loads(cli("doctor", "--project", ".", "--json", cwd=initialized))
@@ -63,12 +94,9 @@ def main():
                    for check in report["checks"])
         check_definition_project(cli, initialized)
         project = "first experiment"
-        summary_lines = cli("demo", project).splitlines()
-        assert "Trials: 10 / 10" in summary_lines, summary_lines
-        assert any(line.startswith("Evidence: optpilot experiment detail ") for line in summary_lines), summary_lines
-        assert any(line.startswith("Report: optpilot experiment report ") for line in summary_lines), summary_lines
-        run_id = next(line.removeprefix("Run: ") for line in summary_lines if line.startswith("Run: "))
-        result = json.loads(cli("demo", project, "--json"))
+        write_manifest_project(root / project)
+        result = json.loads(cli("experiment", "run", "--project", project, "--study", "compare-points"))
+        run_id = result["id"]
         assert result["state"] == "succeeded" and result["completedTrials"] == 10, result
         detail = json.loads(cli("experiment", "detail", "--project", project, run_id))
         assert detail["aggregates"] == result["aggregates"]
@@ -96,7 +124,7 @@ def main():
         assert replay["state"] == "succeeded" and replay["aggregates"] == detail["aggregates"]
         report = json.loads(cli("doctor", "--project", project, "--json"))
         assert report["ok"], report
-        print("Installed Core definition registration and reopen, offline demo, receipts, pages, report, restore/replay and diagnostics passed.")
+        print("Installed Core definition registration and reopen, manifest comparison, receipts, pages, report, restore/replay and diagnostics passed.")
 
 
 if __name__ == "__main__":

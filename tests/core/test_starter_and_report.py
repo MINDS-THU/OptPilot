@@ -1,10 +1,9 @@
-"""A fresh wheel user can run, inspect and share an offline comparison."""
+"""Project initialization and reporting for manifest experiments."""
 
 from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 import json
 import os
-import shlex
 from pathlib import Path
 import tempfile
 import unittest
@@ -13,20 +12,21 @@ from unittest.mock import patch
 from optpilot import experiment
 from optpilot.cli import main
 from optpilot.comparison_report import comparison, export, html_report
-from optpilot.starter import initialize, demo
+from optpilot.starter import initialize
+from tests.core._manifest_study_fixture import copy_project, run_comparison
 
 
 class StarterTests(unittest.TestCase):
-    def test_demo_runs_and_preserves_history_when_a_candidate_changes(self):
+    def test_manifest_runs_preserve_history_when_a_candidate_changes(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {"OPTPILOT_RESOURCE_STORE": str(Path(temp) / "resources")}):
-            project = Path(temp) / "first run"
-            _, first = demo(project)
+            project = copy_project(Path(temp) / "first run")
+            first = run_comparison(project)
             self.assertEqual(first["state"], "succeeded")
             self.assertEqual(first["completedTrials"], 10)
             original_id = first["candidateVersionIds"][0]
             candidate = project / "word_count.py"
             candidate.write_text(candidate.read_text() + "\n# A subsequent source version\n")
-            _, second = demo(project)
+            second = run_comparison(project, "changed-candidate")
             self.assertEqual(second["state"], "succeeded")
             self.assertNotEqual(first["id"], second["id"])
             self.assertNotEqual(original_id, second["candidateVersionIds"][0])
@@ -53,8 +53,8 @@ class StarterTests(unittest.TestCase):
                 initialize(root / "link")
             self.assertEqual(list((root / "real").iterdir()), [])
 
-    def test_cli_init_then_json_demo_and_report(self):
-        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {"OPTPILOT_RESOURCE_STORE": str(Path(temp) / "resources")}):
+    def test_cli_init_creates_an_empty_definition_project(self):
+        with tempfile.TemporaryDirectory() as temp:
             project = Path(temp) / "project"
             with redirect_stdout(StringIO()):
                 self.assertEqual(main(["init", str(project)]), 0)
@@ -62,16 +62,22 @@ class StarterTests(unittest.TestCase):
             self.assertFalse((project / "optpilot.experiment.yaml").exists())
             from optpilot.definition_store import definition_graph_page
             self.assertEqual(definition_graph_page(project / ".optpilot" / "experiments")["definitions"], [])
-            project = Path(temp) / "demo"
-            output = StringIO()
-            with redirect_stdout(output):
-                self.assertEqual(main(["demo", str(project), "--json"]), 0)
-            result = json.loads(output.getvalue())
+
+    def test_cli_runs_manifest_and_reports_retained_results(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(
+            os.environ, {"OPTPILOT_RESOURCE_STORE": str(Path(temp) / "resources")}
+        ):
+            project = copy_project(Path(temp) / "first experiment")
+
             def query(*args):
                 output = StringIO()
                 with redirect_stdout(output):
                     self.assertEqual(main(["experiment", *args, "--project", str(project)]), 0)
                 return json.loads(output.getvalue())
+            result = query(
+                "run", "--suite", "help-questions", "--candidate", "word-count", "--candidate", "bm25",
+                "--title", "Compare document rankers", "--metric", "reciprocal_rank", "--direction", "maximize",
+            )
             self.assertEqual(query("summary", result["id"])["completedTrials"], 10)
             first = query("trials", result["id"], "--limit", "2", "--state", "succeeded")
             second = query("trials", result["id"], "--limit", "2", "--state", "succeeded",
@@ -90,28 +96,6 @@ class StarterTests(unittest.TestCase):
             self.assertIn("Compare document rankers", report.read_text())
             with redirect_stderr(StringIO()):
                 self.assertEqual(main(["experiment", "report", "--project", str(project), result["id"], "--output", str(report)]), 1)
-
-    def test_cli_demo_prints_summary_and_commands_for_a_project_path_with_spaces(self):
-        with tempfile.TemporaryDirectory() as temp, patch.dict(
-            os.environ, {"OPTPILOT_RESOURCE_STORE": str(Path(temp) / "resources")}
-        ):
-            project = (Path(temp) / "first experiment").absolute()
-            output = StringIO()
-            with redirect_stdout(output):
-                self.assertEqual(main(["demo", str(project)]), 0)
-
-            lines = output.getvalue().splitlines()
-            self.assertIn("Compare document rankers: succeeded", lines)
-            self.assertIn("Trials: 10 / 10", lines)
-            run_id = next(line.removeprefix("Run: ") for line in lines if line.startswith("Run: "))
-            store = project / ".optpilot" / "experiments"
-            self.assertEqual(experiment.detail(store, run_id)["state"], "succeeded")
-            project_arg = f'"{project}"' if os.name == "nt" else shlex.quote(str(project))
-            self.assertIn(f"Evidence: optpilot experiment detail --project {project_arg} {run_id}", lines)
-            self.assertIn(
-                f"Report: optpilot experiment report --project {project_arg} {run_id} --output comparison.html",
-                lines,
-            )
 
 
 class ComparisonReportTests(unittest.TestCase):
@@ -152,7 +136,8 @@ class ComparisonReportTests(unittest.TestCase):
     def test_export_uses_saved_data_and_omits_raw_evidence_by_default(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {"OPTPILOT_RESOURCE_STORE": str(Path(temp) / "resources")}):
             root = Path(temp)
-            project, result = demo(root / "project")
+            project = copy_project(root / "project")
+            result = run_comparison(project)
             store = project / ".optpilot/experiments"
             (project / "documents.json").write_text("changed after run")
             public = comparison(store, result["id"])

@@ -1,4 +1,4 @@
-"""OptPilot definition commands and offline example tools."""
+"""OptPilot command-line interface."""
 import argparse
 import json
 import os

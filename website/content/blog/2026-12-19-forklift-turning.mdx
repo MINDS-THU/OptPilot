@@ -1,0 +1,26 @@
+---
+slug: forklift-turning
+title: How the forklifts turn in the three-floor plant
+description: From a two-metre lane change to the recorded chassis poses in the OptPilot Desktop 0.3.0 candidate.
+tags: [architecture]
+---
+
+The forklifts in the earlier plant model drove straight from receiving to the warehouse rollers and reversed along the same line. Moving the receiving bays sideways by two metres gives the trucks a turn to make. They still have to straighten before the pallet reaches a transfer table.
+
+{/* truncate */}
+
+## The route and the simulation clock
+
+We prescribe a path for the front axle of each rear-steering forklift. Over a nine-metre stretch along the aisle, a quintic curve shifts the truck into the unloading lane. The straight sections at both ends let it stop square to the transfer tables. On the return, the truck reverses through the bend with the chassis facing the warehouse. The three trucks have separate corridors.
+
+SimCraft schedules loading, transport and handoff. At each 32 Hz physics step, the route gives the velocity servos a target. MuJoCo integrates the chassis pose, applies actuator limits and handles modeled contacts. The one-hour preview records poses at 4 Hz and logistics state once a second. The viewer interpolates the poses and uses them to animate the wheels. Rear-wheel angle and wheel roll in the viewer are derived from the chassis motion.
+
+## What the recording shows
+
+In the [receiving-area video](/docs/scenes/#receiving-area), look at the yellow trucks turning toward the rollers. In the complete preview, FL01 starts loading at one second and begins unloading at the warehouse at 22 seconds. Its two handoff positions are 13 metres apart along the aisle and two metres apart across it. The chassis is straight at both stops. Across all three trucks, the largest recorded chassis angle during the bend is about 23 degrees.
+
+The motion tests check a moving turn in both directions, alignment at the handoff, repeatability and a reverse trip to the charger in a forced low-battery case. A separate test inserts an obstacle and expects MuJoCo's contact check to report a collision. The simulation uses a prescribed route and a timed pallet handoff. It omits tire slip and contact-driven pallet transfer.
+
+## Why the report still plays the earlier route
+
+**Preview interface** opens the third environment version, which contains the revised forklift routes. The plant's 13 saved evaluations used the first version. **Replay in 3D** opens the trace captured for the selected measurement, so the earlier routes and scores remain together. The [evaluation walkthrough](https://minds-thu.github.io/OptPilot/reference/evidence/#trace-a-desktop-score-to-a-measurement) shows how to look up the saved report and the events behind its score.

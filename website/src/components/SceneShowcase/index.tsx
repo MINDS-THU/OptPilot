@@ -26,7 +26,7 @@ export default function SceneShowcase({fullSize = false, headingLevel = 'h3'}: {
     {
       id: 'asteria-factory',
       name: translate({id: 'scene.asteria.name', message: 'Three-floor Machining & Assembly Plant'}),
-      alt: translate({id: 'scene.asteria.alt', message: 'Three-dimensional cutaway of the Asteria factory showing its machining and logistics floors'}),
+      alt: translate({id: 'scene.asteria.alt', message: 'Cutaway of the three-floor plant showing machining and logistics floors'}),
       note: translate({id: 'scene.asteria.note', message: 'Route vehicles and jobs through a multilevel factory. Follow production, lift traffic and shipments.'}),
     },
   ];
@@ -58,7 +58,7 @@ export default function SceneShowcase({fullSize = false, headingLevel = 'h3'}: {
 
 export function AsteriaMachining(): ReactNode {
   const src = useBaseUrl('/media/scenes/asteria-machining.webp');
-  const alt = translate({id: 'scene.asteria.machining.alt', message: 'Enclosed machining centers, roller conveyors and mobile carriers on the Asteria manufacturing floor'});
+  const alt = translate({id: 'scene.asteria.machining.alt', message: 'Enclosed machining centers, roller conveyors and mobile carriers on the machining floor'});
   return (
     <figure className={styles.machining}>
       <a className={styles.imageLink} href={src}>

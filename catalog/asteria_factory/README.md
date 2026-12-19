@@ -1,11 +1,12 @@
-# Asteria Factory Dispatch
+# Dispatch in the three-floor machining and assembly plant
 
-This OptPilot project evaluates dispatch rules in a three-floor production and
-material-handling simulation. The model includes 13 mobile vehicles, 16 process
+This headless Core example compares vehicle dispatch rules in a three-floor
+production and material-handling simulation. The model includes 13 mobile vehicles, 16 process
 stations, three lifts, finite buffers, charging, machine faults, repair, and
 quality rework. A Candidate chooses dispatch and charging actions every two
 simulated seconds. Factory flow, lift scheduling, maintenance, and the other
-native processes continue to run in the same world.
+native processes advance in the same model. The Desktop example uses a separate
+model and its own 3D recordings.
 
 ## Run
 
@@ -24,8 +25,8 @@ demand comparison with a unique run ID:
 
 ```sh
 uv run --locked --project catalog/asteria_factory optpilot experiment run \
-  --project catalog/asteria_factory --review REVIEW_ID --run-id asteria-normal-demo
-uv run --locked --project catalog/asteria_factory optpilot experiment detail asteria-normal-demo \
+  --project catalog/asteria_factory --review REVIEW_ID --run-id asteria-normal-01
+uv run --locked --project catalog/asteria_factory optpilot experiment detail asteria-normal-01 \
   --project catalog/asteria_factory
 ```
 

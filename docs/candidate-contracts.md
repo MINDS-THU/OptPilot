@@ -1,6 +1,6 @@
 # Candidate and grader contracts
 
-The Task's `decisionContract` defines what a Candidate can submit. Its grader defines what earns a score. Choose the smallest interface that allows the decision you want to study. A staffing experiment can accept three parameter values, while a document-search experiment needs a callable that ranks documents for each query.
+This page covers manifest-based experiments. For Desktop and other definition-v1 projects, see [definition contracts](definition-contracts.md). The Task's `decisionContract` defines what a Candidate can submit. Its grader defines what earns a score. A staffing experiment can accept three parameter values. The factory dispatch study needs a callable that chooses a valid vehicle action from the current observation.
 
 ## Parameter Candidates
 
@@ -21,12 +21,12 @@ Set `decisionContract.format: program`. A Candidate specifies `format: program`,
 
 ```yaml
 candidates:
-  - id: bm25
+  - id: travel-first
     format: program
-    entrypoint: bm25.py:rank
+    entrypoint: policies.py:travel_first
 ```
 
-The document-search grader calls `candidate(query, documents)`. The returned list must contain each document ID exactly once. Two layers can check an interface. Optional Draft 2020-12 JSON Schemas under `decisionContract.input` and `output` validate the shape of each call and its return value. The input schema describes an object with `args` (array) and `kwargs` (object). The grader can then check task-specific rules such as completeness against the actual document IDs.
+The [factory dispatch grader](case-study-asteria.md) calls `candidate(observation)`. Optional Draft 2020-12 JSON Schemas under `decisionContract.input` and `output` validate the shape of each call and return value. The input schema describes an object with `args` (array) and `kwargs` (object). The factory schema constrains the action index to 0–221. The grader then checks that the index is enabled by the current action mask. This second check depends on the observation.
 
 ## Native grader signature
 
@@ -40,7 +40,7 @@ The Task declares `evaluator: grading.py:evaluate`. Implement `evaluate(candidat
 | `workspace` | Temporary directory containing the saved Task, Instance and Environment files |
 | `resourceBindings` | Present when the activity has resource bindings |
 
-Return one finite numeric value per declared metric. A plain metric mapping is sufficient. To include the observations that explain the score, return `{"metrics": {...}, "evidence": ...}`. Booleans, missing or additional metric names, nonfinite values and uncaught errors fail the Attempt. For example, a ranker's top-one metric can be `int(position == 1)`, and its evidence can retain the full ranking and target position.
+Return one finite numeric value per declared metric. A plain metric mapping is sufficient. To include the observations that explain the score, return `{"metrics": {...}, "evidence": ...}`. Booleans, missing or additional metric names, nonfinite values and uncaught errors fail the Attempt. For example, the factory grader returns lots shipped per simulated hour and retains the seed, duration and counts of holds, assignments and charging commands.
 
 The grader chooses what the Candidate sees in its arguments and what evidence becomes part of the result. Keep held-back answers in grader inputs. Deliberately choose any score or output that discloses information derived from them. Both the grader and local program run with the worker account's operating-system access.
 

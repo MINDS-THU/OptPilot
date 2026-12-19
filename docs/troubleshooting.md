@@ -2,25 +2,25 @@
 
 Start by recording the exact command or Desktop action, OptPilot version, OS/architecture and whether the project runs locally or on a remote worker. Avoid changing several settings at once.
 
-## The CLI cannot find `demo` or `init`
+## The CLI cannot find `init`
 
-These commands are in the development checkout and are not in published Core 0.2.0. Follow [checkout installation](installation.md#development-checkout-new-first-run-commands) and run `uv run optpilot --help` from that checkout. Alternatively, use the [0.2.0 manual workflow](getting-started.md#manual-workflow-for-core-020).
+Follow [Core checkout setup](installation.md#core-development-checkout) and run `uv run optpilot --help` from the repository root. If you installed from PyPI, check the installed version and consult its command help.
 
 Check `optpilot --version` and `uv run optpilot --version` separately if they appear to run different code.
 
-## The starter directory is not empty
+## The project directory is not empty
 
-`init` creates a new or empty directory and refuses to overwrite an existing project. Pick another directory. To rerun an existing starter with its history, use `demo` on that project. Review your modifications before running it: it executes the project's authored comparison.
+`init` creates a definition-v1 project in a new or empty directory. Choose a new directory to start from scratch. To reopen a project, use its existing project and ledger paths.
 
 ## Python or dependencies are missing
 
-Core requires Python 3.10+. Use the Python environment that owns the CLI, and install the dependencies declared by the project you are running. The offline document-search starter does not need model credentials, Docker or a simulator.
+Core requires Python 3.10 or newer. Install the project's dependencies into the same environment as the CLI. Some examples require a newer Python version; the [factory dispatch comparison](case-study-asteria.md) requires Python 3.11 or newer.
 
-Desktop 0.2.0 includes managed Python. If you select your own interpreter in Desktop settings, check that interpreter's version and the project's dependencies. The bundled Asteria viewer uses the managed runtime independently of this selection. [Desktop first launch](https://minds-thu.github.io/OptPilot/docs/demo)
+Desktop includes a managed Python runtime for the built-in examples. If you select a different interpreter for your project in Desktop settings, check the Python version and dependencies in that environment. [Desktop first launch](https://minds-thu.github.io/OptPilot/docs/demo)
 
 ## An installer is blocked or does not open
 
-Check the platform and CPU architecture against the [download guide](https://minds-thu.github.io/OptPilot/docs/demo), verify its SHA-256 checksum and read that release's signing status. macOS 0.2.0 is ad hoc signed with notarization pending; Windows 0.2.0 is unsigned. Follow platform guidance for a package you have verified and chosen to trust; do not disable system protection globally.
+Use the [download guide](https://minds-thu.github.io/OptPilot/docs/demo) to check your operating system and CPU architecture. Check the installer checksum and signing status for the release you downloaded, then follow the guide for your platform.
 
 ## The CLI cannot find a review or run
 

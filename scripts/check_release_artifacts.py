@@ -36,6 +36,7 @@ CORE_FORBIDDEN_SDIST_PREFIXES = (
     "test_catalog/",
     "workspace/",
     "src/optpilot/_retired_cli.py",
+    "src/optpilot/_starter/",
     *RESEARCH_SCRATCH_PREFIXES,
 )
 
@@ -45,6 +46,7 @@ CORE_FORBIDDEN_WHEEL_PREFIXES = (
     "optpilot/docs_assets/",
     "optpilot_examples/",
     "optpilot/_retired_cli.py",
+    "optpilot/_starter/",
     *RESEARCH_SCRATCH_PREFIXES,
 )
 
@@ -296,10 +298,6 @@ def _check_core_artifacts(dist_dir: Path, root: Path, version: str) -> list[str]
             relative = source.relative_to(source_root).as_posix()
             expected_wheel.add(f"{wheel_prefix}/{relative}")
             expected_sdist.add(f"{sdist_prefix}/{relative}")
-    for source in (root / "src" / "optpilot" / "_starter" / "document_search").iterdir():
-        if source.is_file() and source.suffix in {".py", ".json", ".yaml", ".md"}:
-            expected_wheel.add("optpilot/_starter/document_search/" + source.name)
-            expected_sdist.add("src/optpilot/_starter/document_search/" + source.name)
     if wheel:
         errors.extend(
             _check_wheel(

@@ -4,17 +4,16 @@ In a source checkout, prefix the commands on this page with `uv run`. Use `optpi
 
 ## Start and diagnose an installation
 
-These commands are in the development checkout and are not included in published Core 0.2.0.
+The examples on this page use the Core 0.3.0 source checkout.
 
 | Command | Result |
 | --- | --- |
 | `optpilot init DIRECTORY` | Creates an empty definition-v1 project in a new or empty directory. Existing files are never overwritten. |
 | `optpilot definition graph --store STORE [--limit N] [--cursor CURSOR]` | Reads verified versions, exact dependencies and revision lineage from a single project snapshot. |
 | `optpilot simcraft register --project DIR --store STORE --name NAME [--file RELATIVE]…` | Runs trusted SimCraft build checks, freezes the selected files and saves an interface and implementation together. |
-| `optpilot demo [DIRECTORY] [--json]` | Creates the example if needed and runs its `compare-rankers` Study; defaults to `optpilot-demo`. Existing sources and evaluation history are retained on rerun. |
 | `optpilot doctor [--project DIR] [--json]` | Checks local dependencies, existing database integrity/schema compatibility and optional command availability without executing project code, upgrading stores or contacting services by default. Explicit `--probe-docker` or `--probe-ssh TARGET_ID` opts into bounded connection checks. |
 
-`demo` executes trusted Python code with the current user's permissions. It needs no external service or credentials for the bundled example. It exits with status 0 for a successful evaluation and 1 otherwise. [First experiment](getting-started.md) · [Diagnostics](diagnostics-and-reports.md)
+See [diagnostics and reports](diagnostics-and-reports.md) for examples of checking a project and exporting a saved comparison.
 
 ## Validate and inspect the schema
 

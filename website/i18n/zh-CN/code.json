@@ -329,47 +329,14 @@
     "message": "标签",
     "description": "The title of the tag list page"
   },
-  "homepage.demo.label": {
-    "message": "OptPilot 桌面客户端演示"
-  },
-  "homepage.demo.play": {
-    "message": "观看客户端演示"
-  },
-  "homepage.demo.open": {
-    "message": "打开视频文件"
-  },
-  "homepage.demo.error": {
-    "message": "视频无法在此播放。"
-  },
   "homepage.hero.title": {
-    "message": "新方案改进了什么？"
+    "message": "在相同条件下比较不同决策"
   },
   "homepage.hero.lead": {
-    "message": "OptPilot Core 是用于迭代优化的开源 Python 库和命令行工具。在相同条件下比较策略、程序或参数，再检查每个分数背后的证据。"
+    "message": "给不同策略、程序或参数同一组试验条件。OptPilot 保存每次试验用到的版本和测量结果。在桌面客户端里，可以从报告打开当时的三维回放，查看方案做过哪些决策。"
   },
   "homepage.hero.getStarted": {
     "message": "运行第一个实验"
-  },
-  "homepage.workflow.title": {
-    "message": "从基线方案到下一轮评测"
-  },
-  "homepage.workflow.define.title": {
-    "message": "设计一次比较"
-  },
-  "homepage.workflow.define.description": {
-    "message": "选择评测案例和指标。运行前，OptPilot 保存每个方案、案例和评测程序的确切版本。"
-  },
-  "homepage.workflow.run.title": {
-    "message": "检查单次试验"
-  },
-  "homepage.workflow.run.description": {
-    "message": "沿着分数找到对应的试验，查看测量值、评测证据和错误记录。"
-  },
-  "homepage.workflow.decide.title": {
-    "message": "测试下一版方案"
-  },
-  "homepage.workflow.decide.description": {
-    "message": "提交修改后的方案，或让生成器在给定预算内提出新方案。"
   },
   "homepage.meta.title": {
     "message": "用于迭代优化的实验框架"
@@ -381,25 +348,25 @@
     "message": "如何设计一次对照评测"
   },
   "overview.lead": {
-    "message": "方案、测试案例或评测程序的改变都可能影响分数。要衡量一次改动带来的效果，可以让两个版本使用同一组案例和同一个评测程序。"
+    "message": "假设你修改了工厂模型，某条派工规则的出货量随之上升。要判断改进是否来自规则本身，需要让两种规则在相同的模型、初始用例和测量流程下运行。OptPilot 会记录这次比较使用的版本。"
   },
   "overview.design.title": {
-    "message": "定义场景和决策"
+    "message": "把决策接口和仿真模型分开"
   },
   "overview.design.text": {
-    "message": "任务定义候选方案接收什么输入、返回什么结果，以及如何评测。环境可提供仿真器或共享设置。每个任务实例对应一个案例，实例集把多个案例组成一套测试。"
+    "message": "环境接口规定参与者可调用的操作和接收的事件。任务定义方案能做哪些决策，以及如何测量表现。任务实例给出一组具体条件，例如到货计划和初始库存。针对固定版本的任务，方案可以提供参数值，也可以实现决策程序。"
   },
   "overview.review.text": {
-    "message": "研究指定要运行的候选方案和案例，以及要比较的指标和重复次数。审阅研究时，OptPilot 保存这次比较所用的版本和设置。"
+    "message": "评测把用例、方案和环境交给同一套评测流程，并设定试验预算和报告规则。例如，不同派工规则接收相同格式的观测和合法动作掩码，仿真则从相同的初始条件分别运行。"
   },
   "overview.compare.title": {
-    "message": "决定下一步测试什么"
+    "message": "决定下一步之前，先核对试验覆盖"
   },
   "overview.compare.text": {
-    "message": "打开一次试验，查看运行的候选方案、评分和评测程序返回的证据。阅读平均分时，先核对此次评测覆盖了多少案例，以及有哪些试验失败。"
+    "message": "先看计划和完成的试验次数，再在匹配的用例下比较测量结果。三层工厂公开案例中，有一条规则在某次运行中只出货 5 批，但 5 批都准时。只看 100% 的准时率，就看不到班次结束时还有多少在制品。"
   },
   "overview.generate.text": {
-    "message": "将改动保存为一个新方案。如果要让生成器自动提出方案，可以为它设置预算，并指定任务可反馈哪些指标。"
+    "message": "根据单次试验的证据决定怎样修改方案。使用方案生成器时，设定试验预算，并明确允许它接收哪些指标作为反馈。"
   },
   "overview.next.label": {
     "message": "OptPilot 指南"
@@ -411,22 +378,13 @@
     "message": "下载桌面客户端"
   },
   "homepage.scenes.eyebrow": {
-    "message": "OptPilot Desktop · 0.3.0 预览"
+    "message": "OptPilot Desktop 0.3.0"
   },
   "homepage.scenes.title": {
     "message": "三个仿真场景"
   },
   "homepage.hero.scene": {
-    "message": "Asteria 制造层"
-  },
-  "homepage.demo.release": {
-    "message": "录制版本 · Desktop 0.2.0"
-  },
-  "homepage.demo.title": {
-    "message": "一次工厂调度策略对比"
-  },
-  "homepage.demo.description": {
-    "message": "打开 Asteria 项目，查看调度策略的对比结果，再找到其中一次试验的证据。"
+    "message": "三层机加装配厂"
   },
   "homepage.scenes.link": {
     "message": "探索仿真场景"
@@ -453,12 +411,111 @@
     "message": "三层机加装配厂"
   },
   "scene.asteria.alt": {
-    "message": "Asteria 工厂的三维剖视图，展示加工与物流楼层"
+    "message": "三层机加装配厂剖视图，展示加工与物流楼层"
   },
   "scene.asteria.machining.alt": {
-    "message": "Asteria 制造层的封闭式加工中心、滚筒输送线和移动运输车"
+    "message": "机加楼层的封闭式加工中心、滚筒输送线和移动运输车"
   },
   "scene.asteria.note": {
     "message": "为多层工厂内的车辆和作业安排路线，跟踪生产、货梯运输及发货。"
+  },
+  "dispatch.policy.urgency": {
+    "message": "紧急优先"
+  },
+  "dispatch.policy.travel": {
+    "message": "行程优先"
+  },
+  "dispatch.policy.balanced": {
+    "message": "综合调度"
+  },
+  "dispatch.repetition.label": {
+    "message": "查看试验"
+  },
+  "dispatch.repetition.all": {
+    "message": "全部 5 个种子"
+  },
+  "dispatch.repetition.option": {
+    "message": "第 {number} 次重复"
+  },
+  "dispatch.caption.mean": {
+    "message": "各策略的 5 次试验均值。小字为出货量的最小值和最大值。"
+  },
+  "dispatch.caption.seed": {
+    "message": "记录的随机种子 {seed}"
+  },
+  "dispatch.column.policy": {
+    "message": "派工策略"
+  },
+  "dispatch.column.shipped": {
+    "message": "出货批数"
+  },
+  "dispatch.column.onTime": {
+    "message": "准时率"
+  },
+  "dispatch.column.wip": {
+    "message": "班末在制批次"
+  },
+  "dispatch.note": {
+    "message": "准时率只按已出货的批次计算。汇总取各次试验准时率的平均值。班末在制批次是仿真结束时仍在流程中的批次。"
+  },
+  "dispatch.study.eyebrow": {
+    "message": "案例研究 · 三层机加装配厂"
+  },
+  "dispatch.study.title": {
+    "message": "同样一个班次，哪种派工规则表现更好？"
+  },
+  "dispatch.study.setup": {
+    "message": "三种规则负责给搬运车派活。每次决策时，模型给出当前观测和允许执行的动作。每条规则按同一组 5 个随机种子各跑一轮，每轮模拟 1 小时。"
+  },
+  "dispatch.study.finding": {
+    "message": "行程优先的平均出货量最高，单次最多出货 33 批，最少只有 5 批。第 4 次试验出货最少，但 5 批都准时。切换到这次试验，可以直接对照三条规则。"
+  },
+  "dispatch.study.link": {
+    "message": "复现实验并核对逐次结果"
+  },
+  "overview.contracts.link": {
+    "message": "阅读定义契约（英文）"
+  },
+  "overview.versions.title": {
+    "message": "修改项目后，仍能核对旧结果"
+  },
+  "overview.versions.text": {
+    "message": "Core 保存定义的版本引用，并保存它们引用的文件和目录内容。保存修改会产生新版本，已有评测继续引用原版本。运行记录会说明评测是否已获准执行、是否已封存。查询指定版本的报告时，无需重新运行评估程序。"
+  },
+  "overview.versions.link": {
+    "message": "查看版本保留了哪些信息（英文）"
+  },
+  "overview.study.link": {
+    "message": "核对同一随机种子下的试验记录（英文）"
+  },
+  "homepage.measurement.eyebrow": {
+    "message": "已保存的评测 · Desktop 0.3.0"
+  },
+  "homepage.measurement.title": {
+    "message": "从得分追到当时的决策"
+  },
+  "homepage.measurement.setup": {
+    "message": "两个控制器从同一工厂状态出发，分别决定如何派车和调度货梯。报告中的每个得分都能追溯到一次测量。打开三维回放，可以查看该次测量保存的决策和轨迹。"
+  },
+  "homepage.measurement.link": {
+    "message": "沿着一条已保存的评测查看证据"
+  },
+  "homepage.measurement.caption": {
+    "message": "同一任务实例、第一版环境、随机种子 42"
+  },
+  "homepage.measurement.ontime": {
+    "message": "准时出货"
+  },
+  "homepage.measurement.late": {
+    "message": "迟交批次"
+  },
+  "homepage.measurement.balanced": {
+    "message": "均衡派车调梯"
+  },
+  "homepage.measurement.urgency": {
+    "message": "急单优先派车"
+  },
+  "homepage.measurement.note": {
+    "message": "每条测量保存 6 次派车决策和 6 次调梯决策。桌面端的这两条记录来自另一套仿真。"
   }
 }

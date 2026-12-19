@@ -38,6 +38,7 @@
   font-weight: 690;
   letter-spacing: -0.052em;
   line-height: 1.01;
+  text-wrap: balance;
 }
 
 :global(html[lang='zh-CN']) .heroTitle {
@@ -98,87 +99,21 @@
   font-weight: 450;
 }
 
-.demo {
-  position: relative;
-  min-width: 0;
-  margin: 0;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  background: #18161f;
-  border: 1px solid var(--optpilot-border);
-  border-radius: 1rem;
-  box-shadow: 0 24px 60px rgba(37, 27, 42, 0.2);
-}
-
-.demo video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.demoPlay {
-  position: relative;
-  display: inline-flex;
-  gap: 0.65rem;
-  align-items: center;
-  min-height: 3rem;
-  margin-inline: 1rem;
-  padding: 0.55rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-radius: 0.6rem;
-  background: #382748;
-  color: #fff;
-  box-shadow: 0 6px 18px rgba(24, 15, 34, 0.28);
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.demoPlay:hover {
-  background: #563867;
-}
-
-.demoPlay:focus-visible,
-.demo video:focus-visible,
-.demoError a:focus-visible {
-  outline: 3px solid #ffdf96;
-}
-
-.demo video:focus-visible {
-  outline-offset: -4px;
-}
-
-.playIcon {
-  width: 0;
-  height: 0;
-  border-block: 0.36rem solid transparent;
-  border-inline-start: 0.55rem solid currentColor;
-}
-
-.demoError {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 0.55rem;
-  padding: 1rem;
-  color: #fff;
-  background: #18161f;
-  text-align: center;
-}
-
-.demoError a {
-  color: #ead8fe;
-  text-decoration: underline;
-}
-
-.section {
+.studySection {
   padding: clamp(3rem, 6vw, 5rem) 0;
+  border-bottom: 1px solid var(--optpilot-border);
+}
+
+.studyIntro h2 {
+  margin: 0 0 1rem;
+  color: var(--optpilot-ink);
+  font-size: clamp(1.8rem, 3.5vw, 2.65rem);
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.studyIntro p:not(.scenesEyebrow) {
+  color: var(--optpilot-ink-soft);
 }
 
 .scenesSection {
@@ -209,58 +144,65 @@
   margin: 0 0 0.45rem;
 }
 
-.section h2 {
-  margin: 0 0 1.5rem;
-  font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+.measurementSection {
+  padding: clamp(3rem, 6vw, 5rem) 0;
 }
 
-.walkthrough {
-  border-top: 1px solid var(--optpilot-border);
-}
-
-.walkthrough h2 {
+.measurement {
+  min-width: 0;
   margin: 0;
+  padding: clamp(0.9rem, 2vw, 1.5rem);
+  border: 1px solid var(--optpilot-border-strong);
+  border-radius: 0.65rem;
+  background: var(--optpilot-surface);
 }
 
-.walkthrough header > p:last-child {
-  margin: 0.7rem 0 0;
+.measurement table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  font-size: clamp(0.8rem, 1.7vw, 0.95rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.measurement caption {
+  margin-bottom: 0.8rem;
+  color: var(--optpilot-ink);
+  text-align: left;
+  font-weight: 650;
+}
+
+.measurement th,
+.measurement td {
+  padding: 0.55rem 0.4rem;
+  border: 0;
+  border-bottom: 1px solid var(--optpilot-border);
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.measurement tr {
+  border: 0;
+}
+
+.measurement thead th {
   color: var(--optpilot-ink-soft);
 }
 
-.workflowList {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.75rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
+.measurement th:first-child {
+  text-align: left;
 }
 
-.workflowList li {
-  padding-top: 1rem;
-  border-top: 1px solid var(--optpilot-border-strong);
-}
-
-.workflowList h3 {
-  margin-bottom: 0.45rem;
-  font-size: 1.08rem;
-}
-
-.workflowList p {
-  margin: 0;
-  max-width: 34ch;
+.measurement figcaption {
+  margin-top: 0.85rem;
   color: var(--optpilot-ink-soft);
-  font-size: 0.96rem;
+  font-size: 0.84rem;
 }
 
 @media screen and (max-width: 996px) {
   .heroLayout {
     grid-template-columns: 1fr;
     gap: 2.25rem;
-  }
-
-  .demo {
-    width: min(100%, 44rem);
   }
 }
 
@@ -279,10 +221,5 @@
 
   :global(html[lang='zh-CN']) .heroTitle {
     font-size: clamp(2rem, 10.5vw, 2.9rem);
-  }
-
-  .workflowList {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
   }
 }
