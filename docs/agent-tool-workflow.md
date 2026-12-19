@@ -21,3 +21,9 @@ uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 Open `report.html` for the comparisons. Use `run.json` to inspect tool calls and `review.json` to identify the frozen case, grader and Candidate versions. The current workload shows how fewer tool calls can coexist with more missed deadlines when combined requests compete for one worker pool. Check the inputs and per-request records before transferring that observation to another service.
 
 [Source, workload and verification details](https://github.com/MINDS-THU/OptPilot/tree/main/catalog/agent_tool_workflow/)
+
+## Inspect the definitions in Desktop
+
+Use the catalog's [registration command](https://github.com/MINDS-THU/OptPilot/tree/main/catalog/agent_tool_workflow/#run-the-same-workload-as-a-definition-v1-evaluation) with `--register-only` and the immutable ID of the Python image you plan to use. Docker can stay offline during registration. Open the generated folder with **Open project**. The relationship graph connects one task, three workloads and five workflow candidates to the evaluation. **Expand all** shows the versions inside the folded groups.
+
+Registration writes definitions and version references. The native comparison results remain in the separate Study output. Running the project as a definition-v1 Evaluation requires the local Docker provider.
