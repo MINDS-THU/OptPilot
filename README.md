@@ -56,7 +56,7 @@ Preview the three built-in scenes planned for Desktop 0.3.0.
 | Platforms | Python 3.10+; some runners have additional requirements | macOS Apple Silicon, Windows x64, Linux x64 |
 | Source and license | Public source under [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) | Private source repository. See binary license below. |
 
-This repository documents the Core 0.3.0 development checkout. [Install Core or find Desktop installers](https://github.com/MINDS-THU/OptPilot/blob/main/docs/installation.md). The headless factory study uses a project manifest. See [versioned definitions](https://github.com/MINDS-THU/OptPilot/blob/main/docs/definition-contracts.md) and [local evaluation](https://github.com/MINDS-THU/OptPilot/blob/main/docs/local-evaluation.md) for the Core APIs used by Desktop.
+The reference covers Core 0.3.0. [Install Core or find Desktop installers](https://github.com/MINDS-THU/OptPilot/blob/main/docs/installation.md). The headless factory study uses a project manifest. See [versioned definitions](https://github.com/MINDS-THU/OptPilot/blob/main/docs/definition-contracts.md) and [local evaluation](https://github.com/MINDS-THU/OptPilot/blob/main/docs/local-evaluation.md) for the Core APIs used by Desktop.
 
 The Desktop 0.3.0 client binaries distributed with `LICENSE-DESKTOP.txt` use [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) for OptPilot’s own code. Third-party components and reference materials retain their own terms.
 
@@ -73,7 +73,7 @@ OptPilot preserves the evidence you provide. Representative cases, useful metric
 
 - [Factory model source](https://github.com/MINDS-THU/OptPilot/tree/main/catalog/asteria_factory/): inspect the dispatch policies, simulator and grader.
 - [Shared instrument](https://github.com/MINDS-THU/OptPilot/blob/main/docs/resource-tutorial.md): coordinate trials using a simulated colorimeter.
-- [Diagnostics and reports](https://github.com/MINDS-THU/OptPilot/blob/main/docs/diagnostics-and-reports.md): check local setup and export a recorded comparison from the development checkout.
+- [Diagnostics and reports](https://github.com/MINDS-THU/OptPilot/blob/main/docs/diagnostics-and-reports.md): check local setup and export a recorded comparison.
 - [Optional Optuna integration](https://github.com/MINDS-THU/OptPilot/blob/main/docs/optuna.md): tune a synthetic inventory policy and evaluate the selected frozen candidate on separate holdout cases.
 - [Contributing](https://github.com/MINDS-THU/OptPilot/blob/main/CONTRIBUTING.md): development setup, focused changes and validation.
 - [Scoped first contributions](https://github.com/MINDS-THU/OptPilot/blob/main/docs/contributor-starter-tasks.md): reproducible tasks with acceptance criteria.

@@ -2,7 +2,7 @@
 
 OptPilot Core is an open-source Python library and command-line tool for comparing programs, policies and parameter settings. You define what can change, which cases it will face and how to measure the outcome. OptPilot records each trial’s result alongside the exact inputs that produced it.
 
-This reference follows the Core 0.3.0 development checkout. See [installation](installation.md) for the Core setup or the [Desktop first-run guide](https://minds-thu.github.io/OptPilot/docs/start) for the graphical workspace.
+This reference covers Core 0.3.0. See [installation](installation.md) for the Python package and CLI, or the [Desktop first-run guide](https://minds-thu.github.io/OptPilot/docs/demo) for the graphical workspace.
 
 ## Start with factory dispatch
 

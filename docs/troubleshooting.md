@@ -4,7 +4,7 @@ Start by recording the exact command or Desktop action, OptPilot version, OS/arc
 
 ## The CLI cannot find `init`
 
-Follow [Core checkout setup](installation.md#core-development-checkout) and run `uv run optpilot --help` from the repository root. If you installed from PyPI, check the installed version and consult its command help.
+Follow [Core checkout setup](installation.md#core-from-source) and run `uv run optpilot --help` from the repository root. If you installed from PyPI, check the installed version and consult its command help.
 
 Check `optpilot --version` and `uv run optpilot --version` separately if they appear to run different code.
 

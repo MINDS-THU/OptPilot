@@ -4,8 +4,6 @@ In a source checkout, prefix the commands on this page with `uv run`. Use `optpi
 
 ## Start and diagnose an installation
 
-The examples on this page use the Core 0.3.0 source checkout.
-
 | Command | Result |
 | --- | --- |
 | `optpilot init DIRECTORY` | Creates an empty definition-v1 project in a new or empty directory. Existing files are never overwritten. |
@@ -17,8 +15,8 @@ See [diagnostics and reports](diagnostics-and-reports.md) for examples of checki
 
 ## Validate and inspect the schema
 
-The development checkout provides `optpilot definition validate FILE [--json]`
-for declarations; adding `--store STORE` checks fixed dependencies. Use
+Use `optpilot definition validate FILE [--json]` to check a declaration. Add
+`--store STORE` to check fixed dependencies. Use
 `definition freeze PATH --store STORE` to freeze files/directories,
 `definition save FILE --store STORE --id ARTIFACT_ID` to register a version, and
 `definition show VERSION --store STORE` to read it. `definition schema` prints
@@ -46,7 +44,7 @@ Experiment commands write JSON to standard output. Review returns an `id` for a 
 | `version-file VERSION_ID PATH` | Reads the exact saved path. Returns content for UTF-8 text without NUL bytes up to 512 KiB, or an `unavailable` reason (`binary` or `too-large`). Includes size and SHA-256 in either case. |
 | `graph` | Lists version summaries, derivations and Run summaries in the ledger. |
 
-The following bounded queries are in the development checkout. Full `graph` and `detail` remain explicit complete-export operations. Pass a cursor unchanged to the same query and ledger; refresh when changing filters. [Query bounds and performance](query-performance.md)
+Use the following queries to browse the ledger in bounded pages. Use `graph` and `detail` for complete exports. Pass a cursor unchanged to the same query and ledger. Start a fresh query when changing filters. [Query bounds and performance](query-performance.md)
 
 | Command | Result |
 | --- | --- |
@@ -60,7 +58,7 @@ The following bounded queries are in the development checkout. Full `graph` and 
 
 ## Export and restore a portable run
 
-These development commands preserve one terminal run and its frozen inputs. Restoring creates a new ledger; it does not execute code or restore global credentials/resources. Bundles contain raw source, private inputs and evidence, so export requires explicit inclusion after review. [Bundle contents, replay and limits](portable-experiments.md)
+These commands preserve one terminal run and its frozen inputs. Restoring creates a new ledger; it does not execute code or restore global credentials/resources. Bundles contain raw source, private inputs and evidence, so export requires explicit inclusion after review. [Bundle contents, replay and limits](portable-experiments.md)
 
 | Command | Result |
 | --- | --- |
@@ -95,7 +93,7 @@ optpilot experiment review --project PROJECT_DIR \
 | `run --review REVIEW_ID [--run-id RUN_ID]` | Executes the frozen revision and returns Run detail. |
 | `detail RUN_ID` | Returns Trial and Attempt records, aggregates, generation history, resource use and applicable external job details. |
 | `cancel RUN_ID` | Requests cancellation and returns current status. Read detail for the terminal state or reconciliation reason. |
-| `report RUN_ID --output FILE [--include-evidence]` | Exports a standalone HTML comparison, or JSON for a `.json` filename. Reads saved results, refuses an existing output file and omits raw evidence by default. Available in the development checkout, not Core 0.2.0. |
+| `report RUN_ID --output FILE [--include-evidence]` | Exports a standalone HTML comparison, or JSON for a `.json` filename. Reads saved results, refuses an existing output file and omits raw evidence by default. |
 
 `run` exits with status 0 for `succeeded` and 1 for other returned states, including `waiting`. A nonzero status with valid Run JSON can therefore signal a resource wait or open work order. Command errors are written to standard error. [Run lifecycle](how-it-works.md)
 

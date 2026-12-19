@@ -1,6 +1,6 @@
 # Diagnostics and comparison reports
 
-The commands on this page are available in the development checkout. They are not included in the published Core 0.2.0 release. In a checkout, prefix commands with `uv run`.
+These commands use Core 0.3.0. In a source checkout, prefix them with `uv run`.
 
 ## Check a local installation
 

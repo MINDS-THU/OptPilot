@@ -1,6 +1,6 @@
 # Bounded history and graph queries
 
-These APIs are in the development checkout and are not in published Core 0.2.0. They keep ordinary browsing separate from complete ledger exports. See the [CLI reference](cli.md) for command syntax.
+Use these Core 0.3.0 APIs to browse runs, saved versions and trial results in bounded pages. Use complete ledger exports when you need the full record. See the [CLI reference](cli.md) for command syntax.
 
 ## Choose the projection
 
@@ -176,7 +176,7 @@ Means, minima and maxima are still computed from compact trial rows. A small exa
 
 ## Reproduce the measurements
 
-From the development checkout:
+Run the benchmark from the Core source checkout.
 
 ```sh
 uv run python scripts/benchmark_queries.py \

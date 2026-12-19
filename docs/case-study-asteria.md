@@ -72,7 +72,7 @@ The linked evidence JSON identifies the original run.
 
 ## Reproduce the normal-demand comparison
 
-From the development checkout root, with Python 3.11 or newer:
+Run these commands from the Core source checkout with Python 3.11 or newer.
 
 ```sh
 uv sync --locked --project catalog/asteria_factory
@@ -89,11 +89,11 @@ uv run --locked --project catalog/asteria_factory optpilot experiment report \
 Use a new ledger directory and run ID for an independent run. `run --study`
 reviews the selected source and then executes the frozen review. The package's
 uv configuration links Core from the surrounding checkout. The report command
-is a development feature, not a claim about published Core 0.2.0.
+reads the saved run and writes a comparison you can open in a browser.
 
 The actual verification used an isolated environment synced from the package
 lock and an isolated resource registry. It ran from a temporary copy of the
-current development sources, avoiding local cloud-storage placeholders. The
+Core source checkout, avoiding local cloud-storage placeholders. The
 public example contains no 3D assets; the commands above run the headless model.
 
 ## Identify the recorded experiment

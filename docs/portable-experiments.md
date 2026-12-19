@@ -1,6 +1,6 @@
 # Portable experiments and replay
 
-The commands on this page are in the development checkout, not published Core 0.2.0. Prefix them with `uv run` when working from source.
+These commands use Core 0.3.0. In a source checkout, prefix them with `uv run`.
 
 A **comparison report** is a shareable summary. A **portable experiment bundle** includes the exact frozen source, private instance inputs and raw recorded evidence needed to inspect a terminal run and repeat supported native experiments without the original project folder. It does not contain a Python interpreter, installed packages, global resource leases or credentials.
 

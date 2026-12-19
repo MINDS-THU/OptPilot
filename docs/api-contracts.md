@@ -1,6 +1,6 @@
 # API and compatibility policy
 
-OptPilot is pre-1.0. Public documentation describes the development checkout unless a feature is explicitly associated with a published release. A module being present in the wheel does not by itself make every function in it a supported extension point.
+OptPilot is pre-1.0. This page describes the supported extension points in Core 0.3.0. Other functions in the wheel may change as the implementation evolves.
 
 ## Supported entry points
 
@@ -9,10 +9,10 @@ OptPilot is pre-1.0. Public documentation describes the development checkout unl
 | `optpilot` / `python -m optpilot` | Commands and exit statuses documented in the [CLI reference](cli.md). Inspection and execution operations return JSON. `init` and human-mode `doctor` use readable text. |
 | `optpilot.experiment` | Documented discovery, review, execution, cancellation, saved-version and read-projection operations. Prefer the bounded browsing APIs for applications and the explicit complete operations for export. |
 | `optpilot.experiment_bundle` | `preview`, `export`, `inspect` and `restore` for versioned portable run bundles. Restore never executes project code. |
-| `optpilot.definition_validation` | Declaration checks and capability reporting for the development [definition format](definition-contracts.md). |
+| `optpilot.definition_validation` | Declaration checks and capability reporting for the [definition-v1 format](definition-contracts.md). |
 | `optpilot.definition_store` | Fixed version registration, derivation, verified reads and cross-object checks in the existing ledger. |
 | `optpilot.definition_resources` | Fixed files/directories, verified resource reads and independent materializations. Runtime execution and access policy are separate implementation stages. |
-| `optpilot.evaluation_ledger` | Development ledger APIs for launch allocation, confirmed admission and direct Candidate binding identities. These store trusted executor facts; they do not start programs or contact systems. |
+| `optpilot.evaluation_ledger` | Ledger APIs for launch allocation, confirmed admission and direct Candidate binding identities. These store trusted executor facts; they do not start programs or contact systems. |
 | `optpilot.evaluation_queries` | Bounded author-side pages for new Evaluation records and explicitly requested evidence. Runtime program access still requires the execution service's authorization. |
 | `optpilot.local_evaluation` | Explicitly approved local fixed-value batch and direct-program interaction deployment, original-run recovery, durable cancellation requests and bounded saved status. See the [local Evaluation API](local-evaluation.md) for its POSIX, Docker and trust requirements. |
 | `optpilot.optuna_generator.propose` | Optional native parameter-generator adapter documented in the [Optuna guide](optuna.md); installing the extra is required, and reproducibility also depends on the Optuna version. |

@@ -1,6 +1,6 @@
 # Core architecture and contribution boundaries
 
-The development checkout supports [definition-v1 projects](definition-contracts.md)
+Core 0.3.0 supports [definition-v1 projects](definition-contracts.md)
 and [manifest-based experiments](concepts.md). Both save fixed artifact versions
 and record the inputs used for execution. The
 [changelog](https://github.com/MINDS-THU/OptPilot/blob/main/CHANGELOG.md) tracks

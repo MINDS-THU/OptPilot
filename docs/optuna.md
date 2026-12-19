@@ -6,10 +6,10 @@ the frozen inputs, execution, retries and result ledger. Each generator call
 creates a short-lived in-memory Optuna study from released feedback and returns
 one candidate. It does not create another database or execution service.
 
-This integration is available in the development checkout. Install it with
-`uv sync --extra optuna`, then run checkout commands with `uv run --extra optuna`.
-The extra adds Optuna and its dependencies; a base Core installation does not
-import or require Optuna. The adapter uses Optuna's public
+Install the adapter with `python -m pip install "optpilot[optuna]"` in an
+environment using Core 0.3.0. In a source checkout, use `uv sync --extra optuna`
+and prefix commands with `uv run --extra optuna`. The extra adds Optuna and its
+dependencies. A base Core installation can run without Optuna. The adapter uses Optuna's public
 [create_trial](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.trial.create_trial.html),
 [add_trials and ask](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.study.Study.html),
 and [TPESampler](https://optuna.readthedocs.io/en/stable/reference/samplers/generated/optuna.samplers.TPESampler.html)

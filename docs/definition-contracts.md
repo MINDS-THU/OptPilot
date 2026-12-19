@@ -1,7 +1,7 @@
 # Abstraction definition contracts
 
-The development checkout can validate, save and read the eight new definition
-types, and freeze files and directories referenced by them. Definitions and
+Core can validate, save and read the eight definition-v1 types. It can also
+freeze files and directories referenced by those definitions. Definitions and
 resources share the existing experiment database. These authoring commands do
 not run programs or connect to systems. The [local evaluation guide](local-evaluation.md) describes the runtime and its prerequisites.
 

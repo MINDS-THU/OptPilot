@@ -56,7 +56,7 @@ uv run --locked --project catalog/asteria_factory optpilot experiment run \
 | 平台 | Python 3.10+；部分执行器有额外要求 | macOS Apple 芯片、Windows x64、Linux x64 |
 | 源码与许可 | 源码按 [Apache-2.0](LICENSE) 公开 | 源码仓库保持私有。二进制许可见下文。 |
 
-本仓库的技术文档面向 Core 0.3.0 开发版。参见[安装说明（英文）](docs/installation.md)。上面的工厂调度示例使用项目清单。[版本化定义](docs/definition-contracts.md)和[本地评测](docs/local-evaluation.md)介绍 Desktop 对应的 Core 接口。
+本仓库的技术文档适用于 Core 0.3.0。参见[安装说明（英文）](docs/installation.md)。上面的工厂调度示例使用项目清单。[版本化定义](docs/definition-contracts.md)和[本地评测](docs/local-evaluation.md)介绍 Desktop 对应的 Core 接口。
 
 随附 `LICENSE-DESKTOP.txt` 的 Desktop 0.3.0 客户端中，OptPilot 自有代码的二进制文件使用 [Apache 2.0 许可](https://www.apache.org/licenses/LICENSE-2.0)。第三方组件和参考资料适用各自的条款。
 
