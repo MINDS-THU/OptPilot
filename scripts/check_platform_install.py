@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
-import sys
+import sysconfig
 import tempfile
 
 
@@ -18,8 +18,10 @@ def check_definition_project(cli, project):
         document = {"$schema": schema, "kind": kind, "spec": spec}
         path.write_text(json.dumps(document), encoding="utf-8")
         revision = ("--base", base, "--summary", "Update environment configuration") if base else ()
+        name = "机加装配厂" if kind == "Environment" else "离线接口"
         result = json.loads(cli("definition", "save", str(path), "--store", str(store),
-                                "--id", identity, *revision, cwd=project))
+                                "--id", identity, "--name", name, *revision, cwd=project))
+        assert result["name"] == name, result
         return result["ref"], document
 
     interface, _ = definition("EnvironmentInterface", {"operations": {}, "events": {}},
@@ -50,6 +52,7 @@ def check_definition_project(cli, project):
     assert set(records) == {interface, environment, revised}, records
     assert records[environment]["dependencies"] == [interface], records[environment]
     assert records[revised]["dependencies"] == [interface], records[revised]
+    assert records[revised]["name"] == "机加装配厂", records[revised]
     saved = json.loads(cli("definition", "show", environment, "--store", str(store), cwd=project))
     assert saved["document"] == original, saved
     archive = project / "定义 bundle.zip"
@@ -84,7 +87,7 @@ def write_manifest_project(project):
             for name, points in (("baseline", 1), ("alternative", 2))
         ],
         "studies": [{
-            "id": "compare-points", "title": "Compare point totals", "suiteIds": ["sample-set"],
+            "id": "compare-points", "title": "比较得分", "suiteIds": ["sample-set"],
             "candidateIds": ["baseline", "alternative"], "repetitions": 5,
             "metric": "score", "direction": "maximize",
         }],
@@ -105,11 +108,19 @@ def main():
             "OPTPILOT_DATA_DIR": str(root / "data"),
         }
         env.pop("PYTHONPATH", None)
-        def cli(*args, cwd=root):
-            return subprocess.check_output([sys.executable, "-X", "utf8", "-m", "optpilot", *args],
-                                           cwd=cwd, env=env, text=True, encoding="utf-8")
-        assert "demo" not in cli("--help").replace(",", " ").split()
-        cli("init", "definition project")
+        executable = Path(sysconfig.get_path("scripts")) / ("optpilot.exe" if os.name == "nt" else "optpilot")
+
+        def cli(*args, cwd=root, human=False):
+            # A redirected Windows command may use a legacy code page. The
+            # installed launcher must still preserve all values in its JSON.
+            return subprocess.check_output(
+                [str(executable), *args], cwd=cwd,
+                env={**env, "PYTHONIOENCODING": "utf-8" if human else "cp1252"},
+                text=True, encoding="utf-8" if human else "ascii",
+            )
+
+        assert "demo" not in cli("--help", human=True).replace(",", " ").split()
+        cli("init", "definition project", human=True)
         initialized = root / "definition project"
         report = json.loads(cli("doctor", "--project", ".", "--json", cwd=initialized))
         assert report["ok"], report
@@ -121,6 +132,7 @@ def main():
         result = json.loads(cli("experiment", "run", "--project", project, "--study", "compare-points"))
         run_id = result["id"]
         assert result["state"] == "succeeded" and result["completedTrials"] == 10, result
+        assert result["title"] == "比较得分", result
         detail = json.loads(cli("experiment", "detail", "--project", project, run_id))
         assert detail["aggregates"] == result["aggregates"]
         assert len(detail["trials"]) == 10

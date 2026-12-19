@@ -103,7 +103,7 @@ def validate_command(args):
     except (OSError, ValueError, UnicodeError) as error:
         result = ValidationResult(False, [ValidationIssue("$", str(error))])
     if args.json:
-        print(json.dumps(dict(result.to_dict(), path=str(args.path)), ensure_ascii=False))
+        print(json.dumps(dict(result.to_dict(), path=str(args.path))))
     elif result.valid:
         if args.store is None:
             print("Valid definition. References and runtime capabilities have not been resolved.")
@@ -135,14 +135,14 @@ def capabilities_command(args):
 def graph_command(args):
     from .definition_store import definition_graph_page
 
-    print(json.dumps(definition_graph_page(args.store, limit=args.limit, cursor=args.cursor), ensure_ascii=False))
+    print(json.dumps(definition_graph_page(args.store, limit=args.limit, cursor=args.cursor)))
 
 
 def freeze_command(args):
     from .definition_resources import freeze_directory, freeze_file
 
     freeze = freeze_directory if args.path.is_dir() else freeze_file
-    print(json.dumps(freeze(args.store, args.path), ensure_ascii=False))
+    print(json.dumps(freeze(args.store, args.path)))
     return 0
 
 
@@ -153,14 +153,14 @@ def save_command(args):
         args.store, _read_document(args.path), artifact_id=args.artifact_id,
         name=args.name, base_version=args.base_version, summary=args.summary,
     )
-    print(json.dumps(result, ensure_ascii=False))
+    print(json.dumps(result))
     return 0
 
 
 def show_command(args):
     from .definition_store import read_definition
 
-    print(json.dumps(read_definition(args.store, args.ref), ensure_ascii=False, indent=2))
+    print(json.dumps(read_definition(args.store, args.ref), indent=2))
     return 0
 
 
@@ -173,7 +173,7 @@ def bundle_command(args):
         result = definition_bundle.inspect(args.path)
     else:
         result = definition_bundle.import_bundle(args.path, args.store)
-    print(json.dumps(result, ensure_ascii=False))
+    print(json.dumps(result))
     return 0
 
 
@@ -186,5 +186,5 @@ def convert_candidate_command(args):
         result = legacy_candidate_conversion.apply(args.store, **inputs, plan_id=args.plan_id)
     else:
         result = legacy_candidate_conversion.preview(args.store, **inputs)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    print(json.dumps(result, indent=2))
     return 0

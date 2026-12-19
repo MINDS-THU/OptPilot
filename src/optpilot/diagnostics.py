@@ -272,7 +272,7 @@ def register(commands):
 def dispatch(args):
     report = inspect(args.project, docker=args.probe_docker, ssh_target=args.probe_ssh)
     if args.json:
-        print(json.dumps(report, indent=2, ensure_ascii=False))
+        print(json.dumps(report, indent=2))
     else:
         print(f"OptPilot {report['coreVersion']} · {report['platform']['system']}")
         for check in report["checks"]:

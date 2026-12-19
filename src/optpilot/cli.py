@@ -48,7 +48,7 @@ def register_simcraft(args):
 
     with redirect_stdout(sys.stderr):
         result = register_project(args.project, args.store, files=args.files, name=args.name)
-    print(json.dumps(result, ensure_ascii=False, allow_nan=False))
+    print(json.dumps(result, allow_nan=False))
     return 0
 
 

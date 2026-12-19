@@ -110,6 +110,6 @@ def cli_dispatch(args):
     active = os.environ.get("OPTPILOT_EXPERIMENT_PROJECT")
     store = args.store or (os.environ.get("OPTPILOT_EXPERIMENT_STORE") if active and Path(active).resolve() == root else None)
     result = dispatch_resource(args.resource_operation, root, Path(store or root / ".optpilot" / "experiments"), vars(args))
-    print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+    print(json.dumps(result, indent=2, allow_nan=False))
     return int(args.resource_operation == "ssh_probe" and not result["ready"])
 

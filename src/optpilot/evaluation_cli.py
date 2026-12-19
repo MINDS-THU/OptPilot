@@ -92,7 +92,7 @@ def ledger_archive_command(args):
         result = archive.report(args.path, sha256=args.sha256, revision=args.revision)
     else:
         result = archive.inspect(args.path, sha256=args.sha256)
-    print(json.dumps(result, ensure_ascii=False))
+    print(json.dumps(result))
     return 0
 
 
@@ -159,7 +159,7 @@ def bundle_command(args):
             result = bundle.preview(*selection, **options)
         else:
             result = bundle.export(*selection, args.path, include_private=args.include_private, **options)
-    print(json.dumps(result, ensure_ascii=False))
+    print(json.dumps(result))
     return 0
 
 
@@ -182,5 +182,5 @@ def archive_command(args):
         result = evaluation_archive.inspect(args.path)
     else:
         result = evaluation_archive.restore(args.report, args.runtime, args.destination)
-    print(json.dumps(result, ensure_ascii=False))
+    print(json.dumps(result))
     return 0
