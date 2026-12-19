@@ -308,8 +308,9 @@ def inspect_local_deployment(store, *, evaluation_ref, runtime, profile, environ
     ``ready`` combines definition validation, supported scope and current native
     readiness. The opaque deployment_id binds exact inputs, directory, provider
     identities and interpreter. It is required by prepare after explicit trust.
+    Static checks are available without POSIX locks. Native readiness and
+    preparation require them.
     """
-    _posix()
     runtime, deployment = _json(runtime), _json(deployment)
     static = preflight_evaluation(store, evaluation_ref, runtime, profile=profile, environment=environment)
     support = static["support"]
@@ -335,6 +336,11 @@ def inspect_local_deployment(store, *, evaluation_ref, runtime, profile, environ
     result = {"validation": _validation(static["validation"]["errors"]), "support": support, "readiness": None, "ready": False,
               "environment": environment, "deployment": deployment, "deployment_id": None}
     if not static["validation"]["valid"] or support is None or not support["valid"]:
+        return result
+    try:
+        _posix()
+    except NotImplementedError as error:
+        result["readiness"] = _validation([_issue("$.deployment", error)])
         return result
     errors = []
     try:

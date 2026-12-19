@@ -196,6 +196,9 @@ participants or shared systems is outside this local profile.
 Review returns `validation`, `support`, `readiness`, `ready`, `environment`,
 `deployment` and `deployment_id`. Validation failure leaves `support` and
 `readiness` unset as applicable. Unsupported inputs leave `readiness` unset.
+The static checks are available on Windows. If they pass there, review returns
+a readiness error and no deployment ID. It creates no controller state and
+contacts no providers.
 `ready` is true only when the declarations, supported scope, exact provider
 identities and current readiness all pass. A failed provider resolution can
 leave `deployment_id` unset.
