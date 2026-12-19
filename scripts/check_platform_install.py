@@ -13,20 +13,22 @@ def check_definition_project(cli, project):
     store = project / ".optpilot" / "experiments"
     schema = "https://optpilot.io/schemas/definition-v1.schema.json"
 
-    def definition(kind, spec, identity):
+    def definition(kind, spec, identity, *, base=None):
         path = project / "definitions" / f"{identity}.json"
         document = {"$schema": schema, "kind": kind, "spec": spec}
         path.write_text(json.dumps(document), encoding="utf-8")
+        revision = ("--base", base, "--summary", "Update environment configuration") if base else ()
         result = json.loads(cli("definition", "save", str(path), "--store", str(store),
-                                "--id", identity, cwd=project))
+                                "--id", identity, *revision, cwd=project))
         return result["ref"], document
 
     interface, _ = definition("EnvironmentInterface", {"operations": {}, "events": {}},
                               "offline-interface")
-    source = project / "source"
+    source = project / "仿真 source"
     source.mkdir()
-    (source / "demo.py").write_text('raise RuntimeError("Registration must not run this program.")\n',
-                                   encoding="utf-8")
+    entry = source / "demo.py"
+    entry.write_bytes(b'raise RuntimeError("Registration must not run this program.")\r\n')
+    (source / "日志 模板").mkdir()
     fixed_source = json.loads(cli("definition", "freeze", str(source), "--store", str(store), cwd=project))
     environment, original = definition("Environment", {
         "environment_interface": interface,
@@ -34,13 +36,34 @@ def check_definition_project(cli, project):
                            "options_schema": {"type": "null"}},
         "mode": "create", "config": {}, "backends": {},
     }, "offline-environment")
+    entry.write_bytes(b'raise RuntimeError("Registration must not run a revision either.")\n')
+    new_source = json.loads(cli("definition", "freeze", str(source), "--store", str(store), cwd=project))
+    assert fixed_source != new_source, (fixed_source, new_source)
+    revised_spec = dict(original["spec"], config={"label": "现场配置"})
+    revised_spec["implementation"] = dict(revised_spec["implementation"], source=new_source)
+    revised, revised_document = definition(
+        "Environment", revised_spec, "offline-environment", base=environment,
+    )
     # Each call uses a separate CLI process and reopens the saved ledger.
     graph = json.loads(cli("definition", "graph", "--store", str(store), cwd=project))
     records = {record["ref"]: record for record in graph["definitions"]}
-    assert set(records) == {interface, environment}, records
+    assert set(records) == {interface, environment, revised}, records
     assert records[environment]["dependencies"] == [interface], records[environment]
+    assert records[revised]["dependencies"] == [interface], records[revised]
     saved = json.loads(cli("definition", "show", environment, "--store", str(store), cwd=project))
     assert saved["document"] == original, saved
+    archive = project / "定义 bundle.zip"
+    imported_store = project / "导入 project"
+    cli("definition", "bundle", "export", str(archive), "--store", str(store),
+        "--root", revised, cwd=project)
+    checked = json.loads(cli("definition", "bundle", "inspect", str(archive), cwd=project))
+    assert checked["integrity_verified"] and checked["roots"] == [revised], checked
+    imported = json.loads(cli("definition", "bundle", "import", str(archive),
+                              "--store", str(imported_store), cwd=project))
+    assert imported["integrity_verified"] and not imported["executed"], imported
+    restored = json.loads(cli("definition", "show", revised, "--store", str(imported_store), cwd=project))
+    assert restored["document"] == revised_document, restored
+    assert restored["derivation"]["base"] == environment, restored
 
 
 def write_manifest_project(project):
@@ -83,7 +106,7 @@ def main():
         }
         env.pop("PYTHONPATH", None)
         def cli(*args, cwd=root):
-            return subprocess.check_output([sys.executable, "-m", "optpilot", *args],
+            return subprocess.check_output([sys.executable, "-X", "utf8", "-m", "optpilot", *args],
                                            cwd=cwd, env=env, text=True, encoding="utf-8")
         assert "demo" not in cli("--help").replace(",", " ").split()
         cli("init", "definition project")
@@ -124,7 +147,7 @@ def main():
         assert replay["state"] == "succeeded" and replay["aggregates"] == detail["aggregates"]
         report = json.loads(cli("doctor", "--project", project, "--json"))
         assert report["ok"], report
-        print("Installed Core definition registration and reopen, manifest comparison, receipts, pages, report, restore/replay and diagnostics passed.")
+        print("Installed Core definition revision and archive import, manifest comparison, receipts, pages, report, restore/replay and diagnostics passed.")
 
 
 if __name__ == "__main__":

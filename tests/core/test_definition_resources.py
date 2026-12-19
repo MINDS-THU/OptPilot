@@ -129,6 +129,23 @@ class DefinitionResourceTest(unittest.TestCase):
         target = resources.materialize_resource(self.store, file_ref, self.root / "file-copy")
         self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o444)
 
+    @unittest.skipUnless(os.name == "nt", "Windows file attributes")
+    def test_materialized_windows_files_are_readonly_unless_requested_writable(self):
+        directory = self.freeze_simple()
+        standalone = resources.freeze_file(self.store, self.source / "hello")
+        for writable in (False, True):
+            target = resources.materialize_resource(
+                self.store, directory, self.root / f"directory-{writable}", writable=writable
+            )
+            file_copy = resources.materialize_resource(
+                self.store, standalone, self.root / f"file-{writable}", writable=writable
+            )
+            for path in (target / "hello", file_copy):
+                with self.subTest(path=path):
+                    self.assertEqual(path.read_bytes(), b"hello\n")
+                    readonly = path.stat().st_file_attributes & stat.FILE_ATTRIBUTE_READONLY
+                    self.assertEqual(bool(readonly), not writable)
+
     def test_directory_entries_are_sorted_by_exact_utf8_paths(self):
         names = ["é", "z", "A", "中"]
         for name in names:
