@@ -39,7 +39,7 @@ The [case study](https://github.com/MINDS-THU/OptPilot/blob/main/docs/case-study
 
 ## Simulation scenes
 
-Preview the three built-in scenes planned for Desktop 0.3.0.
+The Desktop 0.3.0 candidate includes these three built-in simulations.
 
 | Wafer Fab | Automated Chemistry Lab | Three-floor Machining & Assembly Plant |
 | :---: | :---: | :---: |

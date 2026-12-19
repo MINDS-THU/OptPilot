@@ -58,7 +58,7 @@ Use the following queries to browse the ledger in bounded pages. Use `graph` and
 
 ## Export and restore a portable run
 
-These commands preserve one terminal run and its frozen inputs. Restoring creates a new ledger; it does not execute code or restore global credentials/resources. Bundles contain raw source, private inputs and evidence, so export requires explicit inclusion after review. [Bundle contents, replay and limits](portable-experiments.md)
+These commands preserve one terminal run and its frozen inputs. Restoring creates a new ledger without executing code or restoring global credentials and resources. Bundles contain raw source, private inputs and evidence, so export requires explicit inclusion after review. [Bundle contents, replay and limits](portable-experiments.md)
 
 | Command | Result |
 | --- | --- |

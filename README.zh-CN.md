@@ -39,7 +39,7 @@ uv run --locked --project catalog/asteria_factory optpilot experiment run \
 
 ## 仿真场景
 
-预览 Desktop 0.3.0 计划内置的三个仿真场景。
+Desktop 0.3.0 候选版内置以下三个仿真场景。
 
 | 晶圆厂 | 自动化学实验室 | 三层机加装配厂 |
 | :---: | :---: | :---: |

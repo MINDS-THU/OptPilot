@@ -38,7 +38,7 @@ the author's original alias names or redundant explicit-versus-suite syntax.
 | `summary` | One specified run | Comparison settings, states and aggregates without trial or generation bodies. |
 | `trial_evidence` | One specified trial; 64 KiB default, 256 KiB maximum | Explicitly selected evidence/attempt record, or `unavailable: "too-large"`. The run ID must match. |
 | `generation_page` | 20 / 100 receipts | Generator input and feedback receipts up to 64 KiB each; larger inputs are explicitly omitted. |
-| `graph`, `detail` | Complete results | Compatibility/export operations that can return the entire graph or every trial in a run. Their payloads grow with the ledger. |
+| `graph`, `detail` | Complete results | Exports the entire graph or every trial in a run. Their payloads grow with the ledger. |
 
 `history` and `trial_page` return `nextCursor` and `hasMore` alongside their records. The graph puts these fields under `page`. Pass a cursor back unchanged to the same query and ledger. A changed filter or another ledger requires a fresh first page.
 
@@ -46,7 +46,7 @@ History orders by creation timestamp and run ID, newest first. The first page re
 
 ## Inspect Evaluation activity
 
-The development `optpilot.evaluation_queries` API separates calls, backend
+The `optpilot.evaluation_queries` API separates calls, backend
 executions and measurements. Discover `evaluation.activity.page` and
 `evaluation.activity.detail` through `definition_capabilities()` before using
 these operations. Each operation requires a saved Evaluation version and a run
