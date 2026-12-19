@@ -18,13 +18,13 @@ The default site URL is `http://localhost:3000/OptPilot/`. Use
 
 ## Content
 
-- `src/pages/index.tsx` contains the homepage and its Desktop demo player.
-- `static/media/` contains the demo recording, poster and English and Chinese captions.
-- `static/media/scenes/` contains stills rendered by the example simulators. See [capture credits](SCENE-CAPTURES.md).
+- `src/pages/index.tsx` contains the homepage, including a five-seed dispatch table and a separate comparison from two saved Desktop measurements.
+- `static/media/scenes/` contains simulator stills and the receiving-area clip with its WebP poster. See [capture credits](SCENE-CAPTURES.md).
 - `content/docs/scenes/` describes what each simulation models and how to open the previews.
 - `content/docs/intro.mdx` and `src/components/OverviewPage/` explain the experiment model.
 - `content/docs/demo/` describes the Desktop client and links to public releases.
 - `content/docs/start.mdx` provides the first-run path; its Chinese counterpart lives under `i18n/zh-CN/docusaurus-plugin-content-docs/current/`.
+- `content/docs/interactive-evaluation.mdx` follows a real SimCraft request and response through a definition-v1 report.
 - `content/blog/` contains engineering notes.
 - `i18n/zh-CN/` contains Chinese pages and interface strings.
 
@@ -55,8 +55,8 @@ uv run python scripts/check_site_links.py site --base-path /OptPilot/
 
 The browser smoke suite uses Chromium at desktop and mobile sizes. It covers
 the scene gallery and full-size images in both languages, the first-result and
-download routes, keyboard access, failed demo playback with a direct-file
-fallback, language switching and the combined reference route. Build both sites
+download routes, keyboard access, on-demand video playback and its MP4 link,
+engineering-note navigation, language switching and the combined reference route. Build both sites
 and combine them into `site/` as CI does, then run the tests from `website/`.
 
 ```sh

@@ -1,0 +1,29 @@
+---
+title: Run an interactive Evaluation
+description: Follow four SimCraft decisions from candidate replies to the score in a definition-v1 report.
+---
+
+In the factory quickstart, the policy runs inside the grader for a whole trial. The SimCraft queue exposes each decision as a request. Use this smaller model to inspect how a definition-v1 Evaluation connects the candidate replies, the simulator events and the saved score.
+
+The queue starts with six jobs. At each simulated second, it asks the candidate how many to serve. The example candidate replies with `1, 2, 1, 2`. After the fourth tick, the evaluation scores the final state and seals the report.
+
+## Prepare and run the queue {/* #run-queue */}
+
+Use a Core 0.3.0 source checkout, a POSIX host with Python 3.11 or newer, and a Linux Docker daemon. The host uses the pinned SimCraft `0.2.0a1` SDK. The Candidate and Functions run in one locally available Linux image with Python, a shell and standard Linux utilities. The SDK stays on the host. No assistant account is needed.
+
+From the checkout, follow the catalog's [host setup](https://github.com/MINDS-THU/OptPilot/blob/main/catalog/simcraft_queue/README.md#generate-and-run-the-simulation) and then [run the interactive Evaluation](https://github.com/MINDS-THU/OptPilot/blob/main/catalog/simcraft_queue/README.md#run-the-interactive-evaluation). Use a new interactive scaffold. Run the provider check with `--review-only` first. It writes the registered definition versions and provider choices to `interactive-registration.json` and `interactive-deployment.json`. Proceed once the review says `ready: true`.
+
+## Follow a score to the last tick {/* #verify-score */}
+
+After the run, use `verify-interactive` from the catalog instructions. This step reads saved records without launching Docker or the model again. Open `interactive-report.json` in the interactive project directory.
+
+| Find in the report | What the verification should show |
+| --- | --- |
+| `capacities` | Four replies in order, `[1, 2, 1, 2]`. |
+| `events` | Four `queue_tick` events, one at each simulated second from 1 to 4. |
+| `report.rows[0].scores[0].value` | Six completed jobs, zero backlog and ten waiting job-ticks. |
+| `report.rows[0].scores[0].measurement_ids` | The measurement behind that score. |
+
+Total waiting adds the backlog after each tick. The four backlogs are `5, 3, 2, 0`, so the waiting total is `10`. The declared Task Stop closes the measurement at simulated second 4. Core saves the score and its measurement reference in a sealed report revision.
+
+This example runs one scripted candidate on one case. To rank policies you would need more candidates and a set of shared cases. To see the same measurement-to-score connection in a 3D simulation, follow a [saved factory evaluation](https://minds-thu.github.io/OptPilot/reference/evidence/#trace-a-desktop-score-to-a-measurement).

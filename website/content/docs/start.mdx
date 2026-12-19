@@ -65,3 +65,8 @@ In **Relationship graph**, look for the task **增加准时发运的批次** (in
 Select **Compare in 3D** and look at 0 seconds. Both controllers see nine queued jobs. They reply to `dispatch_fleet` with `balanced` and `urgency`, respectively. At five minutes, they first reply to `sequence_lifts` with `balanced` and `oldest`. Each measurement records six dispatch and six lift decisions. The shipment totals reflect both changes, so this comparison cannot isolate the effect of dispatch. To see the revised forklift routes in Environment v3, use **Preview interface** on the project toolbar. The report replay keeps the trace from the environment that produced that measurement.
 
 [See how a score links to its measurement](https://minds-thu.github.io/OptPilot/reference/evidence/#trace-a-desktop-score-to-a-measurement)
+
+## Keep going {/* #keep-going */}
+
+- [Change one dispatch weight and inspect both source versions](/blog/frozen-dispatch-review). Run two frozen reviews after editing the working file, then retrieve the exact source used by each.
+- [Run an interactive Evaluation](./interactive-evaluation.mdx). Use SimCraft to follow four candidate replies from the simulator's requests to a sealed report.

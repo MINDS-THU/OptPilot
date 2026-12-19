@@ -1,0 +1,49 @@
+---
+slug: frozen-dispatch-review
+title: Which dispatch rule did the grader run?
+description: Change one line in the factory dispatch rule and inspect the original and revised source directly from the ledger.
+tags: [architecture]
+---
+
+Change a line in a dispatch rule after reviewing it. When you launch the saved review, should the grader run the file on disk or the version you reviewed? OptPilot runs the reviewed version. The ledger lets you retrieve that source even after the working file changes.
+
+{/* truncate */}
+
+## Change one input
+
+The public headless factory example ranks possible pickups using the distance along the floor and a fixed cost for every floor crossed. The rule adds 35 cost units per floor. A lower weight moves some cross-floor pickups higher in the ranking of legal actions. It does not change the time taken by the lift in the simulation.
+
+The walkthrough copies the rule into its own candidate file, reviews it with a weight of 35, edits that file to use 15 and saves a second review. It then launches both reviews from the same project directory, which now contains only the edited candidate file. The environment, task, grader and case stay fixed. The graded model runs once for each review.
+
+Keeping the experiment's shared files untouched matters. In the catalog project, `policies.py` is also listed as a task input. Editing it in place could change the task version along with the candidate. The walkthrough adds `revised_dispatch.py` as a separate entry point so the candidate is the only version that changes.
+
+## Try it with Core 0.3.0
+
+Use a Core source checkout with [uv](https://docs.astral.sh/uv/getting-started/installation/). The factory dependencies are locked and the model runs locally. The output directory must be new.
+
+```sh
+uv run --locked --python 3.12 --project catalog/asteria_factory python \
+  catalog/asteria_factory/review_walkthrough.py ./factory-review-walkthrough
+```
+
+On the verified run, both trials received seed `230837801358850`. Each simulated one hour at normal demand.
+
+| Cross-floor weight read from saved source | Lots shipped | Lots on time | Ending work in progress | Congestion, seconds |
+| ---: | ---: | ---: | ---: | ---: |
+| 35 | 16 | 13 | 50 | 213 |
+| 15 | 27 | 25 | 39 | 387 |
+
+The lower weight shipped more on this case and spent more time congested. One pair of trials shows the consequence of changing the weight under one set of conditions. It does not establish how to tune the rule across other shifts. The [five-seed dispatch study](https://minds-thu.github.io/OptPilot/reference/case-study-asteria/) shows how much results can vary across cases.
+
+## Read what was actually executed
+
+Open `comparison.json` for the review IDs, candidate version IDs and source digests. The first review and its run both identify candidate version `v-a3e0866d…`. The second identifies `v-be47e5db…`. The matching task and instance IDs let you check that the grader ran the same case under both rules.
+
+To read a frozen file, replace `CANDIDATE_VERSION_ID` with either full ID from the summary.
+
+```sh
+uv run --locked --project catalog/asteria_factory optpilot experiment version-file \
+  CANDIDATE_VERSION_ID revised_dispatch.py --store ./factory-review-walkthrough/ledger
+```
+
+The response contains the saved UTF-8 source and its SHA-256 digest. For the original review the distance expression still contains `35`, even though the project file now contains `15`. If you change the rule again, create a new review. To rerun the original conditions, keep the review ID and use a fresh run ID. The review preserves declared inputs. Runtime dependencies and external services can still change between runs.

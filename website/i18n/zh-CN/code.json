@@ -516,6 +516,9 @@
     "message": "急单优先派车"
   },
   "homepage.measurement.note": {
-    "message": "每条测量保存 6 次派车决策和 6 次调梯决策。桌面端的这两条记录来自另一套仿真。"
+    "message": "调梯规则也从均衡改为最早入队优先。每条测量记录 6 次派车和 6 次调梯决策。这两条记录来自独立于上方公开实验的桌面仿真。"
+  },
+  "overview.next.interactive": {
+    "message": "运行一次交互式评测"
   }
 }

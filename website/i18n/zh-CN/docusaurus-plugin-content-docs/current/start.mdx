@@ -65,3 +65,8 @@ HTML 报告可离线打开，其中包含得分和审阅时记录的输入版本
 在「三维对比」中定位到 0 秒。两边都看到 9 个排队作业，对 `dispatch_fleet` 分别回复 `balanced` 和 `urgency`。在第 5 分钟，两边首次向 `sequence_lifts` 回复 `balanced` 和 `oldest`。每条测量保存派车和调梯各 6 次决策。两种设置都变了，因此不能从这组出货结果里单独判断派车规则的影响。要看第三版叉车路线，从项目工具栏打开「预览界面」。这个入口播放当前环境的演示，报告回放播放对应测量的轨迹。
 
 [查看得分和测量的关联（英文）](https://minds-thu.github.io/OptPilot/reference/evidence/#trace-a-desktop-score-to-a-measurement)
+
+## 进一步动手 {/* #keep-going */}
+
+- [改一个派工权重，核对两份源码](/blog/frozen-dispatch-review)。改完工作文件后再启动两份评审，分别取回实际运行的源码。
+- [运行一次交互式评测](./interactive-evaluation.mdx)。用 SimCraft 看四次方案答复怎样从仿真请求进入最终报告。

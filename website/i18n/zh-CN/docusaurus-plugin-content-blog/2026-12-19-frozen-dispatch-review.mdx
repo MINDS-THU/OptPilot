@@ -1,0 +1,49 @@
+---
+slug: frozen-dispatch-review
+title: 评测程序到底运行了哪版派工规则？
+description: 在工厂派工规则中改一行，再从账本里取出修改前后的源码逐一核对。
+tags: [architecture]
+---
+
+审阅派工规则后，你又在源码里改了一行。这时启动先前保存的评审，评测程序该用磁盘上的文件，还是你当时审阅的版本？OptPilot 执行的是当时确认的版本。即使项目里的文件改了，也能从账本取回那份源码。
+
+{/* truncate */}
+
+## 只改候选方案
+
+公开工厂示例用估算的取货代价来给合法动作排序，其中一项是跨楼层的代价。原规则每跨一层加 35 个代价单位。把权重降到 15，会让跨楼层取货在排序中更容易靠前。货梯在仿真中实际花费的时间没有改动。
+
+示例脚本把规则复制到单独的方案文件，先保存权重为 35 的评审，再把同一文件里的权重改成 15，保存第二份评审。接着从同一个项目目录启动两份评审。此时磁盘上只留有修改后的方案文件。两次均使用原来的环境、任务、评测程序和案例，各跑一轮。
+
+这里把方案另存为 `revised_dispatch.py` 有一个原因。原有的 `policies.py` 也是任务声明的输入。直接修改它可能会同时改变任务版本。单独放置方案文件后，可以只改变候选方案的版本。
+
+## 用 Core 0.3.0 跑一遍
+
+在 Core 源码根目录使用 [uv](https://docs.astral.sh/uv/getting-started/installation/)。工厂仿真的依赖已锁定，模型在本机运行。请选择一个尚未创建的输出目录。
+
+```sh
+uv run --locked --python 3.12 --project catalog/asteria_factory python \
+  catalog/asteria_factory/review_walkthrough.py ./factory-review-walkthrough
+```
+
+实测中，两次试验都使用随机种子 `230837801358850`，各仿真一小时，需求量相同。
+
+| 保存源码中的跨楼层权重 | 出货批次 | 准时批次 | 班末在制批次 | 拥堵秒数 |
+| ---: | ---: | ---: | ---: | ---: |
+| 35 | 16 | 13 | 50 | 213 |
+| 15 | 27 | 25 | 39 | 387 |
+
+在这组条件下，权重较低的方案发货更多，拥堵时间也更长。这是一对试验，只能说明这组条件下发生了什么。想看看同一规则遇到不同班次会有多大变化，可以读[五种子派工实验（英文）](https://minds-thu.github.io/OptPilot/reference/case-study-asteria/)。
+
+## 核对本次运行实际使用的源码
+
+打开 `comparison.json`，里面列出了评审 ID、候选方案版本和源文件哈希。第一份评审和对应的运行都使用 `v-a3e0866d…`，第二份使用 `v-be47e5db…`。两次记录的任务和实例版本相同，可以据此确认评测用的是同一案例。
+
+把下面命令里的 `CANDIDATE_VERSION_ID` 换成摘要中的一个完整版本 ID，就能读出当时保存的源码。
+
+```sh
+uv run --locked --project catalog/asteria_factory optpilot experiment version-file \
+  CANDIDATE_VERSION_ID revised_dispatch.py --store ./factory-review-walkthrough/ledger
+```
+
+返回值包含保存的 UTF-8 源码和 SHA-256。项目文件已经写成 `15`，原评审保存的代价表达式仍是 `35`。要使用下一次修改，重新保存评审。要重跑原条件，沿用原评审 ID，换一个运行 ID。评审保存的是已声明的输入，运行时依赖和外部服务仍可能变化。

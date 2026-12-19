@@ -1,0 +1,29 @@
+---
+title: 运行一次交互式评测
+description: 从 SimCraft 里的四次决策追到 definition-v1 评测报告中的得分。
+---
+
+在工厂首跑示例里，策略在评测程序内部跑完整个试验。SimCraft 队列把每次决策做成一条请求。用这个小模型，可以看清 definition-v1 评测怎样把方案的答复、仿真事件和保存的得分连起来。
+
+队列从六个作业开始。每个模拟秒，它会问方案本轮要处理几项。示例方案依次答复 `1, 2, 1, 2`。第四步结束后，评测根据最后的队列状态打分，并封存报告。
+
+## 准备并运行队列 {/* #run-queue */}
+
+需要 Core 0.3.0 源码、装有 Python 3.11 或以上版本的 POSIX 主机，以及运行 Linux 容器的 Docker 服务。主机使用固定版本的 SimCraft `0.2.0a1`。方案与评测函数使用同一个本地 Linux 镜像，镜像中需要 Python、shell 和常用 Linux 工具。SimCraft SDK 只装在主机上。这个示例无需助手账号。
+
+在源码根目录先按[主机准备步骤（英文）](https://github.com/MINDS-THU/OptPilot/blob/main/catalog/simcraft_queue/README.md#generate-and-run-the-simulation)装好运行环境，再按[交互评测步骤（英文）](https://github.com/MINDS-THU/OptPilot/blob/main/catalog/simcraft_queue/README.md#run-the-interactive-evaluation)生成一个新的交互项目。先加 `--review-only` 检查评测能否启动。对应的定义版本和运行方式分别保存在 `interactive-registration.json` 与 `interactive-deployment.json`。看到 `ready: true` 后，再启动评测。
+
+## 从得分找到最后一条事件 {/* #verify-score */}
+
+运行结束后，按示例说明执行 `verify-interactive`。它读取保存的记录，不再启动 Docker 或模型。打开交互项目目录里的 `interactive-report.json`。
+
+| 报告字段 | 可以核对什么 |
+| --- | --- |
+| `capacities` | 四次答复依次为 `[1, 2, 1, 2]`。 |
+| `events` | 共四条 `queue_tick`，发生在模拟时间第 1、2、3、4 秒。 |
+| `report.rows[0].scores[0].value` | 完成 6 项，积压 0 项，累计等待 10 个作业步。 |
+| `report.rows[0].scores[0].measurement_ids` | 产生这个得分的测量。 |
+
+累计等待等于每步处理后仍在积压的作业数之和。四步的积压分别为 `5, 3, 2, 0`，相加得到 `10`。任务中声明的停止条件会在第 4 个模拟秒关闭测量。Core 将得分和对应的测量引用保存在封存的报告修订中。
+
+这个示例只用一个固定方案跑一个案例。要比较策略，需要让多种方案在同一组案例下运行。想看看三维仿真中的报告怎样对应到测量，可查看[工厂已保存的评测（英文）](https://minds-thu.github.io/OptPilot/reference/evidence/#trace-a-desktop-score-to-a-measurement)。

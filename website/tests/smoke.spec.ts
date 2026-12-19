@@ -137,6 +137,28 @@ for (const locale of [
     expect(errors).toEqual([]);
   });
 
+  test(`${locale.lang}: advanced guides follow both experiment models`, async ({page}) => {
+    await page.goto(`${locale.prefix}docs/start/#keep-going`);
+    const article = page.locator('article');
+    await article.locator('a[href$="/blog/frozen-dispatch-review"]').click();
+    await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}blog/frozen-dispatch-review/?$`));
+    await expect(page.locator('html')).toHaveAttribute('lang', locale.lang);
+    await expect(article).toContainText('230837801358850');
+    await expect(article).toContainText('experiment version-file');
+    for (const [weight, values] of [['35', ['35','16','13','50','213']], ['15', ['15','27','25','39','387']]] as const) {
+      const row = article.getByRole('row').filter({has: page.getByRole('cell', {name: weight, exact: true})});
+      await expect(row.getByRole('cell')).toHaveText([...values]);
+    }
+    await page.goBack();
+    await article.locator('a[href$="/docs/interactive-evaluation"]').click();
+    await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}docs/interactive-evaluation/?$`));
+    await expect(page.locator('html')).toHaveAttribute('lang', locale.lang);
+    await expect(article).toContainText('0.2.0a1');
+    await expect(article).toContainText('queue_tick');
+    await expect(article).toContainText('measurement_ids');
+    await expect(article.locator('a[href$="#run-the-interactive-evaluation"]')).toBeVisible();
+  });
+
   test(`${locale.lang}: dispatch evidence switches between matched seeds`, async ({page}) => {
     await page.goto(locale.prefix);
     const study = page.getByRole('region', {name: locale.study});

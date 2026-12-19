@@ -95,7 +95,7 @@ export default function Home(): ReactNode {
                   <tr><th scope="row"><Translate id="homepage.measurement.urgency">Urgency-first dispatch</Translate></th><td>21</td><td>11</td><td>10</td></tr>
                 </tbody>
               </table>
-              <figcaption><Translate id="homepage.measurement.note">Each measurement records six dispatch and six lift decisions. These Desktop records come from a separate simulation.</Translate></figcaption>
+              <figcaption><Translate id="homepage.measurement.note">Lift scheduling also changes, from balanced to oldest first. Each measurement records six dispatch and six lift decisions. This Desktop simulation is separate from the public study above.</Translate></figcaption>
             </figure>
           </div>
         </section>

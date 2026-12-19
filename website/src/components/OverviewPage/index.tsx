@@ -36,6 +36,9 @@ export default function OverviewPage(): ReactNode {
         <Link href={gettingStarted}>
           <Translate id="overview.next.start">Run a local comparison</Translate> <b aria-hidden="true">→</b>
         </Link>
+        <Link to="/docs/interactive-evaluation">
+          <Translate id="overview.next.interactive">Run an interactive Evaluation</Translate> <b aria-hidden="true">→</b>
+        </Link>
       </nav>
     </div>
   );

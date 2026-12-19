@@ -10,7 +10,7 @@ In the headless Three-floor Machining & Assembly Plant model, a free vehicle can
 
 [Run the comparison and read the results](case-study-asteria.md) · [Inspect the recorded trials](case-studies/asteria.json)
 
-The example uses the manifest-based experiment workflow below. For the separate definition-based workflow, see [versioned definitions](definition-contracts.md) and the [local evaluation API](local-evaluation.md).
+The example uses the manifest-based experiment workflow below. To see how an edit affects a reviewed study, [inspect both versions of one dispatch rule](https://minds-thu.github.io/OptPilot/blog/frozen-dispatch-review/).
 
 ## How it works
 
@@ -25,6 +25,7 @@ Use the CLI to script repeated evaluations and inspect saved versions, trial res
 | If you want to… | Start here |
 | --- | --- |
 | Write a grader and compare parameter settings | [Build a factory staffing experiment](tutorial-package.md) |
+| Run a definition-v1 evaluation on a simulator that asks for decisions | [Run the interactive SimCraft queue](https://minds-thu.github.io/OptPilot/docs/interactive-evaluation) · [Local evaluation API](local-evaluation.md) |
 | Share one instrument between trials | [Register and allocate a simulated colorimeter](resource-tutorial.md) |
 | Try candidates proposed by a generator | [Run a search with feedback](generate-and-optimize.md) |
 | Evaluate an agent or bring in an existing job | [Harbor and external results](external-results.md) |
