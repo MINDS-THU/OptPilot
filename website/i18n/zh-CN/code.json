@@ -353,9 +353,6 @@
   "scene.asteria.alt": {
     "message": "三层机加装配厂剖视图，展示加工与物流楼层"
   },
-  "scene.asteria.machining.alt": {
-    "message": "机加楼层的封闭式加工中心、滚筒输送线和移动运输车"
-  },
   "scene.asteria.note": {
     "message": "沿着跨楼层工单和货梯轨迹，检查车辆运动以及共用交接点的限制。"
   },

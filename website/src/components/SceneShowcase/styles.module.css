@@ -15,8 +15,16 @@
   margin: 0;
 }
 
-.machining {
-  margin: 1.25rem 0;
+.case {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 3.7vw, 2rem);
+  margin: 0.85rem 0 1.8rem;
+}
+
+.caseText p:last-child {
+  margin: 0;
 }
 
 .imageLink {
@@ -66,8 +74,12 @@
 }
 
 @media (max-width: 790px) {
-  .scenes {
+  .scenes,
+  .case {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scenes {
     gap: 1.85rem;
   }
 }

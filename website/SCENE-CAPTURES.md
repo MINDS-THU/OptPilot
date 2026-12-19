@@ -7,11 +7,11 @@ These 1600 × 900 WebP images show the OptPilot simulation viewers with their in
 | [wafer-fab.webp](static/media/scenes/wafer-fab.webp) | Photolithography area | Normal scenario, lookahead dispatch, seed 20261216, 23 h 27 m 30 s elapsed |
 | [automated-lab.webp](static/media/scenes/automated-lab.webp) | Instrument and sample handling area | Normal scenario, lookahead dispatch, seed 20261216, 3 h 6 m 40 s elapsed |
 | [asteria-factory.webp](static/media/scenes/asteria-factory.webp) | Three floors in an exploded view | Initial state, demand multiplier 1.0, seed 17 |
-| [asteria-machining.webp](static/media/scenes/asteria-machining.webp) | CNC centers and roller conveyors | The same plant state, viewed from the manufacturing floor |
+| [asteria-machining.webp](qa-media/scenes/asteria-machining.webp) | CNC centers and roller conveyors | The same plant state, viewed from the manufacturing floor. Kept as acceptance evidence. |
 
 ## Receiving-area clip
 
-The [WebM](static/media/scenes/forklifts-receiving.webm) and [MP4](static/media/scenes/forklifts-receiving.mp4) show the receiving floor from a fixed overhead camera in the packaged OptPilot Desktop 0.3.0 macOS arm64 candidate. The viewer uses Environment v3 and the default balanced dispatch run with seed 42. We sampled the saved preview every quarter-second from 9 to 19 simulated seconds and encoded the same sequence at 24 frames per second, without audio. The [poster](static/media/scenes/forklifts-receiving.webp) shows simulated second 13.
+The [WebM](qa-media/scenes/forklifts-receiving.webm) and [MP4](qa-media/scenes/forklifts-receiving.mp4) are acceptance captures of the receiving floor from a fixed overhead camera in the packaged OptPilot Desktop 0.3.0 macOS arm64 candidate. The viewer uses Environment v3 and the default balanced dispatch run with seed 42. We sampled the saved preview every quarter-second from 9 to 19 simulated seconds and encoded the same sequence at 24 frames per second, without audio. The [poster](qa-media/scenes/forklifts-receiving.webp) shows simulated second 13.
 
 ## Rendering and asset credits
 

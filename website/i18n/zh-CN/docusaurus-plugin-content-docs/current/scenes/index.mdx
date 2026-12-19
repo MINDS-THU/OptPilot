@@ -1,62 +1,44 @@
 ---
 title: 示例项目
-description: 了解 OptPilot Desktop 三个仿真项目中的决策关系和实测记录。
+description: 了解 OptPilot Desktop 三个仿真项目的决策和运行记录。
 ---
 
-import useBaseUrl from '@docusaurus/useBaseUrl';
-import SceneShowcase, {AsteriaMachining} from '@site/src/components/SceneShowcase';
+import {SceneCase} from '@site/src/components/SceneShowcase';
 
-客户端示例都是可以编辑的完整项目，包含仿真、带版本的定义和实测结果。它们和从文件夹打开的项目共用同一套工作区。打开任务可以看决策和约束，打开评测可以查看报告或播放测量保存的轨迹。
+这三个仿真示例都是可编辑的项目，和从文件夹打开的项目共用同一套工作区。每个项目都带有版本化的定义和已保存的评测。从首页的「项目库」打开项目，再到「项目结构」下的「关系图」查找下面的任务和评测。
 
-<SceneShowcase fullSize headingLevel="h2" />
+## <span id="wafer-fab-label">晶圆厂</span> {/* #wafer-fab */}
 
-## 每个项目中的决策
+<SceneCase scene="wafer-fab" labelId="wafer-fab-label">
 
-| 项目 | 模型涵盖什么 | 有哪些决策可查 |
-| --- | --- | --- |
-| 晶圆厂 | 工序路线、机台就绪状态、天车运输和缓存容量 | 联合任务同时决定批次派工、车辆分配、缓存位置和炉管组合。这里的布局和路线是评测输入。 |
-| 自动化学实验室 | 接收工位布局、机械臂运动和共享试机时段 | 改造任务联合评测夹具改位和抓放轨迹。验证还检查接触、资格确认和旧版工单拦截。 |
-| 三层机加装配厂 | 工单投放、车辆和货梯调度、设备恢复及车辆控制 | 整班任务在相同工单和资源约束下评测派车、货梯顺序、维修、充电和车速。 |
+联合生产任务固定了厂内布局和工艺路线，调度时要同时决定批次上哪台机、由哪辆天车运送、进哪个缓存站，以及哪些批次一起进炉。各环节共用轨道和缓存容量。
 
-在首页的「项目库」打开项目后，从「关系图」可以沿着评测找到运行所用的版本。报告里的「三维回放」会在工作区另开标签页，播放这次测量保存的轨迹。「预览界面」打开项目当前的场景。
+打开「提高天车检修期间的班产量」。两次保存的运行都使用 20 台天车，班内各完成 95 批。这组仿真里，与优先派出空闲最久的天车相比，按预计到达时间派车使最后一批提前约 55 分钟出站。
 
-三个项目共有 42 次已保存的评测。浏览和回放无需助手账号。发起新评测所需的平台和运行环境见[客户端指南](../demo/index.mdx)。
+</SceneCase>
 
-## 收货区 {/* #receiving-area */}
+## <span id="automated-lab-label">自动化学实验室</span> {/* #automated-lab */}
 
-要看叉车作业，打开工厂的「仿真预览」，选择「01 · 收货」。开场第一分钟，三台叉车从接货位转入仓库通道，对正滚筒卸货，再倒车返回。SimCraft 调度搬运，MuJoCo 计算车身随时间的运动并检查碰撞。叉车使用低速转向模型，托盘按约定时序交接。模型未计算轮胎侧滑或托盘交接时的接触力。
+<SceneCase scene="automated-lab" labelId="automated-lab-label">
 
-项目预览使用第三版环境。已保存的工厂评测和三维回放仍对应第一版环境。
+接收座移位后，机械臂交接样品的位置也会变。项目把工位布局和交接轨迹放在一起试机，试机预约还要与已有的任务共用设备。
 
-<figure style={{margin: '1.25rem 0', maxWidth: '40rem'}}>
-  <video
-    aria-label="收货区叉车转向"
-    aria-describedby="forklift-clip-caption"
-    controls
-    muted
-    playsInline
-    loading="lazy"
-    preload="none"
-    width={882}
-    height={406}
-    poster={useBaseUrl('/media/scenes/forklifts-receiving.webp')}
-    style={{display: 'block', width: '100%', height: 'auto', borderRadius: '0.4rem'}}
-  >
-    <source src={useBaseUrl('/media/scenes/forklifts-receiving.webm')} type="video/webm" />
-    <source src={useBaseUrl('/media/scenes/forklifts-receiving.mp4')} type="video/mp4" />
-  </video>
-  <figcaption id="forklift-clip-caption" style={{marginTop: '0.5rem'}}>
-    默认仿真的第 9 至 19 秒。俯视图中，三辆叉车从接货位转向仓库滚筒线。{' '}
-    <a href={useBaseUrl('/media/scenes/forklifts-receiving.mp4')}>打开 MP4 视频</a>
-  </figcaption>
-</figure>
+打开「缩短接收座移位后的调试时间」。「只移接收座」未通过变更验收。「比较四种改法」通过了一项变更验收，并记录到一次旧凭据被拦截。报告同时列出模拟调试耗时和验收检查结果。
 
-[查看叉车路线和轨迹是怎样生成的。](/blog/forklift-turning)
+</SceneCase>
 
-## 机加楼层
+## <span id="machining-plant-label">三层机加装配厂</span> {/* #machining-plant */}
 
-机加楼层有封闭式 CNC 加工中心、滚筒输送线和带护栏的机器人工作单元。设备以真实工业设备为参考，在 Blender 中建模。查看器中的作业进度和车辆状态来自仿真模型。
+<SceneCase scene="asteria-factory" labelId="machining-plant-label">
 
-<AsteriaMachining />
+不同楼层的投料、加工和发运依赖共用的车队和货梯。全厂任务同时考虑工单放行、派车、货梯次序、故障维修，以及车队的充电和行驶速度。
 
-[Core 上手指南](../start.mdx)提供仿真场景之外的例子。[工厂派工案例（英文）](https://minds-thu.github.io/OptPilot/reference/case-study-asteria/)记录的是另一套独立的无界面模型。
+打开「提高到货高峰期的发运量」。在保存的一小时仿真里，「动态放料与调梯」发运了 23 批，「固定放行上限」发运了 20 批。动态方案也把已放行批次的峰值从 60 降到 25。
+
+</SceneCase>
+
+## 查看保存的评测 {/* #recorded-runs */}
+
+三个项目共附带 42 次已保存的评测。双击评测可以打开报告，点击「三维回放」会在工作区内播放该次测量保存的轨迹。「预览界面」打开的是当前环境，版本可能与保存的评测不同。
+
+浏览报告和回放无需助手账号。发起新评测的运行环境要求见[客户端指南](../demo/index.mdx)。[Core 上手指南](../start.mdx)用报表智能体演示同一套版本和证据机制。

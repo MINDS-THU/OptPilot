@@ -17,7 +17,8 @@ for (const locale of [
     traceLink: 'View the call traces', evidenceTitle: 'The queue behind a reporting agent',
     model: 'The versions behind a measurement', measurement: 'Saved measurement',
     scenes: 'Example projects', explore: 'Browse the project gallery', sceneGuide: /simulation|example/i,
-    sceneNames: ['Wafer Fab', 'Automated Chemistry Lab', 'Three-floor Machining & Assembly Plant']},
+    sceneNames: ['Wafer Fab', 'Automated Chemistry Lab', 'Three-floor Machining & Assembly Plant'],
+    sceneEvidence: ['95 lots within the shift', 'one qualified change', 'shipped 23 lots']},
   {prefix: 'zh-CN/', lang: 'zh-CN', title: '优化复杂系统中的决策',
     method: '了解工作原理', start: '开始使用 Core', download: '下载桌面客户端',
     reference: '查阅定义规范（英文）', navigationReference: '文档',
@@ -26,9 +27,10 @@ for (const locale of [
     traceLink: '查看调用记录', evidenceTitle: '报表智能体的工具队列',
     model: '一次测量背后的定义版本', measurement: '已保存的测量',
     scenes: '示例项目', explore: '查看全部示例', sceneGuide: /仿真|示例/,
-    sceneNames: ['晶圆厂', '自动化学实验室', '三层机加装配厂']},
+    sceneNames: ['晶圆厂', '自动化学实验室', '三层机加装配厂'],
+    sceneEvidence: ['班内各完成 95 批', '通过了一项变更验收', '发运了 23 批']},
 ]) {
-  test(`${locale.lang}: simulation gallery loads and reflows`, async ({page, isMobile}) => {
+  test(`${locale.lang}: simulation gallery loads and reflows`, async ({page, isMobile}, info) => {
     await page.goto(locale.prefix);
     const gallery = page.getByRole('region', {name: locale.scenes});
     const images = gallery.getByRole('img');
@@ -63,55 +65,24 @@ for (const locale of [
     await gallery.getByRole('link', {name: new RegExp(locale.explore)}).click();
     await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}docs/scenes/?$`));
     await expect(page.getByRole('heading', {level: 1, name: locale.sceneGuide})).toBeVisible();
-    for (const filename of filenames) {
+    const caseIds = ['wafer-fab', 'automated-lab', 'machining-plant'];
+    for (const [index, filename] of filenames.entries()) {
       const url = `/OptPilot/${locale.prefix}media/scenes/${filename}.webp`;
-      const fullSize = page.locator(`article a[href="${url}"]`);
+      const project = page.getByRole('region', {name: locale.sceneNames[index], exact: true});
+      await expect(page.locator(`#${caseIds[index]}`)).toHaveText(locale.sceneNames[index]);
+      await expect(project).toContainText(locale.sceneEvidence[index]);
+      const fullSize = project.locator(`a[href="${url}"]`);
       await expect(fullSize.getByRole('img')).toHaveCount(1);
+      await fullSize.scrollIntoViewIfNeeded();
+      await expect.poll(() => fullSize.getByRole('img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(1600);
     }
+    await expect(page.locator('article video')).toHaveCount(0);
+    const viewport = page.viewportSize()!;
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width + 1);
+    await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
+    await page.screenshot({path: info.outputPath('project-gallery.png'), fullPage: true});
     await page.locator(`article a[href$="/${filenames[0]}.webp"]`).click();
     await expect(page).toHaveURL(new RegExp(`/${filenames[0]}\\.webp$`));
-  });
-
-  test(`${locale.lang}: receiving area clip can play on demand`, async ({page}) => {
-    await page.goto(`${locale.prefix}docs/scenes/`);
-    const clip = page.locator('article video[aria-describedby="forklift-clip-caption"]');
-    const mediaBase = `/OptPilot/${locale.prefix}media/scenes/`;
-    await expect(clip).toHaveAttribute('poster', `${mediaBase}forklifts-receiving.webp`);
-    await expect(clip).toHaveAttribute('controls', '');
-    await expect(clip).not.toHaveAttribute('autoplay', '');
-    await expect(clip.locator('source[type="video/webm"]')).toHaveAttribute('src', `${mediaBase}forklifts-receiving.webm`);
-    const fallback = page.locator('#forklift-clip-caption a');
-    await expect(fallback).toHaveAttribute('href', `${mediaBase}forklifts-receiving.mp4`);
-    const alternate = await page.request.get(`${mediaBase}forklifts-receiving.mp4`);
-    expect(alternate.ok()).toBe(true);
-    expect(alternate.headers()['content-type']).toBe('video/mp4');
-    await expect(clip).toHaveJSProperty('paused', true);
-    await expect(clip).toHaveJSProperty('currentTime', 0);
-    await clip.scrollIntoViewIfNeeded();
-    await clip.evaluate(async element => {
-      const video = element as HTMLVideoElement;
-      await video.play();
-    });
-    await expect.poll(() => clip.evaluate(element => (element as HTMLVideoElement).currentTime)).toBeGreaterThan(0.2);
-    const duration = await clip.evaluate(element => {
-      const video = element as HTMLVideoElement;
-      video.pause();
-      return video.duration;
-    });
-    expect(duration).toBeCloseTo(10.25, 0);
-    const bounds = await clip.boundingBox();
-    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth + 1));
-
-    const engineering = page.locator('article a[href$="/blog/forklift-turning"]');
-    await engineering.click();
-    await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}blog/forklift-turning/?$`));
-    await expect(page.locator('html')).toHaveAttribute('lang', locale.lang);
-    const article = page.locator('article');
-    await expect(article).toContainText('32 Hz');
-    await expect(article).toContainText(/23 (degrees|度)/);
-    await expect(article.locator('a[href$="#receiving-area"]')).toHaveAttribute(
-      'href', `/OptPilot/${locale.prefix}docs/scenes/#receiving-area`,
-    );
   });
 
   test(`${locale.lang}: scope is visible before the project gallery`, async ({page}, info) => {

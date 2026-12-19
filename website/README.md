@@ -19,8 +19,8 @@ The default site URL is `http://localhost:3000/OptPilot/`. Use
 ## Content
 
 - `src/pages/index.tsx` contains the homepage, with an interactive diagram backed by an evaluated reporting-agent project, a definition graph and links to executable projects.
-- `static/media/scenes/` contains simulator stills and the receiving-area clip with its WebP poster. See [capture credits](SCENE-CAPTURES.md).
-- `content/docs/scenes/` describes what each simulation models and how to open the previews.
+- `static/media/scenes/` contains the three simulator stills used in the gallery. See [capture credits](SCENE-CAPTURES.md).
+- `content/docs/scenes/` explains one task and its saved evaluations from each simulation project.
 - `content/docs/intro.mdx` and `src/components/SystemExplainer/` explain the decision model and its definitions.
 - `content/docs/demo/` describes the Desktop client and links to public releases.
 - `content/docs/start.mdx` provides first-run paths for Desktop and Core; its Chinese counterpart lives under `i18n/zh-CN/docusaurus-plugin-content-docs/current/`.

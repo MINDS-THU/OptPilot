@@ -1,62 +1,44 @@
 ---
 title: Example projects
-description: Explore the decisions and recorded measurements in three complete OptPilot Desktop simulation projects.
+description: Explore the decisions and recorded measurements in three OptPilot Desktop simulation projects.
 ---
 
-import useBaseUrl from '@docusaurus/useBaseUrl';
-import SceneShowcase, {AsteriaMachining} from '@site/src/components/SceneShowcase';
+import {SceneCase} from '@site/src/components/SceneShowcase';
 
-The Desktop examples are editable projects with a simulation, versioned definitions and measured results. They share the same workspace as a project opened from a folder. Open a Task to see its allowed decisions and an Evaluation to inspect the results or play its recorded trajectory.
+These three editable simulation projects use the same workspace as a project opened from a folder. Each includes versioned definitions and recorded evaluations. Open a project from the **Project library** on Home, then use the **Relationship graph** under **Project structure** to find the tasks and evaluations below.
 
-<SceneShowcase fullSize headingLevel="h2" />
+## <span id="wafer-fab-label">Wafer Fab</span> {/* #wafer-fab */}
 
-## Decisions in each project
+<SceneCase scene="wafer-fab" labelId="wafer-fab-label">
 
-| Project | What the model brings together | What to inspect |
-| --- | --- | --- |
-| Wafer Fab | Process routes, tool readiness, overhead transport and stocker capacity | The joint Task binds lot dispatch, vehicle assignment, stocker selection and furnace batching. The layout and route are inputs to this study. |
-| Automated Chemistry Lab | Fixture layout, robot motion and a shared commissioning schedule | The receiving-station study evaluates a fixture move and handoff trajectory together. Its checks include contact, qualification and rejection of an obsolete work order. |
-| Three-floor Machining & Assembly Plant | Work release, fleet and lift scheduling, equipment recovery and vehicle control | The shift Task ties dispatch, lift order, repair, charging and travel speed to the same orders and resource constraints. |
+The joint production task holds the fab layout and process routes fixed. It decides which lots go to available tools, which overhead vehicles move them, where they wait for the next operation, and when furnaces start a batch. Those decisions share the same rail network and storage capacity.
 
-From **Home**, open a project in **Project library**. Open the **Relationship graph** to trace a result to the versions that produced it. In an Evaluation report, **Replay in 3D** opens the saved measurement in another workspace tab. **Preview interface** opens the current project scene.
+Open **Raise shift output during vehicle maintenance** (提高天车检修期间的班产量). Both saved runs use a fleet of 20 and finish 95 lots within the shift. When vehicles are assigned by predicted arrival instead of longest idle time, the last lot leaves about 55 minutes earlier in this simulation.
 
-The projects include 42 saved evaluations. Browsing needs no assistant account. Platform and runtime requirements for a new run are listed in the [Desktop guide](../demo/index.mdx).
+</SceneCase>
 
-## The receiving area {/* #receiving-area */}
+## <span id="automated-lab-label">Automated Chemistry Lab</span> {/* #automated-lab */}
 
-To watch the forklifts, open the plant's simulation preview and select **01 · Receiving**. In the first minute, three forklifts steer from the receiving bays, line up with the warehouse rollers to unload and reverse back. SimCraft schedules the moves and MuJoCo integrates the chassis motion and checks contacts. The model uses low-speed steering geometry and a timed pallet handoff. Tire slip and pallet contact during the handoff are outside its scope.
+<SceneCase scene="automated-lab" labelId="automated-lab-label">
 
-The project preview uses the third environment version. The saved plant evaluations and their 3D replays still use the first version.
+Moving a receiving fixture changes where the manipulator hands off samples. The project models how the layout and handoff trajectory affect commissioning, while trial reservations share equipment with scheduled work.
 
-<figure style={{margin: '1.25rem 0', maxWidth: '40rem'}}>
-  <video
-    aria-label="Forklifts turning in the receiving area"
-    aria-describedby="forklift-clip-caption"
-    controls
-    muted
-    playsInline
-    loading="lazy"
-    preload="none"
-    width={882}
-    height={406}
-    poster={useBaseUrl('/media/scenes/forklifts-receiving.webp')}
-    style={{display: 'block', width: '100%', height: 'auto', borderRadius: '0.4rem'}}
-  >
-    <source src={useBaseUrl('/media/scenes/forklifts-receiving.webm')} type="video/webm" />
-    <source src={useBaseUrl('/media/scenes/forklifts-receiving.mp4')} type="video/mp4" />
-  </video>
-  <figcaption id="forklift-clip-caption" style={{marginTop: '0.5rem'}}>
-    Overhead view from seconds 9 to 19 of the default simulation. Three forklifts turn from the receiving bays toward the warehouse rollers.{' '}
-    <a href={useBaseUrl('/media/scenes/forklifts-receiving.mp4')}>Open the MP4</a>
-  </figcaption>
-</figure>
+Open **Shorten commissioning after moving the receiving fixture** (缩短接收座移位后的调试时间). The fixture-only candidate did not qualify the change. The candidate that compares four approaches records one qualified change and one blocked use of an obsolete authorization. The report keeps commissioning time and the qualification checks together.
 
-[Read how the forklift routes and poses are generated.](/blog/forklift-turning)
+</SceneCase>
 
-## The machining floor
+## <span id="machining-plant-label">Three-floor Machining & Assembly Plant</span> {/* #machining-plant */}
 
-The machining floor combines enclosed CNC machining, roller conveyors and fenced robot workcells. The equipment was modeled in Blender from industrial references. The original simulation supplies the job and vehicle states shown in the viewer.
+<SceneCase scene="asteria-factory" labelId="machining-plant-label">
 
-<AsteriaMachining />
+The plant links work release on the production floors to a fleet, shared lifts, equipment recovery, and shipping. The whole-plant task covers when to release orders, how to prioritize lifts and repairs, and how to set fleet charging and travel speed.
 
-Use the [Core quickstart](../start.mdx) for an example outside the simulations. The [factory dispatch case study](https://minds-thu.github.io/OptPilot/reference/case-study-asteria/) documents a separate headless model.
+Open **Increase shipments during an arrival surge** (提高到货高峰期的发运量). In the saved one-hour case, coordinating work release with lift scheduling shipped 23 lots compared with 20 under a fixed release cap. It also reduced the peak number of released lots from 60 to 25.
+
+</SceneCase>
+
+## Explore the recorded runs {/* #recorded-runs */}
+
+The three projects include 42 saved evaluations. Double-click an Evaluation to open its report. **Replay in 3D** opens the trajectory recorded for that measurement in a workspace tab. **Preview interface** opens the current environment, whose version can differ from the one used in the saved evaluation.
+
+Reports and replays open without an assistant account. See the [Desktop guide](../demo/index.mdx) for the requirements for running a new evaluation. The [Core quickstart](../start.mdx) runs a reporting-agent workflow with the same approach to versioning and evidence.

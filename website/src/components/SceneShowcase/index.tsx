@@ -5,12 +5,8 @@ import Heading from '@theme/Heading';
 
 import styles from './styles.module.css';
 
-export default function SceneShowcase({fullSize = false, headingLevel = 'h3'}: {
-  fullSize?: boolean;
-  headingLevel?: 'h2' | 'h3';
-}): ReactNode {
-  const media = useBaseUrl('/media/scenes');
-  const scenes = [
+function sceneDescriptions() {
+  return [
     {
       id: 'wafer-fab',
       name: translate({id: 'scene.fab.name', message: 'Wafer Fab'}),
@@ -29,22 +25,28 @@ export default function SceneShowcase({fullSize = false, headingLevel = 'h3'}: {
       alt: translate({id: 'scene.asteria.alt', message: 'Cutaway of the three-floor plant showing machining and logistics floors'}),
       note: translate({id: 'scene.asteria.note', message: 'Trace jobs and lift traffic across floors. Inspect vehicle movement and the constraints at shared transfer points.'}),
     },
-  ];
+  ] as const;
+}
+
+type Scene = ReturnType<typeof sceneDescriptions>[number]['id'];
+
+function SceneImage({src, alt}: {src: string; alt: string}): ReactNode {
+  return <img className={styles.image} src={src} alt={alt} width={1600} height={900} loading="lazy" decoding="async" />;
+}
+
+export default function SceneShowcase(): ReactNode {
+  const media = useBaseUrl('/media/scenes');
   return (
     <ul className={styles.scenes}>
-      {scenes.map(({id, name, alt, note}, index) => {
-        const src = `${media}/${id}.webp`;
-        const image = (
-          <img className={styles.image} src={src} alt={alt} width={1600} height={900} loading="lazy" decoding="async" />
-        );
+      {sceneDescriptions().map(({id, name, alt, note}, index) => {
         return (
           <li className={styles.scene} key={id}>
             <figure className={styles.figure}>
-              {fullSize ? <a className={styles.imageLink} href={src}>{image}</a> : image}
+              <SceneImage src={`${media}/${id}.webp`} alt={alt} />
               <figcaption className={styles.caption}>
                 <span className={styles.number} aria-hidden="true">0{index + 1}</span>
                 <div>
-                  <Heading as={headingLevel}>{name}</Heading>
+                  <Heading as="h3">{name}</Heading>
                   <p>{note}</p>
                 </div>
               </figcaption>
@@ -56,14 +58,15 @@ export default function SceneShowcase({fullSize = false, headingLevel = 'h3'}: {
   );
 }
 
-export function AsteriaMachining(): ReactNode {
-  const src = useBaseUrl('/media/scenes/asteria-machining.webp');
-  const alt = translate({id: 'scene.asteria.machining.alt', message: 'Enclosed machining centers, roller conveyors and mobile carriers on the machining floor'});
+export function SceneCase({scene, labelId, children}: {scene: Scene; labelId: string; children: ReactNode}): ReactNode {
+  const src = useBaseUrl(`/media/scenes/${scene}.webp`);
+  const {alt} = sceneDescriptions().find(description => description.id === scene)!;
   return (
-    <figure className={styles.machining}>
+    <section className={styles.case} aria-labelledby={labelId}>
       <a className={styles.imageLink} href={src}>
-        <img className={styles.image} src={src} alt={alt} width={1600} height={900} loading="lazy" decoding="async" />
+        <SceneImage src={src} alt={alt} />
       </a>
-    </figure>
+      <div className={styles.caseText}>{children}</div>
+    </section>
   );
 }
