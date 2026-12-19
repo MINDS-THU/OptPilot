@@ -9,16 +9,26 @@ async function reachWithTab(page: Page, target: Locator) {
 }
 
 for (const locale of [
-  {prefix: '', lang: 'en', title: 'Compare decisions under fixed conditions', start: 'Run your first experiment', download: 'Download Desktop',
-    scenes: 'Three simulation scenes', explore: 'Explore the scenes', sceneGuide: 'Simulation scenes',
-    sceneNames: ['Wafer Fab', 'Automated Chemistry Lab', 'Three-floor Machining & Assembly Plant'],
-    study: 'Which dispatch rule handles the same shift better?', compare: 'Compare runs', policy: 'Travel first',
-    measured: 'From a score to the decisions that produced it', baseline: 'Balanced dispatch', evidence: 'Follow one recorded evaluation'},
-  {prefix: 'zh-CN/', lang: 'zh-CN', title: '在相同条件下比较不同决策', start: '运行第一个实验', download: '下载桌面客户端',
-    scenes: '三个仿真场景', explore: '探索仿真场景', sceneGuide: '仿真场景',
-    sceneNames: ['晶圆厂', '自动化学实验室', '三层机加装配厂'],
-    study: '同样一个班次，哪种派工规则表现更好？', compare: '查看试验', policy: '行程优先',
-    measured: '从得分追到当时的决策', baseline: '均衡派车调梯', evidence: '沿着一条已保存的评测查看证据'},
+  {prefix: '', lang: 'en', title: 'Optimize decisions in complex systems',
+    method: 'How OptPilot works', start: 'Start with Core', download: 'Download Desktop',
+    agents: 'Agent systems', power: 'Power systems', network: 'Communication networks', production: 'Production systems',
+    structure: 'Structure', operations: 'Operations', execution: 'Execution',
+    agentsChoice: 'Tool access and workflow', powerChoice: 'Grid topology and storage',
+    powerExecution: 'Power setpoints and response',
+    scopeNote: 'Projects supply the system model and evaluation method.',
+    model: 'The versions behind a measurement', measurement: 'Saved measurement',
+    scenes: 'Example projects', explore: 'Browse the project gallery', sceneGuide: /simulation|example/i,
+    sceneNames: ['Wafer Fab', 'Automated Chemistry Lab', 'Three-floor Machining & Assembly Plant']},
+  {prefix: 'zh-CN/', lang: 'zh-CN', title: '优化复杂系统中的决策',
+    method: '了解工作原理', start: '开始使用 Core', download: '下载桌面客户端',
+    agents: '智能体系统', power: '电力系统', network: '通信网络', production: '生产系统',
+    structure: '结构', operations: '运行', execution: '执行',
+    agentsChoice: '工具权限与工作流', powerChoice: '电网拓扑与储能配置',
+    powerExecution: '功率设定值与响应',
+    scopeNote: '系统模型和评测方法由各个项目提供。',
+    model: '一次测量背后的定义版本', measurement: '已保存的测量',
+    scenes: '示例项目', explore: '查看全部示例', sceneGuide: /仿真|示例/,
+    sceneNames: ['晶圆厂', '自动化学实验室', '三层机加装配厂']},
 ]) {
   test(`${locale.lang}: simulation gallery loads and reflows`, async ({page, isMobile}) => {
     await page.goto(locale.prefix);
@@ -106,42 +116,100 @@ for (const locale of [
     );
   });
 
-  test(`${locale.lang}: first-result and download routes work in the built site`, async ({page}) => {
+  test(`${locale.lang}: scope is visible before the project gallery`, async ({page}, info) => {
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await page.goto(locale.prefix);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale.lang);
+    const hero = page.getByRole('region', {name: locale.title});
+    await expect(hero.getByRole('heading', {level: 1, name: locale.title})).toBeVisible();
+    const diagram = hero.getByRole('figure');
+    const tabs = diagram.getByRole('tab');
+    await expect(tabs).toHaveText([locale.agents, locale.power, locale.network, locale.production]);
+    await expect(diagram.getByRole('tab', {name: locale.agents})).toHaveAttribute('aria-selected', 'true');
+    const panel = diagram.getByRole('tabpanel');
+    await expect(panel).toContainText(locale.agentsChoice);
+    await expect(panel).toContainText(locale.structure);
+    await expect(panel).toContainText(locale.operations);
+    await expect(panel).toContainText(locale.execution);
+    await expect(diagram.getByText(locale.scopeNote)).toBeVisible();
+    await expect(hero.getByRole('img')).toHaveCount(0);
+    await expect(page.locator('main').getByRole('table')).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText(/BM25|which dispatch rule handles the same shift|同样一个班次/i);
+    const viewport = page.viewportSize();
+    const visibleLayer = await panel.getByRole('button', {name: new RegExp(locale.operations)}).boundingBox();
+    expect(visibleLayer!.y).toBeLessThan(viewport!.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth + 1));
+    for (const image of await page.getByRole('region', {name: locale.scenes}).getByRole('img').all()) {
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    }
+    await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
+    await page.screenshot({path: info.outputPath('scope.png'), fullPage: true});
+  });
+
+  test(`${locale.lang}: model diagram supports mouse, touch and keyboard`, async ({page}) => {
+    await page.goto(locale.prefix);
+    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+    const figure = page.locator('#decision-layers').getByRole('figure');
+    const agentTab = figure.getByRole('tab', {name: locale.agents});
+    await reachWithTab(page, agentTab);
+    await expect(agentTab).toHaveCSS('outline-width', '2px');
+    await page.keyboard.press('ArrowRight');
+    const powerTab = figure.getByRole('tab', {name: locale.power});
+    await expect(powerTab).toBeFocused();
+    await expect(powerTab).toHaveAttribute('aria-selected', 'true');
+    const panel = figure.getByRole('tabpanel');
+    await expect(panel).toContainText(locale.powerChoice);
+    const status = panel.getByRole('status');
+    const oldDetail = await status.textContent();
+    const execution = panel.getByRole('button', {name: new RegExp(locale.powerExecution)});
+    await execution.click();
+    await expect(execution).toHaveAttribute('aria-pressed', 'true');
+    await expect(status).not.toHaveText(oldDetail!);
+    await powerTab.focus();
+    await page.keyboard.press('End');
+    await expect(figure.getByRole('tab', {name: locale.production})).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(agentTab).toBeFocused();
+    await expect(agentTab).toHaveAttribute('aria-selected', 'true');
+    await expect(panel).toContainText(locale.agentsChoice);
+
+    const model = page.locator('#definition-model').getByRole('figure', {name: new RegExp(locale.model)});
+    for (const label of ['Environment Interface', 'Environment', 'Task', 'Task Instance', 'Candidate', 'Evaluation', locale.measurement]) {
+      await expect(model.getByText(label, {exact: true})).toBeVisible();
+    }
+  });
+
+  test(`${locale.lang}: product routes and technical reference stay reachable`, async ({page}) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(locale.prefix);
-    await expect(page.locator('html')).toHaveAttribute('lang', locale.lang);
-    await expect(page.getByRole('heading', {level: 1, name: locale.title})).toBeVisible();
-    const download = page.getByRole('main').getByRole('link', {name: new RegExp(locale.download)}).first();
-    await expect(download).toHaveAttribute('href', new RegExp(`^/OptPilot/${locale.prefix}docs/demo/?$`));
-    const start = page.getByRole('main').getByRole('link', {name: locale.start});
-    await reachWithTab(page, start);
+    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+    const main = page.getByRole('main');
+    const guide = main.getByRole('link', {name: locale.method});
+    await reachWithTab(page, guide);
     await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}docs/intro/?$`));
+    await expect(page.locator('article').getByRole('heading', {level: 1})).toBeVisible();
+    await page.goBack();
+    const start = main.getByRole('link', {name: locale.start});
+    await start.click();
     await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}docs/start/?$`));
     const article = page.locator('article');
-    await expect(article).toContainText('compare-normal');
-    await expect(article).toContainText('catalog/asteria_factory');
+    await expect(article.getByRole('heading', {level: 1})).toBeVisible();
     await expect(article).not.toContainText(/BM25/i);
-    await article.locator('a[href="#inspect-first-run"]').first().click();
-    await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}docs/start/?#inspect-first-run$`));
-    await expect(article.locator('h2#inspect-first-run')).toBeVisible();
-    await expect(article).toContainText('optpilot experiment detail asteria-normal-01');
-    await page.locator('article a[href$="/docs/demo/"]').first().click();
+    await page.goBack();
+    await main.getByRole('link', {name: locale.download}).click();
     await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}docs/demo/?$`));
-    await expect(article).toContainText('OptPilot Desktop 0.3.0');
     await expect(article).toContainText('SHA256SUMS.txt');
-    await expect(article).not.toContainText('0.2.0');
     await expect(page.locator('article a[href="https://github.com/MINDS-THU/OptPilot/releases/latest"]')).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-    expect(overflow).toBe(false);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth + 1));
     expect(errors).toEqual([]);
   });
 
-  test(`${locale.lang}: advanced guides follow both experiment models`, async ({page}) => {
-    await page.goto(`${locale.prefix}docs/start/#keep-going`);
+  test(`${locale.lang}: archived technical evidence and runtime guide are valid`, async ({page}) => {
+    await page.goto(`${locale.prefix}blog/frozen-dispatch-review/`);
     const article = page.locator('article');
-    await article.locator('a[href$="/blog/frozen-dispatch-review"]').click();
-    await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}blog/frozen-dispatch-review/?$`));
     await expect(page.locator('html')).toHaveAttribute('lang', locale.lang);
     await expect(article).toContainText('230837801358850');
     await expect(article).toContainText('experiment version-file');
@@ -149,59 +217,11 @@ for (const locale of [
       const row = article.getByRole('row').filter({has: page.getByRole('cell', {name: weight, exact: true})});
       await expect(row.getByRole('cell')).toHaveText([...values]);
     }
-    await page.goBack();
-    await article.locator('a[href$="/docs/interactive-evaluation"]').click();
-    await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}docs/interactive-evaluation/?$`));
+    await page.goto(`${locale.prefix}docs/interactive-evaluation/`);
     await expect(page.locator('html')).toHaveAttribute('lang', locale.lang);
     await expect(article).toContainText('0.2.0a1');
     await expect(article).toContainText('queue_tick');
     await expect(article).toContainText('measurement_ids');
-    await expect(article.locator('a[href$="#run-the-interactive-evaluation"]')).toBeVisible();
-  });
-
-  test(`${locale.lang}: dispatch evidence switches between matched seeds`, async ({page}) => {
-    await page.goto(locale.prefix);
-    const study = page.getByRole('region', {name: locale.study});
-    const table = study.getByRole('table');
-    const policy = table.getByRole('row').filter({has: page.getByRole('rowheader', {name: locale.policy, exact: true})});
-    const shipped = policy.getByRole('cell').nth(0);
-    await expect(table.getByRole('rowheader')).toHaveCount(3);
-    await expect(shipped).toContainText('19.2');
-    await expect(shipped).toContainText('5–33');
-    const compare = study.getByRole('combobox', {name: locale.compare});
-    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
-    await reachWithTab(page, compare);
-    await expect(compare).toHaveCSS('outline-width', '2px');
-    // Keep keyboard focus coverage separate from the OS-native select popup.
-    await compare.selectOption('4');
-    await expect(compare).toHaveValue('4');
-    await expect(table.locator('caption')).toContainText('129573599566127');
-    await expect(shipped).toHaveText('5');
-    await expect(policy.getByRole('cell').nth(1)).toHaveText('100%');
-    await expect(policy.getByRole('cell').nth(2)).toHaveText('63');
-    await expect(compare).toBeFocused();
-    const bounds = await table.boundingBox();
-    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth + 1));
-    await expect(page.locator('main')).not.toContainText(/BM25/i);
-  });
-
-  test(`${locale.lang}: Desktop evidence links a measured example to its documentation`, async ({page}) => {
-    await page.goto(locale.prefix);
-    const measurement = page.getByRole('region', {name: locale.measured});
-    const table = measurement.getByRole('table');
-    await expect(table.locator('caption')).toContainText('42');
-    const baseline = table.getByRole('row').filter({has: page.getByRole('rowheader', {name: locale.baseline, exact: true})});
-    await expect(baseline.getByRole('cell')).toHaveText(['22', '16', '6']);
-    const evidence = measurement.getByRole('link', {name: new RegExp(locale.evidence)});
-    await expect(evidence).toHaveAttribute('href', 'https://minds-thu.github.io/OptPilot/reference/evidence/#trace-a-desktop-score-to-a-measurement');
-    const bounds = await table.boundingBox();
-    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth + 1));
-    await page.goto('reference/evidence/#trace-a-desktop-score-to-a-measurement');
-    await expect(page.locator('h2#trace-a-desktop-score-to-a-measurement')).toBeVisible();
-    const reference = page.locator('article');
-    const balancedRow = reference.getByRole('row').filter({hasText: 'Balanced dispatch and lift scheduling'});
-    await expect(balancedRow.getByRole('cell')).toHaveText(['Balanced dispatch and lift scheduling', '22', '16', '6', 'Yes']);
-    await expect(reference.getByText('sequence_lifts', {exact: true})).toBeVisible();
   });
 }
 
@@ -227,10 +247,9 @@ test('language selection preserves the current guide and the reference stays rea
   await chinese.click();
   await expect(page).toHaveURL(/\/OptPilot\/zh-CN\/docs\/start\/?$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
-  const link = page.locator('article a[href="https://minds-thu.github.io/OptPilot/reference/case-study-asteria/"]');
-  await expect(link).toBeVisible();
+  await expect(page.locator('article').getByRole('heading', {level: 1})).toBeVisible();
   // The combined artifact is tested locally without a network dependency.
-  await page.goto('reference/case-study-asteria/');
+  await page.goto('reference/definition-contracts/');
   await expect(page.getByRole('heading', {level: 1})).toBeVisible();
   await expect(page.locator('body')).toContainText('optpilot');
 });

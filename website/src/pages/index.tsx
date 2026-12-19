@@ -1,102 +1,114 @@
 import type {ReactNode} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import Translate, {translate} from '@docusaurus/Translate';
 
-import DispatchEvidence from '@site/src/components/DispatchEvidence';
 import SceneShowcase from '@site/src/components/SceneShowcase';
-import {useGettingStartedUrl} from '@site/src/data/homeContent';
+import {DefinitionModel, SystemLayers} from '@site/src/components/SystemExplainer';
 import styles from './index.module.css';
 
 export default function Home(): ReactNode {
-  const gettingStarted = useGettingStartedUrl();
-  const {siteConfig} = useDocusaurusContext();
+  const method = useBaseUrl('/docs/intro');
   const scenes = useBaseUrl('/docs/scenes');
   const download = useBaseUrl('/docs/demo');
-  const caseStudy = String(siteConfig.customFields?.referenceUrl) + 'case-study-asteria/';
-  const desktopEvidence = String(siteConfig.customFields?.referenceUrl) + 'evidence/#trace-a-desktop-score-to-a-measurement';
-  const machining = useBaseUrl('/media/scenes/asteria-machining.webp');
+  const start = useBaseUrl('/docs/start');
+  const brokenLinks = useBrokenLinks();
+  brokenLinks.collectAnchor('decision-layers');
+  brokenLinks.collectAnchor('definition-model');
+  brokenLinks.collectAnchor('example-projects');
+
   return (
     <Layout
-      title={translate({id: 'homepage.meta.title', message: 'Experiments for iterative optimization'})}
-      description={translate({id: 'homepage.meta.description', message: 'Compare candidate solutions on shared cases and use trial evidence to guide the next iteration.'})}>
+      title={translate({id: 'home.meta.title', message: 'Optimization for complex systems'})}
+      description={translate({id: 'home.meta.description', message: 'Define decisions across system design, operations, and execution. Compare proposed changes under explicit conditions and trace the results.'})}>
       <main>
         <section className={styles.hero} aria-labelledby="home-title">
           <div className={`${styles.container} ${styles.heroLayout}`}>
             <div className={styles.heroCopy}>
-              <Heading as="h1" id="home-title" className={styles.heroTitle}>
-                <Translate id="homepage.hero.title">Compare decisions under fixed conditions</Translate>
-              </Heading>
+              <p className={styles.eyebrow}><Translate id="home.hero.eyebrow">A workbench for complex systems</Translate></p>
+              <h1 id="home-title" className={styles.heroTitle}>
+                <Translate id="home.hero.title">Optimize decisions in complex systems</Translate>
+              </h1>
               <p className={styles.heroLead}>
-                <Translate id="homepage.hero.lead">Compare policies, programs and parameter settings under fixed conditions. OptPilot records the versions and measurements behind a result. In Desktop, follow a score from its evaluation to the saved decisions and, for recorded simulations, the 3D replay.</Translate>
+                <Translate id="home.hero.lead">Define what can change in a system’s design, operation, or execution. Give agents clear tasks, evaluate proposed changes, and trace each result to the conditions that produced it.</Translate>
               </p>
               <div className={styles.heroActions}>
-                <Link className="button button--primary" href={gettingStarted}><Translate id="homepage.hero.getStarted">Run your first experiment</Translate> →</Link>
-                <Link className={styles.inlineLink} href={download}><Translate id="homepage.hero.download">Download Desktop</Translate> →</Link>
+                <Link className="button button--primary button--lg" href={method}>
+                  <Translate id="home.hero.method">How OptPilot works</Translate> <span aria-hidden="true">→</span>
+                </Link>
+                <Link className={styles.inlineLink} href="#example-projects">
+                  <Translate id="home.hero.examples">Explore examples</Translate> <span aria-hidden="true">↓</span>
+                </Link>
               </div>
             </div>
-            <figure className={styles.heroScene}>
-              <img src={machining} width={1600} height={900} fetchPriority="high" alt={translate({id: 'scene.asteria.machining.alt', message: 'Enclosed machining centers, roller conveyors and mobile carriers on the machining floor'})} />
-              <figcaption>
-                <Translate id="homepage.hero.scene">Three-floor Machining &amp; Assembly Plant</Translate>
-                <span><Translate id="homepage.scenes.eyebrow">OptPilot Desktop 0.3.0</Translate></span>
-              </figcaption>
-            </figure>
+            <div id="decision-layers" className={styles.heroFigure}>
+              <SystemLayers />
+            </div>
           </div>
         </section>
-        <section className={styles.studySection} aria-labelledby="study-title">
-          <div className={`${styles.container} ${styles.heroLayout}`}>
-            <header className={styles.studyIntro}>
-              <p className={styles.scenesEyebrow}><Translate id="dispatch.study.eyebrow">Case study · Three-floor plant</Translate></p>
-              <Heading as="h2" id="study-title"><Translate id="dispatch.study.title">Which dispatch rule handles the same shift better?</Translate></Heading>
-              <p><Translate id="dispatch.study.setup">In the public headless model of the three-floor plant, three rules assign mobile vehicles to jobs. Each sees the same type of observation and legal-action mask. The study runs each rule for one simulated hour on each of five matched seeds.</Translate></p>
-              <p><Translate id="dispatch.study.finding">Travel first shipped the most on average, but fell from 33 lots in one run to 5 in another. It still met every shipped lot’s deadline in the five-lot run. Select repetition 4 to see why you need both metrics.</Translate></p>
-              <Link className={styles.inlineLink} href={caseStudy}><Translate id="dispatch.study.link">Reproduce the study and inspect the evidence</Translate> →</Link>
-            </header>
-            <DispatchEvidence />
+
+        <section className={styles.modelSection} aria-labelledby="model-title" id="definition-model">
+          <div className={`${styles.container} ${styles.modelLayout}`}>
+            <div className={styles.sectionCopy}>
+              <p className={styles.eyebrow}><Translate id="home.model.label">How it works</Translate></p>
+              <Heading as="h2" id="model-title">
+                <Translate id="home.model.title">Define the decision before changing the system</Translate>
+              </Heading>
+              <p>
+                <Translate id="home.model.problem">A change to the structure can open up new actions. A scheduling rule can move a bottleneck. Execution changes the state seen by later decisions.</Translate>
+              </p>
+              <p>
+                <Translate id="home.model.method">An environment interface specifies what a decision can observe and do. OptPilot binds proposed changes to a task and records the exact inputs, procedures, and measurements used to evaluate them.</Translate>
+              </p>
+              <div className={styles.modelLinks}>
+                <Link className={styles.inlineLink} href={method}>
+                  <Translate id="home.model.link">Read about the core definitions</Translate> <span aria-hidden="true">→</span>
+                </Link>
+                <Link className={styles.inlineLink} href={start}>
+                  <Translate id="home.model.case">See the agent tool workflow</Translate> <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </div>
+            <DefinitionModel />
           </div>
         </section>
-        <section className={styles.scenesSection} aria-labelledby="scene-title">
+
+        <section className={styles.scenesSection} id="example-projects" aria-labelledby="scene-title">
           <div className={styles.container}>
             <header className={styles.scenesHeading}>
-              <div>
-                <p className={styles.scenesEyebrow}><Translate id="homepage.scenes.eyebrow">OptPilot Desktop 0.3.0</Translate></p>
-                <Heading as="h2" id="scene-title"><Translate id="homepage.scenes.title">Three simulation scenes</Translate></Heading>
+              <div className={styles.sectionCopy}>
+                <p className={styles.eyebrow}><Translate id="home.scenes.label">Included in Desktop</Translate></p>
+                <Heading as="h2" id="scene-title"><Translate id="home.scenes.title">Example projects</Translate></Heading>
+                <p><Translate id="home.scenes.lead">Open each simulation as an editable project. Inspect the task definitions and trace saved evaluations through the results and replay.</Translate></p>
               </div>
-              <Link className={styles.inlineLink} href={scenes}><Translate id="homepage.scenes.link">Explore the scenes</Translate> →</Link>
+              <Link className={styles.inlineLink} href={scenes}>
+                <Translate id="home.scenes.link">Browse the project gallery</Translate> <span aria-hidden="true">→</span>
+              </Link>
             </header>
             <SceneShowcase />
           </div>
         </section>
-        <section className={styles.measurementSection} aria-labelledby="measurement-title">
-          <div className={`${styles.container} ${styles.heroLayout}`}>
-            <header className={styles.studyIntro}>
-              <p className={styles.scenesEyebrow}><Translate id="homepage.measurement.eyebrow">Saved evaluation · Desktop 0.3.0</Translate></p>
-              <Heading as="h2" id="measurement-title"><Translate id="homepage.measurement.title">From a score to the decisions that produced it</Translate></Heading>
-              <p><Translate id="homepage.measurement.setup">Two controllers start from the same factory state. Each makes decisions about dispatch and lift scheduling over a one-hour shift. The report links each score to its measurement. The 3D replay opens the model frames captured in that measurement.</Translate></p>
-              <Link className={styles.inlineLink} href={desktopEvidence}><Translate id="homepage.measurement.link">Follow one recorded evaluation</Translate> →</Link>
-            </header>
-            <figure className={styles.measurement}>
-              <table>
-                <caption><Translate id="homepage.measurement.caption">Same task instance, Environment v1 and seed 42</Translate></caption>
-                <thead>
-                  <tr>
-                    <th scope="col"><Translate id="dispatch.column.policy">Policy</Translate></th>
-                    <th scope="col"><Translate id="dispatch.column.shipped">Lots shipped</Translate></th>
-                    <th scope="col"><Translate id="homepage.measurement.ontime">On-time lots</Translate></th>
-                    <th scope="col"><Translate id="homepage.measurement.late">Late lots</Translate></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row"><Translate id="homepage.measurement.balanced">Balanced dispatch</Translate></th><td>22</td><td>16</td><td>6</td></tr>
-                  <tr><th scope="row"><Translate id="homepage.measurement.urgency">Urgency-first dispatch</Translate></th><td>21</td><td>11</td><td>10</td></tr>
-                </tbody>
-              </table>
-              <figcaption><Translate id="homepage.measurement.note">Lift scheduling also changes, from balanced to oldest first. Each measurement records six dispatch and six lift decisions. This Desktop simulation is separate from the public study above.</Translate></figcaption>
-            </figure>
+
+        <section className={styles.startSection} aria-labelledby="start-title">
+          <div className={`${styles.container} ${styles.startLayout}`}>
+            <Heading as="h2" id="start-title"><Translate id="home.start.title">Work with your own system</Translate></Heading>
+            <div className={styles.startWay}>
+              <p className={styles.eyebrow}>OptPilot Desktop</p>
+              <p><Translate id="home.start.desktop">Open or create a project, work with an assistant, and inspect definitions and results in one workspace.</Translate></p>
+              <Link className={styles.inlineLink} href={download}>
+                <Translate id="home.start.download">Download Desktop</Translate> <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+            <div className={styles.startWay}>
+              <p className={styles.eyebrow}>OptPilot Core</p>
+              <p><Translate id="home.start.core">Use the CLI or Python to supply an environment and evaluator, or connect the workflows you already use.</Translate></p>
+              <Link className={styles.inlineLink} href={start}>
+                <Translate id="home.start.guide">Start with Core</Translate> <span aria-hidden="true">→</span>
+              </Link>
+            </div>
           </div>
         </section>
       </main>

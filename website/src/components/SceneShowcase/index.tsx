@@ -15,19 +15,19 @@ export default function SceneShowcase({fullSize = false, headingLevel = 'h3'}: {
       id: 'wafer-fab',
       name: translate({id: 'scene.fab.name', message: 'Wafer Fab'}),
       alt: translate({id: 'scene.fab.alt', message: 'Wafer fabrication tools and transport lanes in the three-dimensional cleanroom view'}),
-      note: translate({id: 'scene.fab.note', message: 'Dispatch wafer lots across lithography tools. Follow the queue, changeovers and on-time completions.'}),
+      note: translate({id: 'scene.fab.note', message: 'Connect lot dispatch, overhead transport, and batching. Follow how those decisions change queues and tool availability.'}),
     },
     {
       id: 'automated-lab',
       name: translate({id: 'scene.lab.name', message: 'Automated Chemistry Lab'}),
       alt: translate({id: 'scene.lab.alt', message: 'Instrument stations, robot arms and mobile carriers in the three-dimensional laboratory view'}),
-      note: translate({id: 'scene.lab.note', message: 'Schedule instruments and sample transfers. Follow the handoffs and check when readouts are ready.'}),
+      note: translate({id: 'scene.lab.note', message: 'Inspect receiving-station layouts, instrument reservations, and robot handoffs in the same project.'}),
     },
     {
       id: 'asteria-factory',
       name: translate({id: 'scene.asteria.name', message: 'Three-floor Machining & Assembly Plant'}),
       alt: translate({id: 'scene.asteria.alt', message: 'Cutaway of the three-floor plant showing machining and logistics floors'}),
-      note: translate({id: 'scene.asteria.note', message: 'Route vehicles and jobs through a multilevel factory. Follow production, lift traffic and shipments.'}),
+      note: translate({id: 'scene.asteria.note', message: 'Trace jobs and lift traffic across floors. Inspect vehicle movement and the constraints at shared transfer points.'}),
     },
   ];
   return (

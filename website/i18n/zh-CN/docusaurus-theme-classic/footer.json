@@ -11,10 +11,6 @@
     "message": "项目",
     "description": "The title of the footer links column with title=Project"
   },
-  "link.item.label.Overview": {
-    "message": "概览",
-    "description": "The label of footer link with label=Overview"
-  },
   "link.item.label.OptPilot Desktop": {
     "message": "OptPilot 桌面客户端",
     "description": "The label of footer link with label=OptPilot Desktop"
@@ -44,5 +40,14 @@
   "link.item.label.Core License (Apache-2.0)": {
     "message": "Core 许可（Apache-2.0）",
     "description": "The label of the Core source license link"
+  },
+  "link.item.label.How it works": {
+    "message": "工作原理"
+  },
+  "link.item.label.Examples": {
+    "message": "示例项目"
+  },
+  "link.item.label.Engineering Notes": {
+    "message": "工程笔记"
   }
 }

@@ -329,66 +329,6 @@
     "message": "标签",
     "description": "The title of the tag list page"
   },
-  "homepage.hero.title": {
-    "message": "在相同条件下比较不同决策"
-  },
-  "homepage.hero.lead": {
-    "message": "给不同策略、程序或参数同一组试验条件。OptPilot 保存每次试验用到的版本和测量结果。在桌面客户端里，可以从报告打开当时的三维回放，查看方案做过哪些决策。"
-  },
-  "homepage.hero.getStarted": {
-    "message": "运行第一个实验"
-  },
-  "homepage.meta.title": {
-    "message": "用于迭代优化的实验框架"
-  },
-  "homepage.meta.description": {
-    "message": "在相同条件下比较候选方案，根据单次试验的证据决定下一步如何改进。"
-  },
-  "overview.title": {
-    "message": "如何设计一次对照评测"
-  },
-  "overview.lead": {
-    "message": "假设你修改了工厂模型，某条派工规则的出货量随之上升。要判断改进是否来自规则本身，需要让两种规则在相同的模型、初始用例和测量流程下运行。OptPilot 会记录这次比较使用的版本。"
-  },
-  "overview.design.title": {
-    "message": "把决策接口和仿真模型分开"
-  },
-  "overview.design.text": {
-    "message": "环境接口规定参与者可调用的操作和接收的事件。任务定义方案能做哪些决策，以及如何测量表现。任务实例给出一组具体条件，例如到货计划和初始库存。针对固定版本的任务，方案可以提供参数值，也可以实现决策程序。"
-  },
-  "overview.review.text": {
-    "message": "评测把用例、方案和环境交给同一套评测流程，并设定试验预算和报告规则。例如，不同派工规则接收相同格式的观测和合法动作掩码，仿真则从相同的初始条件分别运行。"
-  },
-  "overview.compare.title": {
-    "message": "决定下一步之前，先核对试验覆盖"
-  },
-  "overview.compare.text": {
-    "message": "先看计划和完成的试验次数，再在匹配的用例下比较测量结果。三层工厂公开案例中，有一条规则在某次运行中只出货 5 批，但 5 批都准时。只看 100% 的准时率，就看不到班次结束时还有多少在制品。"
-  },
-  "overview.generate.text": {
-    "message": "根据单次试验的证据决定怎样修改方案。使用方案生成器时，设定试验预算，并明确允许它接收哪些指标作为反馈。"
-  },
-  "overview.next.label": {
-    "message": "OptPilot 指南"
-  },
-  "overview.next.start": {
-    "message": "运行一次本地比较"
-  },
-  "homepage.hero.download": {
-    "message": "下载桌面客户端"
-  },
-  "homepage.scenes.eyebrow": {
-    "message": "OptPilot Desktop 0.3.0"
-  },
-  "homepage.scenes.title": {
-    "message": "三个仿真场景"
-  },
-  "homepage.hero.scene": {
-    "message": "三层机加装配厂"
-  },
-  "homepage.scenes.link": {
-    "message": "探索仿真场景"
-  },
   "scene.fab.name": {
     "message": "晶圆厂"
   },
@@ -396,7 +336,7 @@
     "message": "三维洁净厂房中的晶圆加工设备与运输路线"
   },
   "scene.fab.note": {
-    "message": "为晶圆批次分配光刻设备，观察排队、换型和按时完工情况。"
+    "message": "把批次派工、天车搬运和配批放在一起观察，检查各个决策如何改变排队与机台占用。"
   },
   "scene.lab.name": {
     "message": "自动化学实验室"
@@ -405,7 +345,7 @@
     "message": "三维实验室中的仪器工位、机械臂和移动载具"
   },
   "scene.lab.note": {
-    "message": "安排仪器时段和样品运输，观察交接过程及读数完成时间。"
+    "message": "在同一个项目里检查接收站布局、仪器预约和机器人交接。"
   },
   "scene.asteria.name": {
     "message": "三层机加装配厂"
@@ -417,108 +357,237 @@
     "message": "机加楼层的封闭式加工中心、滚筒输送线和移动运输车"
   },
   "scene.asteria.note": {
-    "message": "为多层工厂内的车辆和作业安排路线，跟踪生产、货梯运输及发货。"
+    "message": "沿着跨楼层工单和货梯轨迹，检查车辆运动以及共用交接点的限制。"
   },
-  "dispatch.policy.urgency": {
-    "message": "紧急优先"
+  "home.meta.title": {
+    "message": "复杂系统优化"
   },
-  "dispatch.policy.travel": {
-    "message": "行程优先"
+  "home.meta.description": {
+    "message": "定义复杂系统在结构、运行和执行各层的决策。在明确的条件下评测方案，并追查结果来自哪里。"
   },
-  "dispatch.policy.balanced": {
-    "message": "综合调度"
+  "home.hero.eyebrow": {
+    "message": "复杂系统优化工作台"
   },
-  "dispatch.repetition.label": {
-    "message": "查看试验"
+  "home.hero.title": {
+    "message": "优化复杂系统中的决策"
   },
-  "dispatch.repetition.all": {
-    "message": "全部 5 个种子"
+  "home.hero.lead": {
+    "message": "把系统结构、运行策略和执行动作写成可评测的任务。智能体可以据此提出改动，团队可以核对每次评测用过的条件与方案。"
   },
-  "dispatch.repetition.option": {
-    "message": "第 {number} 次重复"
+  "home.hero.method": {
+    "message": "了解工作原理"
   },
-  "dispatch.caption.mean": {
-    "message": "各策略的 5 次试验均值。小字为出货量的最小值和最大值。"
+  "home.hero.examples": {
+    "message": "浏览示例项目"
   },
-  "dispatch.caption.seed": {
-    "message": "记录的随机种子 {seed}"
+  "home.model.label": {
+    "message": "工作原理"
   },
-  "dispatch.column.policy": {
-    "message": "派工策略"
+  "home.model.title": {
+    "message": "先定义决策，再改变系统"
   },
-  "dispatch.column.shipped": {
-    "message": "出货批数"
+  "home.model.problem": {
+    "message": "结构改变可用的动作。调度规则可能把瓶颈移到另一个环节。执行又会改变后续决策所看到的状态。"
   },
-  "dispatch.column.onTime": {
-    "message": "准时率"
+  "home.model.method": {
+    "message": "环境接口规定决策能观察什么、能做什么。OptPilot 把方案绑定到明确的任务，并记录评测使用的输入版本、执行流程和实测结果。"
   },
-  "dispatch.column.wip": {
-    "message": "班末在制批次"
+  "home.model.link": {
+    "message": "了解核心抽象"
   },
-  "dispatch.note": {
-    "message": "准时率只按已出货的批次计算。汇总取各次试验准时率的平均值。班末在制批次是仿真结束时仍在流程中的批次。"
+  "home.scenes.label": {
+    "message": "Desktop 内置"
   },
-  "dispatch.study.eyebrow": {
-    "message": "案例研究 · 三层机加装配厂"
+  "home.scenes.title": {
+    "message": "示例项目"
   },
-  "dispatch.study.title": {
-    "message": "同样一个班次，哪种派工规则表现更好？"
+  "home.scenes.lead": {
+    "message": "每个仿真都可以打开为可编辑项目。查看任务定义，并从已保存的评测追到结果和回放。"
   },
-  "dispatch.study.setup": {
-    "message": "三种规则负责给搬运车派活。每次决策时，模型给出当前观测和允许执行的动作。每条规则按同一组 5 个随机种子各跑一轮，每轮模拟 1 小时。"
+  "home.scenes.link": {
+    "message": "查看全部示例"
   },
-  "dispatch.study.finding": {
-    "message": "行程优先的平均出货量最高，单次最多出货 33 批，最少只有 5 批。第 4 次试验出货最少，但 5 批都准时。切换到这次试验，可以直接对照三条规则。"
+  "home.start.title": {
+    "message": "从自己的系统开始"
   },
-  "dispatch.study.link": {
-    "message": "复现实验并核对逐次结果"
+  "home.start.desktop": {
+    "message": "打开或新建项目，在一个工作区与助手协作、查看定义和检查结果。"
   },
-  "overview.contracts.link": {
-    "message": "阅读定义契约（英文）"
+  "home.start.download": {
+    "message": "下载桌面客户端"
   },
-  "overview.versions.title": {
-    "message": "修改项目后，仍能核对旧结果"
+  "home.start.core": {
+    "message": "用 CLI 或 Python 提供自己的环境和评测方法，也可以接入现有的工作流程。"
   },
-  "overview.versions.text": {
-    "message": "Core 保存定义的版本引用，并保存它们引用的文件和目录内容。保存修改会产生新版本，已有评测继续引用原版本。运行记录会说明评测是否已获准执行、是否已封存。查询指定版本的报告时，无需重新运行评估程序。"
+  "home.start.guide": {
+    "message": "开始使用 Core"
   },
-  "overview.versions.link": {
-    "message": "查看版本保留了哪些信息（英文）"
+  "systemModel.domain.agents": {
+    "message": "智能体系统"
   },
-  "overview.study.link": {
-    "message": "核对同一随机种子下的试验记录（英文）"
+  "systemModel.domain.power": {
+    "message": "电力系统"
   },
-  "homepage.measurement.eyebrow": {
-    "message": "已保存的评测 · Desktop 0.3.0"
+  "systemModel.domain.network": {
+    "message": "通信网络"
   },
-  "homepage.measurement.title": {
-    "message": "从得分追到当时的决策"
+  "systemModel.domain.production": {
+    "message": "生产系统"
   },
-  "homepage.measurement.setup": {
-    "message": "两个控制器从同一工厂状态出发，分别决定如何派车和调度货梯。报告中的每个得分都能追溯到一次测量。打开三维回放，可以查看该次测量保存的决策和轨迹。"
+  "systemModel.agent.design": {
+    "message": "工具权限与工作流"
   },
-  "homepage.measurement.link": {
-    "message": "沿着一条已保存的评测查看证据"
+  "systemModel.agent.operations": {
+    "message": "请求路由与并发配额"
   },
-  "homepage.measurement.caption": {
-    "message": "同一任务实例、第一版环境、随机种子 42"
+  "systemModel.agent.execution": {
+    "message": "工具调用与失败恢复"
   },
-  "homepage.measurement.ontime": {
-    "message": "准时出货"
+  "systemModel.agent.designDetail": {
+    "message": "工作流规定每个请求可以使用哪些工具，以及哪些步骤需要等待上游输出。"
   },
-  "homepage.measurement.late": {
-    "message": "迟交批次"
+  "systemModel.agent.operationsDetail": {
+    "message": "把请求分配给可用的执行节点。并发配额会改变排队情况，也会影响各个步骤能用到的资源。"
   },
-  "homepage.measurement.balanced": {
-    "message": "均衡派车调梯"
+  "systemModel.agent.executionDetail": {
+    "message": "工具调用可能成功、失败或超时。重试会占用资源，也可能改变下一个请求的分配。"
   },
-  "homepage.measurement.urgency": {
-    "message": "急单优先派车"
+  "systemModel.power.design": {
+    "message": "电网拓扑与储能配置"
   },
-  "homepage.measurement.note": {
-    "message": "调梯规则也从均衡改为最早入队优先。每条测量记录 6 次派车和 6 次调梯决策。这两条记录来自独立于上方公开实验的桌面仿真。"
+  "systemModel.power.operations": {
+    "message": "电源调度与备用安排"
   },
-  "overview.next.interactive": {
-    "message": "运行一次交互式评测"
+  "systemModel.power.execution": {
+    "message": "功率设定值与响应"
+  },
+  "systemModel.power.designDetail": {
+    "message": "网络连接和储能容量决定功率可以输送到哪里、哪些资源能够应对需求变化。"
+  },
+  "systemModel.power.operationsDetail": {
+    "message": "分时安排发电和备用容量，同时考虑线路潮流和设备限额。"
+  },
+  "systemModel.power.executionDetail": {
+    "message": "运行条件变化时，控制器调整设定值。观测到的响应可以用于下一轮调度。"
+  },
+  "systemModel.network.design": {
+    "message": "链路与边缘节点部署"
+  },
+  "systemModel.network.operations": {
+    "message": "流量路由与准入"
+  },
+  "systemModel.network.execution": {
+    "message": "速率控制与重传"
+  },
+  "systemModel.network.designDetail": {
+    "message": "链路容量和边缘节点位置决定各类流量可以走哪些路径。"
+  },
+  "systemModel.network.operationsDetail": {
+    "message": "流量负载变化时，准入和路由规则在各类流量之间分配路径。"
+  },
+  "systemModel.network.executionDetail": {
+    "message": "速率调整和重传影响丢包率与队列占用，进而影响下一轮路由决策。"
+  },
+  "systemModel.production.design": {
+    "message": "布局与设备容量"
+  },
+  "systemModel.production.operations": {
+    "message": "派工与共享资源分配"
+  },
+  "systemModel.production.execution": {
+    "message": "运动控制与设备交接"
+  },
+  "systemModel.production.designDetail": {
+    "message": "布局决定有哪些搬运路线和中转位置。"
+  },
+  "systemModel.production.operationsDetail": {
+    "message": "派工决定将工单交给哪台设备、在哪些时段占用共享运输资源。"
+  },
+  "systemModel.production.executionDetail": {
+    "message": "交接是否顺利，会影响调度可用的设备以及下一轮可以安排的工单。"
+  },
+  "systemModel.layer.design": {
+    "message": "结构"
+  },
+  "systemModel.layer.operations": {
+    "message": "运行"
+  },
+  "systemModel.layer.execution": {
+    "message": "执行"
+  },
+  "systemModel.edge.design": {
+    "message": "约束可用的动作"
+  },
+  "systemModel.edge.operations": {
+    "message": "分配工作和资源"
+  },
+  "systemModel.edge.feedback": {
+    "message": "执行改变后续决策所看到的状态"
+  },
+  "systemModel.schematic": {
+    "message": "系统决策示意图"
+  },
+  "systemModel.illustration": {
+    "message": "建模举例"
+  },
+  "systemModel.domainSelect": {
+    "message": "系统领域"
+  },
+  "systemModel.layerLabel": {
+    "message": "决策层级"
+  },
+  "systemModel.disclaimer": {
+    "message": "系统模型和评测方法由各个项目提供。"
+  },
+  "systemModel.relation.eyebrow": {
+    "message": "核心抽象"
+  },
+  "systemModel.relation.caption": {
+    "message": "一次测量背后的定义版本"
+  },
+  "systemModel.relation.system": {
+    "message": "系统"
+  },
+  "systemModel.relation.interface": {
+    "message": "规定系统暴露的操作和事件。"
+  },
+  "systemModel.relation.implements": {
+    "message": "实现"
+  },
+  "systemModel.relation.environment": {
+    "message": "该接口的一种具体实现。"
+  },
+  "systemModel.relation.decision": {
+    "message": "决策"
+  },
+  "systemModel.relation.task": {
+    "message": "定义可做的决策和评测函数。"
+  },
+  "systemModel.relation.forTask": {
+    "message": "引用任务版本"
+  },
+  "systemModel.relation.instance": {
+    "message": "给出一个案例的具体条件。"
+  },
+  "systemModel.relation.candidate": {
+    "message": "提供参数值或决策程序。"
+  },
+  "systemModel.relation.selects": {
+    "message": "评测关联确切版本"
+  },
+  "systemModel.relation.evaluation": {
+    "message": "组合实例、参与方案和环境，确定流程、权限及试验预算。"
+  },
+  "systemModel.relation.measurementName": {
+    "message": "已保存的测量"
+  },
+  "systemModel.relation.measurement": {
+    "message": "保留实测结果，并指向产生结果的那次运行。"
+  },
+  "systemModel.relation.usesInterface": {
+    "message": "任务引用环境接口。"
+  },
+  "home.model.case": {
+    "message": "查看智能体工具编排案例"
   }
 }

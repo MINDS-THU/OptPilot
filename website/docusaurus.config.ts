@@ -9,7 +9,7 @@ const referenceUrl = new URL(baseUrl + 'reference/', siteUrl).href;
 const config: Config = {
   title: 'OptPilot',
   tagline:
-    'Compare candidate solutions on shared cases and use the results to guide the next iteration.',
+    'Optimize decisions across system design, operations, and execution.',
   favicon: 'img/optpilot-mark.svg',
 
   future: {
@@ -52,7 +52,7 @@ const config: Config = {
           showReadingTime: true,
           blogTitle: 'Engineering Notes',
           blogDescription:
-            'Technical notes on how OptPilot works and how it changes.',
+            'Implementation notes, system models, and evaluation methods.',
           blogSidebarTitle: 'All engineering notes',
           blogSidebarCount: 0,
         },
@@ -82,15 +82,15 @@ const config: Config = {
         {
           to: '/docs/intro',
           position: 'left',
-          label: 'Overview',
+          label: 'How it works',
         },
-        {to: '/docs/demo', label: 'Desktop', position: 'left'},
-        {to: '/blog', label: 'Engineering Notes', position: 'left'},
+        {to: '/docs/scenes', label: 'Examples', position: 'left'},
         {
           href: referenceUrl,
           label: 'Documentation',
-          position: 'right',
+          position: 'left',
         },
+        {to: '/docs/demo', label: 'Download', position: 'right'},
         {
           href: 'https://github.com/MINDS-THU/OptPilot',
           label: 'GitHub',
@@ -109,8 +109,12 @@ const config: Config = {
           title: 'Product',
           items: [
             {
-              label: 'Overview',
+              label: 'How it works',
               to: '/docs/intro',
+            },
+            {
+              label: 'Examples',
+              to: '/docs/scenes',
             },
             {
               label: 'OptPilot Desktop',
@@ -132,6 +136,10 @@ const config: Config = {
             {
               label: 'Results and Evidence',
               href: referenceUrl + 'evidence/',
+            },
+            {
+              label: 'Engineering Notes',
+              to: '/blog',
             },
           ],
         },
@@ -163,7 +171,7 @@ const config: Config = {
       {
         name: 'keywords',
         content:
-          'OptPilot, versioned experiments, experiment evidence, simulation optimization, MINDS-THU',
+          'OptPilot, complex systems, system optimization, decision policies, versioned evaluation, MINDS-THU',
       },
     ],
   } satisfies Preset.ThemeConfig,
