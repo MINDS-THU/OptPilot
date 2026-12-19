@@ -4,7 +4,18 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const siteUrl = process.env.SITE_URL ?? 'https://minds-thu.github.io';
 const baseUrl = process.env.SITE_BASE_URL ?? '/OptPilot/';
-const referenceUrl = new URL(baseUrl + 'reference/', siteUrl).href;
+const referencePath = `${baseUrl.replace(/\/?$/, '/')}reference/`;
+
+function referenceLink(relativePath = '') {
+  return {
+    // Use the same-origin manual outside the SPA and leave the locale suffix
+    // off. The combined site checker verifies these routes after MkDocs builds.
+    href: `pathname://${referencePath}${relativePath}`,
+    autoAddBaseUrl: false,
+    target: '_self',
+    className: 'referenceLink',
+  };
+}
 
 const config: Config = {
   title: 'OptPilot',
@@ -18,7 +29,7 @@ const config: Config = {
 
   url: siteUrl,
   baseUrl,
-  customFields: {referenceUrl},
+  customFields: {referencePath},
 
   organizationName: 'MINDS-THU',
   projectName: 'OptPilot',
@@ -86,7 +97,7 @@ const config: Config = {
         },
         {to: '/docs/scenes', label: 'Examples', position: 'left'},
         {
-          href: referenceUrl,
+          ...referenceLink(),
           label: 'Documentation',
           position: 'left',
         },
@@ -131,11 +142,11 @@ const config: Config = {
             },
             {
               label: 'Choosing a Runner',
-              href: referenceUrl + 'capabilities/',
+              ...referenceLink('capabilities/'),
             },
             {
               label: 'Results and Evidence',
-              href: referenceUrl + 'evidence/',
+              ...referenceLink('evidence/'),
             },
             {
               label: 'Engineering Notes',

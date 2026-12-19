@@ -393,7 +393,7 @@
     "message": "环境接口规定决策能观察什么、能做什么。OptPilot 把方案绑定到明确的任务，并记录评测使用的输入版本、执行流程和实测结果。"
   },
   "home.model.link": {
-    "message": "了解核心抽象"
+    "message": "查阅定义规范（英文）"
   },
   "home.scenes.label": {
     "message": "Desktop 内置"

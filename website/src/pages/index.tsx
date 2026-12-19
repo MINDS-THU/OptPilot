@@ -6,6 +6,7 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import Translate, {translate} from '@docusaurus/Translate';
 
+import ReferenceLink from '@site/src/components/ReferenceLink';
 import SceneShowcase from '@site/src/components/SceneShowcase';
 import {DefinitionModel, SystemLayers} from '@site/src/components/SystemExplainer';
 import styles from './index.module.css';
@@ -64,9 +65,9 @@ export default function Home(): ReactNode {
                 <Translate id="home.model.method">An environment interface specifies what a decision can observe and do. OptPilot binds proposed changes to a task and records the exact inputs, procedures, and measurements used to evaluate them.</Translate>
               </p>
               <div className={styles.modelLinks}>
-                <Link className={styles.inlineLink} href={method}>
-                  <Translate id="home.model.link">Read about the core definitions</Translate> <span aria-hidden="true">→</span>
-                </Link>
+                <ReferenceLink className={styles.inlineLink} relativePath="definition-contracts/">
+                  <Translate id="home.model.link">Read the definition reference</Translate> <span aria-hidden="true">→</span>
+                </ReferenceLink>
                 <Link className={styles.inlineLink} href={start}>
                   <Translate id="home.model.case">See the agent tool workflow</Translate> <span aria-hidden="true">→</span>
                 </Link>

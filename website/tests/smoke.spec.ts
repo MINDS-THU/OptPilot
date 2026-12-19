@@ -11,6 +11,7 @@ async function reachWithTab(page: Page, target: Locator) {
 for (const locale of [
   {prefix: '', lang: 'en', title: 'Optimize decisions in complex systems',
     method: 'How OptPilot works', start: 'Start with Core', download: 'Download Desktop',
+    reference: 'Read the definition reference', navigationReference: 'Documentation',
     agents: 'Agent systems', power: 'Power systems', network: 'Communication networks', production: 'Production systems',
     structure: 'Structure', operations: 'Operations', execution: 'Execution',
     agentsChoice: 'Tool access and workflow', powerChoice: 'Grid topology and storage',
@@ -21,6 +22,7 @@ for (const locale of [
     sceneNames: ['Wafer Fab', 'Automated Chemistry Lab', 'Three-floor Machining & Assembly Plant']},
   {prefix: 'zh-CN/', lang: 'zh-CN', title: '优化复杂系统中的决策',
     method: '了解工作原理', start: '开始使用 Core', download: '下载桌面客户端',
+    reference: '查阅定义规范（英文）', navigationReference: '文档',
     agents: '智能体系统', power: '电力系统', network: '通信网络', production: '生产系统',
     structure: '结构', operations: '运行', execution: '执行',
     agentsChoice: '工具权限与工作流', powerChoice: '电网拓扑与储能配置',
@@ -180,7 +182,7 @@ for (const locale of [
     }
   });
 
-  test(`${locale.lang}: product routes and technical reference stay reachable`, async ({page}) => {
+  test(`${locale.lang}: product routes and technical reference stay reachable`, async ({page, isMobile}) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(locale.prefix);
@@ -198,13 +200,38 @@ for (const locale of [
     const article = page.locator('article');
     await expect(article.getByRole('heading', {level: 1})).toBeVisible();
     await expect(article).not.toContainText(/BM25/i);
-    await page.goBack();
+    const workflow = article.locator('a[href="/OptPilot/reference/agent-tool-workflow/"]');
+    await expect(workflow).toBeVisible();
+    await workflow.click();
+    await expect(page).toHaveURL(/\/OptPilot\/reference\/agent-tool-workflow\/$/);
+    await expect(page.getByRole('heading', {level: 1, name: 'Tool orchestration for a reporting agent'})).toBeVisible();
+
+    await page.goto(locale.prefix);
+    const reference = main.getByRole('link', {name: locale.reference});
+    await expect(reference).toHaveAttribute('href', '/OptPilot/reference/definition-contracts/');
+    await reference.click();
+    await expect(page).toHaveURL(/\/OptPilot\/reference\/definition-contracts\/$/);
+    await expect(page.getByRole('heading', {level: 1})).toBeVisible();
+    expect(page.context().pages()).toHaveLength(1);
+
+    await page.goto(locale.prefix);
     await main.getByRole('link', {name: locale.download}).click();
     await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}docs/demo/?$`));
     await expect(article).toContainText('SHA256SUMS.txt');
     await expect(page.locator('article a[href="https://github.com/MINDS-THU/OptPilot/releases/latest"]')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth + 1));
     expect(errors).toEqual([]);
+
+    if (isMobile) {
+      await page.locator('.navbar__toggle').click();
+    }
+    const navbar = page.locator(isMobile ? '.navbar-sidebar' : '.navbar__inner');
+    const manual = navbar.getByRole('link', {name: locale.navigationReference, exact: true});
+    await expect(manual).toHaveAttribute('href', '/OptPilot/reference/');
+    await manual.click();
+    await expect(page).toHaveURL(/\/OptPilot\/reference\/$/);
+    await expect(page.getByRole('heading', {level: 1, name: 'OptPilot Core'})).toBeVisible();
+    expect(page.context().pages()).toHaveLength(1);
   });
 
   test(`${locale.lang}: archived technical evidence and runtime guide are valid`, async ({page}) => {
@@ -248,8 +275,9 @@ test('language selection preserves the current guide and the reference stays rea
   await expect(page).toHaveURL(/\/OptPilot\/zh-CN\/docs\/start\/?$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
   await expect(page.locator('article').getByRole('heading', {level: 1})).toBeVisible();
-  // The combined artifact is tested locally without a network dependency.
-  await page.goto('reference/definition-contracts/');
-  await expect(page.getByRole('heading', {level: 1})).toBeVisible();
+  const definition = page.locator('article a[href="/OptPilot/reference/definition-contracts/#starting-a-project"]');
+  await definition.click();
+  await expect(page).toHaveURL(/\/OptPilot\/reference\/definition-contracts\/#starting-a-project$/);
+  await expect(page.locator('#starting-a-project')).toBeVisible();
   await expect(page.locator('body')).toContainText('optpilot');
 });

@@ -132,6 +132,11 @@ a {
   letter-spacing: 0;
 }
 
+/* The technical manual is served alongside the product site. */
+.referenceLink > svg {
+  display: none;
+}
+
 .navbar__link:hover,
 .navbar__link--active {
   color: var(--ifm-color-primary);
