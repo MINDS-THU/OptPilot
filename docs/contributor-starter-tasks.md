@@ -6,24 +6,7 @@ later change may already cover a proposal. The owner areas below identify where
 review belongs; they do not assign work to a particular person. None requires
 access to the private Desktop repository.
 
-## 1. Demonstrate the document ranker's language limit
-
-**Owner area:** bundled examples and evaluation documentation. **Scope:** small
-example/test change, no Core execution changes.
-
-The current tokenizer in `src/optpilot/_starter/document_search/bm25.py` uses
-`[a-z0-9]+`. Add a separate, small multilingual retrieval fixture that makes this
-limitation observable, alongside an explicitly described Unicode-aware baseline.
-Keep the original six articles and five-question tutorial unchanged.
-
-Acceptance: the fixture includes attributed or newly authored text and relevance
-labels; both programs return valid rankings; a test demonstrates the current
-English tokenizer's limitation and the new baseline's intended behavior; the
-README states the supported languages and makes no broad multilingual quality
-claim. Any tokenizer dependency must remain example-specific. Do not silently
-replace the frozen starter's scoring behavior.
-
-## 2. Cover idle and unavailable actions in Asteria policies
+## 1. Cover actions when vehicles or jobs are unavailable
 
 **Owner area:** `catalog/asteria_factory/tests/test_policies.py`. **Scope:** focused
 policy contracts, with a policy fix only if a test exposes a defect.
@@ -39,7 +22,7 @@ existing policy suite with the example's locked environment. Keep the three
 policy objectives and simulator random streams unchanged unless a separately
 reviewed bug fix requires it.
 
-## 3. Explain omitted feedback in the optional Optuna example
+## 2. Explain omitted feedback in the optional Optuna example
 
 **Owner area:** optional generator adapter and `docs/optuna.md`. **Scope:** a small
 diagnostic extension; discuss the output contract before implementation.
@@ -54,7 +37,7 @@ Acceptance: real optional-dependency tests verify every reason, zero remains a
 valid score, diagnostic size is bounded, and the same valid context still gives
 the same proposal. Do not invent failure penalties or infer hidden scores.
 
-## 4. Add a Chinese entry page for the Optuna tutorial
+## 3. Add a Chinese entry page for the Optuna tutorial
 
 **Owner area:** public website localization and documentation. **Scope:** paired
 English/Chinese website content and links, no Desktop source changes.
@@ -70,19 +53,20 @@ selection from holdout evaluation and does not promise an improvement. Check
 navigation and links in both languages. Machine translation alone is not proof
 that technical meaning stayed aligned.
 
-## 5. Verify a first run from a Windows path containing spaces
+## 4. Verify a first run from a Windows path containing spaces
 
 **Owner area:** installation documentation and platform verification. **Scope:**
 one reproducible Windows walkthrough and a focused regression if it finds a bug.
 
 Use a clean supported Python environment and a project directory containing
-spaces. Follow the public checkout installation, `demo`, detail and report
-instructions. Existing CI exercises an installed wheel; this task checks the
-human instructions and shell quoting on a real Windows machine.
+spaces. Follow the [factory dispatch case study](case-study-asteria.md),
+including review, run detail and report export. Existing CI exercises the
+installed wheel. This task checks the instructions and shell quoting on a real
+Windows machine.
 
 Acceptance: record the Windows, Python and shell versions, exact commands,
-success/failure states and a redacted error when relevant. Confirm ten successful
-document-search trials and that the exported HTML opens offline. Record any help
+success and failure states and a redacted error when relevant. Confirm all 15
+dispatch trials complete and that the exported HTML opens offline. Record any help
 needed. Do not label a scripted check as an independent user study or claim that
 untested Windows configurations work.
 

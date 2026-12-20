@@ -12,7 +12,14 @@ import hashlib
 import json
 from pathlib import Path
 
-from ._experiment_store import database, derivation_info, get_run, version_info, version_row
+from ._experiment_store import (
+    LEGACY_VERSION_FILTER,
+    database,
+    derivation_info,
+    get_run,
+    version_info,
+    version_row,
+)
 
 STATES = ("queued", "running", "succeeded", "failed", "cancelled")
 MEMBERS = (
@@ -411,7 +418,8 @@ def version_page(store, *, limit=100, cursor=None):
         if type(before) is not int or not 0 < before <= watermark + 1:
             raise ValueError("Invalid version cursor. Refresh the first page.")
         rows = db.execute(
-            "SELECT rowid AS position,* FROM versions WHERE rowid<=? AND rowid<? ORDER BY rowid DESC LIMIT ?",
+            f"""SELECT rowid AS position,* FROM versions WHERE {LEGACY_VERSION_FILTER}
+                AND rowid<=? AND rowid<? ORDER BY rowid DESC LIMIT ?""",
             (watermark, before, limit + 1),
         ).fetchall()
         more, rows = len(rows) > limit, rows[:limit]
@@ -468,7 +476,8 @@ def graph_page(store, *, limit=50, cursor=None, focus_version=None, focus_run=No
             seeds.extend(
                 row[0]
                 for row in db.execute(
-                    "SELECT id FROM versions ORDER BY rowid DESC LIMIT ?", (max_versions + 1,)
+                    f"SELECT id FROM versions WHERE {LEGACY_VERSION_FILTER} ORDER BY rowid DESC LIMIT ?",
+                    (max_versions + 1,),
                 )
             )
         selected, pending = {}, list(dict.fromkeys(seeds))
@@ -480,7 +489,10 @@ def graph_page(store, *, limit=50, cursor=None, focus_version=None, focus_run=No
                 continue
             found = {
                 row["id"]: row
-                for row in db.execute(f"SELECT * FROM versions WHERE id IN ({_placeholders(batch)})", batch)
+                for row in db.execute(
+                    f"SELECT * FROM versions WHERE {LEGACY_VERSION_FILTER} AND id IN ({_placeholders(batch)})",
+                    batch,
+                )
             }
             for key in batch:
                 if key not in found:
@@ -704,6 +716,35 @@ def trial_evidence(store, run_id, trial_id, *, max_bytes=65536):
         if not imported and db.execute("SELECT 1 FROM trial_replays WHERE trial=?", (trial_id,)).fetchone():
             trial["replay"] = True
         return dict(result, trial=trial)
+
+
+def trial_charts(store, run_id, trial_id):
+    """Read only the optional chart data for one retained trial (24 KiB maximum)."""
+    maximum = 24 * 1024
+    with database(store) as db:
+        db.execute("BEGIN")
+        get_run(db, run_id)
+        imported = db.execute("SELECT 1 FROM external_reports WHERE run=?", (run_id,)).fetchone()
+        table, identity = ("external_trials", "json_extract(spec,'$.id')") if imported else ("trials", "id")
+        row = db.execute(
+            f"""WITH selected AS (
+                SELECT CASE WHEN json_type(spec,'$.evidence.optpilotCharts')='object'
+                       THEN json_extract(spec,'$.evidence.optpilotCharts') END AS charts
+                FROM {table} WHERE run=? AND {identity}=?
+            )
+            SELECT length(CAST(charts AS BLOB)) AS size,
+                   CASE WHEN length(CAST(charts AS BLOB))<=? THEN charts END AS payload
+            FROM selected""",
+            (run_id, trial_id, maximum),
+        ).fetchone()
+        if row is None:
+            raise ValueError(f"Unknown trial {trial_id!r} in this run.")
+        result = dict(runId=run_id, trialId=trial_id)
+        if row["size"] is None:
+            return result
+        if row["payload"] is None:
+            return dict(result, unavailable="too-large")
+        return dict(result, chartData=json.loads(row["payload"]))
 
 
 def generation_page(store, run_id, *, limit=20, cursor=None):

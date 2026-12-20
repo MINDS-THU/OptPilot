@@ -1,0 +1,62 @@
+---
+title: Run an interactive Evaluation
+description: Run a four-step queue simulation with Core and trace the score back to the candidate’s decisions and the recorded events.
+---
+
+import ReferenceLink from '@site/src/components/ReferenceLink';
+
+A local trial gives you the result of a simulation. In a managed Evaluation, OptPilot Core also records the candidate’s replies and the events used to calculate the score. This tutorial uses a small queue so you can check the entire run by hand.
+
+The queue sends a `choose_capacity` request before each simulated second. The candidate can serve one or two jobs. It replies `1, 2, 1, 2`. All six jobs arrive on the first tick. After each tick, the simulator emits a `queue_tick` event with the completed count, backlog and accumulated wait.
+
+## Prepare and run the queue {/* #run-queue */}
+
+Extract the [Core 0.3.0 source ZIP](https://github.com/MINDS-THU/OptPilot/archive/3bb58855b9af899599775ab1b075bda39dcf607e.zip) or use a matching checkout. Look for `catalog/simcraft_queue/run.py` in the project root. You can also [check the expected result](#verify-score) without running the example.
+
+On macOS or Linux, install [uv](https://docs.astral.sh/uv/getting-started/installation/) and start a local Linux Docker daemon. Keep the same terminal open at the root of the checkout. The commands create a new project and install Core from the current directory (`.`) alongside the [SimCraft simulation SDK](https://pypi.org/project/simcraft-worlds/0.2.0a1/) in a separate Python 3.11 environment.
+
+```sh
+work=$(mktemp -d "$PWD/queue-study.XXXXXXXX")
+project="$work/project"
+runner=catalog/simcraft_queue/run.py
+py="$work/host/bin/python"
+
+uv venv --python 3.11 "$work/host"
+uv pip install --python "$py" --only-binary simcraft-worlds \
+  . 'simcraft-worlds==0.2.0a1'
+"$py" "$runner" scaffold "$project" --interactive
+```
+
+The candidate and scoring functions run in Docker. The commands use a local `python:3.12-slim` image. If you need to [pull it first](https://docs.docker.com/reference/cli/docker/image/pull/), run `docker pull python:3.12-slim`. Register the definitions and check the deployment against that exact image ID.
+
+```sh
+image=$(docker image inspect --format '{{.Id}}' python:3.12-slim)
+"$py" "$runner" run-interactive "$project" --image "$image" --review-only
+```
+
+The review saves version references in `interactive-registration.json` and provider checks in `interactive-deployment.json` under `$project`. Continue only if the review shows `"ready": true` and you trust the code. The next command runs the simulator adapter and evaluation procedure on the host with your account’s permissions.
+
+```sh
+"$py" "$runner" run-interactive "$project" --image "$image"
+```
+
+## Follow a score to the last tick {/* #verify-score */}
+
+A successful run writes `$project/interactive-report.json`. To check the sealed report against the recorded decisions and events, run the verifier. It reads saved records without restarting Docker containers or the simulation.
+
+```sh
+"$py" "$runner" verify-interactive "$project"
+```
+
+Look for `"status": "passed"` in the verifier output. In the saved file, check the following fields.
+
+| Field | Expected result |
+| --- | --- |
+| `capacities` | The four accepted replies, `[1, 2, 1, 2]`. |
+| `events` | Four `queue_tick` events at seconds 1 through 4. |
+| `report.rows[0].scores[0].value` | `completed: 6`, `backlog: 0`, `waiting: 10`. |
+| `report.rows[0].scores[0].measurement_ids` | The ID of the single measurement used to compute the score. |
+
+Five jobs are still waiting after the first tick, then three, two and zero. Each tick lasts one simulated second, so total waiting time is **5 + 3 + 2 + 0 = 10 job-seconds**. At second 4, the task’s stop condition ends the measurement. The score comes from the final event.
+
+This run tests one candidate on one case. To compare policies, evaluate them on the same set of cases. For an example with a 3D replay, <ReferenceLink relativePath="evidence/#trace-a-desktop-score-to-a-measurement">trace a lab result to its measurement</ReferenceLink>.

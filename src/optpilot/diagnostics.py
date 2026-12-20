@@ -167,16 +167,26 @@ def inspect(project=None, *, docker=False, ssh_target=None):
             )
     if project is not None:
         root = Path(project).expanduser().absolute()
-        manifest = root / "optpilot.experiment.yaml"
-        checks.append(
-            {
-                "name": "project-manifest",
-                "status": "ok" if manifest.is_file() else "error",
-                "message": "Manifest found (not executed)."
-                if manifest.is_file()
-                else "No optpilot.experiment.yaml found. Run optpilot init in a new directory.",
-            }
-        )
+        is_definition_project = (root / ".optpilot" / "definition-v1").is_file()
+        if is_definition_project:
+            checks.append(
+                {
+                    "name": "project-definition",
+                    "status": "ok",
+                    "message": "Definition-v1 project marker found.",
+                }
+            )
+        else:
+            has_manifest = (root / "optpilot.experiment.yaml").is_file()
+            checks.append(
+                {
+                    "name": "project-manifest",
+                    "status": "ok" if has_manifest else "error",
+                    "message": "Manifest found (not executed)."
+                    if has_manifest
+                    else "No project marker or optpilot.experiment.yaml found. Select an existing project or use optpilot init.",
+                }
+            )
         existing = root
         while not existing.exists() and existing != existing.parent:
             existing = existing.parent
@@ -189,9 +199,17 @@ def inspect(project=None, *, docker=False, ssh_target=None):
                 else "OS reports no write access. Check folder permissions.",
             }
         )
-        checks.append(
-            database_check(root / ".optpilot" / "experiments" / "experiments.sqlite3", EXPERIMENT_SCHEMA)
-        )
+        ledger_path = root / ".optpilot" / "experiments" / "experiments.sqlite3"
+        if is_definition_project and not ledger_path.is_file():
+            checks.append(
+                {
+                    "name": EXPERIMENT_SCHEMA.name,
+                    "status": "error",
+                    "message": "Definition-v1 ledger is missing. Check the project folder and its backups.",
+                }
+            )
+        else:
+            checks.append(database_check(ledger_path, EXPERIMENT_SCHEMA))
     registry = registry_directory()
     for filename, schema in (
         ("resources.sqlite3", RESOURCE_SCHEMA),
@@ -231,7 +249,7 @@ def register(commands):
         help="Check local prerequisites and existing stores without executing code or migrating data",
     )
     command.add_argument(
-        "--project", type=Path, help="Optionally inspect this project's manifest and experiment store"
+        "--project", type=Path, help="Optionally inspect this project and its experiment ledger"
     )
     command.add_argument(
         "--json",
@@ -254,7 +272,7 @@ def register(commands):
 def dispatch(args):
     report = inspect(args.project, docker=args.probe_docker, ssh_target=args.probe_ssh)
     if args.json:
-        print(json.dumps(report, indent=2, ensure_ascii=False))
+        print(json.dumps(report, indent=2))
     else:
         print(f"OptPilot {report['coreVersion']} · {report['platform']['system']}")
         for check in report["checks"]:

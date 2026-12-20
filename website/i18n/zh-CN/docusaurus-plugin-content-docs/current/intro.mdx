@@ -1,11 +1,39 @@
 ---
-sidebar_position: 1
-title: 概览
-description: 设计一次对照评测，查看单次试验结果，再决定下一步测试什么。
-hide_table_of_contents: true
-hide_title: true
+title: 工作原理
+description: 用同一个环境接口为不同环节定义优化任务，让智能体理解目标与约束、改进方案并管理实验。
 ---
 
-import OverviewPage from '@site/src/components/OverviewPage';
+import {DefinitionModel} from '@site/src/components/SystemExplainer';
+import ReferenceLink from '@site/src/components/ReferenceLink';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import Link from '@docusaurus/Link';
 
-<OverviewPage />
+用 OptPilot，你可以**为同一个系统定义多项优化任务**。每项任务都说明方案能获取哪些信息、能做哪些决定、必须满足哪些约束。智能体可以据此编写候选方案、管理实验，再根据结果改进方案。
+
+## 选择要研究的任务
+
+<Link to={useBaseUrl('/#core')}>晶圆厂的七项任务</Link>共用四种操作。想减少天车空驶，可以单独改进派车规则。想让急件尽早完工，可以把机台指派和天车调度放在一起优化。
+
+上层计划决定有哪些资源可用，现场调度再决定如何使用这些资源。[晶圆厂仿真](./scenes/index.mdx#fab-model)把检修计划作为已知条件，24 辆天车中始终有 20 辆可用。我们要研究的是，这些车怎样分配给一条条搬运请求。
+
+- **环境接口**规定每项操作接收的数据格式，以及允许主动调用、按请求调用，还是两种方式都支持。晶圆厂只在发出 `assign_oht` 请求后接受派车决策。请求列出可用天车、空闲时长和预计到达取货点的用时。控制程序从中选一辆，在 `choice` 中返回车号。
+- 这项**任务**把派车和缓存站选择交给控制程序。目标是让更多批次在前 12 小时内走完模拟的工艺段，并让末批尽早完工。机台指派和炉管组批由模型负责。
+- **任务实例**固定车队和生产计划，给出具体的达标条件。例如，48 小时内必须完成全部 360 批晶圆，其中包括 23 批急件。
+
+要同时改进机台指派和炉管组批，可以在同一个环境上另建一项联合优化任务，开放全部四项操作。
+
+## 在项目里安排实验
+
+用 [OptPilot Core](./start.mdx#run-a-comparison-with-core) 登记这些对象后，智能体就能按同一份接口编写和测试不同方案。Core 管理对象版本，记录评测的过程和结果。
+
+<DefinitionModel />
+
+在 <Link to={useBaseUrl('/#desktop')}>OptPilot Desktop</Link> 的项目关系图中，选中检修任务，查看已有的两套**候选方案**。它们入库时都选最近的可用站，派车时一套选空闲最久的车，另一套选预计最早到达的车。
+
+比如，你可以这样请智能体试一种折中方案。
+
+> 我想试试把两种派法结合起来。先看最快的车预计几点能到，把比它晚到不超过 5 秒的车也算上，从这几辆里选空闲最久的。请保留原来的两套方案，入库规则也别动。用同一份生产计划试一下，看看交班时能完成多少批，最后一批什么时候出站。
+
+智能体可以把新规则登记为第三个候选方案，再为它创建一项**评测**，沿用原来的环境、任务实例和评测流程。评测定义保存实验计划。运行后，你可以对照三套方案的结果，决定下一轮保留哪条规则、继续改哪里。
+
+<Link to={useBaseUrl('/#walkthrough')}>看 Codex 如何新增并试算一套派车方案</Link> · [开始使用](./start.mdx) · <ReferenceLink relativePath="definition-contracts/">查阅定义规范（英文）</ReferenceLink>

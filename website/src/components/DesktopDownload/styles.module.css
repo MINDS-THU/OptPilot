@@ -1,0 +1,281 @@
+.page {
+  margin: 0 auto 3rem;
+  color: var(--optpilot-ink);
+}
+
+.header p {
+  max-width: 56rem;
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: var(--optpilot-ink-soft);
+  text-wrap: pretty;
+}
+
+.sheet {
+  margin-top: 1.9rem;
+  border: 1px solid var(--optpilot-border-strong);
+  border-radius: .9rem;
+  background: var(--optpilot-surface);
+  box-shadow: var(--ifm-global-shadow-lw);
+}
+
+.release, .checks, .bottom {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem 1.4rem;
+  padding: .8rem 1.25rem;
+  font-size: .91rem;
+  color: var(--optpilot-ink-soft);
+}
+
+.release {
+  border-bottom: 1px solid var(--optpilot-border);
+}
+
+.release strong {
+  color: var(--ifm-color-primary);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 1rem;
+}
+
+.release time {
+  margin-inline: -.65rem auto;
+}
+
+.release a, .checks a, .bottom a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  font-weight: 600;
+  gap: .4rem;
+}
+
+.platforms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: 1.9rem 1.55rem;
+}
+
+.platform {
+  padding-inline: 1.05rem;
+}
+
+.platform + .platform {
+  border-left: 1px solid var(--optpilot-border);
+}
+
+.os {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.45rem;
+}
+
+.os h2, .firstRun h2 {
+  font-size: 1.5rem;
+  margin: 0;
+  font-weight: 660;
+  letter-spacing: -.03em;
+}
+
+.os span, .hint {
+  font-size: .9rem;
+  line-height: 1.5;
+  color: var(--optpilot-ink-soft);
+}
+
+.download, .alternate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .36rem;
+  white-space: nowrap;
+  font-weight: 620;
+  min-height: 2rem;
+  font-size: .94rem;
+}
+
+.download {
+  width: 100%;
+  min-height: 3rem;
+  padding: .65rem .4rem;
+  border-radius: .5rem;
+  color: var(--optpilot-on-primary);
+  background: var(--ifm-color-primary);
+}
+
+.download:hover {
+  text-decoration: none;
+  background: var(--optpilot-hover);
+  color: var(--optpilot-on-primary);
+}
+
+.download span {
+  font-size: .83rem;
+  font-weight: 500;
+  border-left: 1px solid currentColor;
+  padding-left: .55rem;
+  line-height: 1.1;
+  margin-left: .15rem;
+}
+
+.hint {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0 .6rem;
+  margin-top: .65rem;
+  font-size: .86rem;
+}
+
+.alternate {
+  gap: .25rem;
+  font-size: .86rem;
+}
+
+.alternate span {
+  color: var(--optpilot-ink-soft);
+  font-size: .79rem;
+  font-weight: 450;
+  margin-left: .1rem;
+}
+
+.checks {
+  gap: .25rem .6rem;
+  border-top: 1px solid var(--optpilot-border);
+  border-radius: 0 0 .9rem .9rem;
+  background: var(--optpilot-surface-soft);
+}
+
+.checks span {
+  flex: 1 1 17rem;
+}
+
+.checks svg {
+  color: var(--ifm-color-primary);
+}
+
+.checks a + a { margin-left: .7rem; }
+
+.firstRun {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 33% 1fr;
+  gap: clamp(1.4rem, 3vw, 2.7rem);
+  margin-block: 2.7rem 1.7rem;
+}
+
+.firstRun h2 {
+  margin-bottom: .6rem;
+}
+
+.firstRun p {
+  color: var(--ifm-font-color-base);
+  margin: 0 0 .6rem;
+  text-wrap: pretty;
+}
+
+.firstRun p:last-child {
+  margin-bottom: 0;
+}
+
+.firstRun img {
+  width: 100%;
+  height: auto;
+  box-shadow: none;
+  border-radius: .7rem;
+  border: 1px solid var(--optpilot-border);
+}
+
+.page > h2 {
+  margin: 2.4rem 0 1rem;
+}
+
+.help {
+  margin: 0;
+  border-top: 1px solid var(--optpilot-border-strong);
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);
+}
+
+.page .help > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--optpilot-ink);
+  list-style: none;
+  font-size: 1.02rem;
+  padding-block: 1rem;
+  line-height: 1.5;
+}
+.help > summary::-webkit-details-marker { display: none; }
+.help > summary::after {
+  content: '';
+  width: .55rem;
+  height: .55rem;
+  flex-shrink: 0;
+  border-right: 2px solid var(--optpilot-connector);
+  border-bottom: 2px solid var(--optpilot-connector);
+  transform: translate(-.45rem, -.12rem) rotate(45deg);
+}
+.help[open] > summary::after { transform: translate(-.45rem, .1rem) rotate(225deg); }
+.page .help > summary:hover, .page .help[open] > summary { color: var(--ifm-color-primary); }
+
+.help > div {
+  max-width: var(--optpilot-reading-width);
+  padding: 0 2.75rem .6rem 0;
+  color: var(--ifm-font-color-base);
+  overflow-wrap: anywhere;
+}
+
+.help :global(pre code) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bottom {
+  border-top: 1px solid var(--optpilot-border-strong);
+  padding: 1.3rem 0;
+}
+
+@media (max-width: 56rem) {
+  .platforms { grid-template-columns: minmax(0, 1fr); padding: 0 1.3rem; }
+  .platform {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr minmax(16.25rem, 45%);
+    gap: .25rem 1rem;
+    padding: 1.15rem 0;
+  }
+  .platform + .platform { border-left: 0; border-top: 1px solid var(--optpilot-border); }
+  .os { margin: 0; grid-row: 1 / 3; }
+  .hint { margin: 0; min-height: auto; justify-content: center; }
+  .firstRun { grid-template-columns: 37% 1fr; }
+  .release, .checks { padding-inline: 1.3rem; }
+}
+
+@media (max-width: 40rem) {
+  .header p { font-size: 1rem; }
+  .sheet { margin-top: 1.2rem; }
+  .release, .checks, .platforms { padding-inline: 1rem; }
+  .release { display: grid; grid-template-columns: auto 1fr; gap: 0 .85rem; }
+  .release time { margin: 0; }
+  .release a, .checks a, .bottom a, .alternate { min-height: 2.5rem; }
+  .platform { display: block; padding-block: 1rem; }
+  .os { margin-bottom: .75rem; gap: .72rem; }
+  .os h2 { font-size: 1.25rem; }
+  .os span { font-size: .84rem; }
+  .os svg { width: 1.9rem; height: 1.9rem; }
+  .hint { margin-top: .4rem; }
+  .checks { align-items: start; gap: 0 .45rem; }
+  .checks span { flex: 1 1 80%; }
+  .checks svg { margin-top: .16rem; }
+  .checks a + a { margin-left: auto; }
+  .download { font-size: .9rem; gap: .28rem; }
+  .firstRun { grid-template-columns: 1fr; margin: 2rem 0 1rem; gap: 1rem; }
+  .firstRun img { max-width: 100%; }
+  .header p a { display: block; margin-top: .25rem; }
+  .help > div { padding-right: 0; }
+}

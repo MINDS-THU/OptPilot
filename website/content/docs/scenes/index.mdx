@@ -1,0 +1,87 @@
+---
+title: Example projects
+description: Explore the tasks, evaluation results, modeling assumptions and public sources for the wafer fab, automated chemistry lab and three-floor plant.
+---
+
+import {SceneCase} from '@site/src/components/SceneShowcase';
+import ReferenceLink from '@site/src/components/ReferenceLink';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import Link from '@docusaurus/Link';
+
+The OptPilot project library includes three example environments. Compare vehicle dispatch rules in a [wafer fab](#wafer-fab), test a robot handoff in an [automated chemistry lab](#automated-lab) or study how lift scheduling affects on-time shipments in a [three-floor plant](#machining-plant).
+
+Each project includes tasks, candidates and recorded evaluations. After watching a demo, [replay the runs in Desktop](#recorded-runs) or [follow the Python guide](../start.mdx) to reproduce the Wafer Fab comparison.
+
+## <span id="wafer-fab-label">Wafer Fab</span> {/* #wafer-fab */}
+
+<SceneCase scene="wafer-fab" labelId="wafer-fab-label">
+
+A tool assignment sets the destination for a wafer carrier. If it needs temporary storage, the stocker choice sets the next pickup point. The <Link to={useBaseUrl('/#core')}>seven tasks</Link> let you study individual decisions and combinations of them.
+
+Open **Raise shift output during vehicle maintenance**. The simulation starts with **144 lots** in process and another 216 scheduled for release. The fleet stays at 20 vehicles throughout the run.
+
+The two baseline policies use the same stocker rule but dispatch different vehicles. [Find the first transfer where their choices differ](../start.mdx#compare-results). Could it have affected output during the shift?
+
+</SceneCase>
+
+### Model assumptions and sources {/* #fab-model */}
+
+**Process scope.** The model covers segments of 21, 24 and 30 steps for three products. A lot can revisit a tool group. Completion means finishing the last modeled step. The simulation omits the full manufacturing cycle, yield losses and rework.
+
+**Transport and scheduling.** Each lot of 25 wafers travels in one carrier (FOUP). Overhead hoist transport (OHT) vehicles reserve segments on shared, one-way tracks. The model orders requests and handles routing and reservations. When several vehicles are idle, the controller chooses one by ID. A fixed reduction in fleet size represents maintenance.
+
+**Sources.** The layout and transport system draw on [pages 6–7 of a National Chiao Tung University study of a 300 mm fab](https://ir.lib.nycu.edu.tw/bitstreams/826c5365-f722-4956-8bb4-e3aca7599362/download#page=6). Figure 5 shows the process areas and tracks. Figure 6 shows how vehicles exchange carriers with stockers. The 282 tools, 60 stockers, fleet size, service times and release schedule are synthetic inputs. The model has not been calibrated against production data. See `FACTORY-SOURCES.md` and `data.json` in the project for assumptions and inputs.
+
+**Scope of the comparison.** The policies dispatch vehicles only when a request arrives. Studying [proactive repositioning](https://mdpi-res.com/d_attachment/systems/systems-14-01336/article_deploy/systems-14-01336.pdf) would require a way to move idle vehicles before requests arrive. A production study would also need to check [tool dedication and queue time limits in diffusion](https://www.informs-sim.org/wsc09papers/158.pdf) and [reticle availability and transport in lithography](https://www.informs-sim.org/wsc20papers/207.pdf).
+
+## <span id="automated-lab-label">Automated Chemistry Lab</span> {/* #automated-lab */}
+
+<SceneCase scene="automated-lab" labelId="automated-lab-label">
+
+To make room for maintenance, the simulated lab shifts the receiving fixture for a weighing boat by 4 mm. The handoff fails the contact check when the gripper follows its original path.
+
+The second policy tests four combinations and selects one that changes both the fixture position and the gripper path. Commissioning took longer, but the selected combination **passed a separate simulation check**.
+
+Open **Shorten commissioning after moving the receiving fixture** to <ReferenceLink relativePath="evidence/#trace-a-desktop-score-to-a-measurement">inspect the comparison</ReferenceLink>. Other tasks use the same equipment to explore how stirrer assignments and the order of experiments affect the number of results ready by shift change.
+
+</SceneCase>
+
+### Model assumptions and sources {/* #lab-model */}
+
+**Experimental scope.** The gold nanoparticle (AuNP) and ZIF-8 workflows share two stirrers and transport equipment. The eight-hour shift has six AuNP orders and three ZIF-8 orders. The model counts samples completed after the shift separately.
+
+**Scheduling and handoffs.** Some operations must run in sequence with no extra queuing beyond the time needed for transport and handoff. Four orders share one preparation batch. Those samples can enter their respective workflows only after all four vials reach the starting station.
+
+**Sources.** The station layout follows [Zhou et al.’s MTS-SC study](https://pmc.ncbi.nlm.nih.gov/articles/PMC13459762/). [Supplementary Figure S2 and Tables S1 and S2](https://pmc-oa-opendata.s3.amazonaws.com/PMC13459762.2/SC-017-D6SC03892A-s001.pdf#page=3) describe the workflows, timing and synchronization requirements. The preparation unit draws on [the SolPrep design from the independent SHAPE project](https://github.com/SDLPARK/shape/tree/444064de2e94bdc4926475a293797e7cee45e749/projects/example).
+
+**Scope of the comparison.** The four-vial handoff, deadlines, transfer time variability and fixture offset are specific to this example. Gripper contact parameters have not been calibrated on hardware. The simulation compares schedules and handoffs. It cannot establish hardware reliability or reaction yields.
+
+## <span id="machining-plant-label">Three-floor Machining & Assembly Plant</span> {/* #machining-plant */}
+
+<SceneCase scene="three-floor-factory" labelId="machining-plant-label">
+
+In this simulated plant, incoming materials and finished goods share three lifts. The baseline ranks pickups by floor distance, waiting time and order priority.
+
+The proposed policy checks the longest current wait every five minutes. If it exceeds 30 seconds, lifts prioritize the longest-waiting vehicle for the next five minutes. Otherwise they prioritize pickups with the fewest floors to travel.
+
+Both rules ship **22 lots** in the same simulated hour. Under the proposed rule, total lift waiting time across the fleet rises from 4,407 to 5,025 seconds. On-time shipments fall **from 16 to 14**.
+
+Open **Reduce lift waits for transfers between floors** to follow a lot through both runs. You can also test how releasing work more slowly during a surge affects the vehicles available for shipping.
+
+</SceneCase>
+
+### Model assumptions and sources {/* #plant-model */}
+
+**Production scope.** Floor 1 handles receiving, storage and shipping. Floor 2 handles machining and assembly. Floor 3 handles inspection and packaging. Lots that fail inspection can return to machining up to twice. A lot counts as shipped only when it reaches the shipping area on floor 1.
+
+**Transport and scheduling.** Three forklifts move incoming materials into storage on floor 1. Ten autonomous mobile robots handle the remaining transfers. Each robot selects a lift and joins its queue. Each lift carries one robot at a time. The proposed policy updates the priority rule every five minutes. Every three seconds, the scheduler uses that rule to select an idle lift and a robot from its queue.
+
+**Sources.** The OptPilot team built this synthetic factory. Order arrival intervals, processing times, equipment failure intervals and rework probabilities are simulation inputs that have not been calibrated against plant data.
+
+**Scope of the comparison.** The shipment counts and waiting times come from two one-hour runs recorded in the Desktop project. Both use the same arrival schedule and random seed. Test other loads and seeds before drawing conclusions about how reliably each rule performs.
+
+## Explore the recorded runs {/* #recorded-runs */}
+
+The three projects shown here require [Desktop 0.3.0 and its project packages](../demo/index.mdx#projects). Open an example from **Project library**. Under **Project structure → Relationship graph**, find the task by name and double-click a linked evaluation to open its report. **Replay in 3D** shows the run saved with a measurement. **Preview interface** opens the project's current view, which may show a different run.
+
+You can browse the results without connecting an agent. To try a change of your own, <Link to={useBaseUrl('/#walkthrough')}>watch the full project walkthrough</Link> or [run the Wafer Fab comparison](../start.mdx).

@@ -6,10 +6,10 @@ the frozen inputs, execution, retries and result ledger. Each generator call
 creates a short-lived in-memory Optuna study from released feedback and returns
 one candidate. It does not create another database or execution service.
 
-This integration is available in the development checkout. Install it with
-`uv sync --extra optuna`, then run checkout commands with `uv run --extra optuna`.
-The extra adds Optuna and its dependencies; a base Core installation does not
-import or require Optuna. The adapter uses Optuna's public
+Check the [Core installation guide](installation.md) for version 0.3.0. If this release is available on PyPI, use `python -m pip install "optpilot[optuna]==0.3.0"`.
+In a 0.3.0 source checkout, use `uv sync --extra optuna`
+and prefix commands with `uv run --extra optuna`. The extra adds Optuna and its
+dependencies. A base Core installation can run without Optuna. The adapter uses Optuna's public
 [create_trial](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.trial.create_trial.html),
 [add_trials and ask](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.study.Study.html),
 and [TPESampler](https://optuna.readthedocs.io/en/stable/reference/samplers/generated/optuna.samplers.TPESampler.html)
@@ -98,8 +98,8 @@ uv run --extra optuna optpilot validate catalog/optuna_inventory/optpilot.experi
 uv run --extra optuna python catalog/optuna_inventory/run.py --output /tmp/optpilot-inventory-demo
 ```
 
-Use a new output directory; on Windows choose an appropriate local path. The
-[example README](https://github.com/MINDS-THU/OptPilot/tree/main/catalog/optuna_inventory)
+Use a new output directory. On Windows choose an appropriate local path. The file
+`catalog/optuna_inventory/README.md`
 describes the synthetic model. Training evaluates 16 generated candidates plus
 a fixed policy on three demand scenarios. Only training cost is released to the
 generator. The runner then compares the selected frozen version with the fixed

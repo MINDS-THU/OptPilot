@@ -2,7 +2,7 @@ apiVersion: optpilot.io/v1
 config: package
 # Do not delete the line -- a package without this cannot be read.
 identity: 5e2b46a2a9734f5c926aa28fb42ca34a
-title: Asteria multi-floor factory dispatch
+title: Three-floor Machining & Assembly Plant Dispatch
 category: research
 description: >-
   A multi-floor factory simulation with 13 mobile vehicles, finite buffers,

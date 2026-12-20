@@ -4,17 +4,24 @@ In a source checkout, prefix the commands on this page with `uv run`. Use `optpi
 
 ## Start and diagnose an installation
 
-These commands are in the development checkout and are not included in published Core 0.2.0.
-
 | Command | Result |
 | --- | --- |
-| `optpilot init DIRECTORY` | Copies the bundled offline document-ranking example into a new or empty directory; refuses to overwrite existing files. |
-| `optpilot demo [DIRECTORY] [--json]` | Creates the example if needed and runs its `compare-rankers` Study; defaults to `optpilot-demo`. Existing sources and evaluation history are retained on rerun. |
+| `optpilot init DIRECTORY` | Creates an empty definition-v1 project in a new or empty directory. Existing files are never overwritten. |
+| `optpilot definition graph --store STORE [--limit N] [--cursor CURSOR]` | Reads verified versions, exact dependencies and revision lineage from a single project snapshot. |
+| `optpilot simcraft register --project DIR --store STORE --name NAME [--file RELATIVE]…` | Runs trusted SimCraft build checks, freezes the selected files and saves an interface and implementation together. |
 | `optpilot doctor [--project DIR] [--json]` | Checks local dependencies, existing database integrity/schema compatibility and optional command availability without executing project code, upgrading stores or contacting services by default. Explicit `--probe-docker` or `--probe-ssh TARGET_ID` opts into bounded connection checks. |
 
-`demo` executes trusted Python code with the current user's permissions. It needs no external service or credentials for the bundled example. It exits with status 0 for a successful evaluation and 1 otherwise. [First experiment](getting-started.md) · [Diagnostics](diagnostics-and-reports.md)
+See [diagnostics and reports](diagnostics-and-reports.md) for examples of checking a project and exporting a saved comparison.
 
 ## Validate and inspect the schema
+
+Use `optpilot definition validate FILE [--json]` to check a declaration. Add
+`--store STORE` to check fixed dependencies. Use
+`definition freeze PATH --store STORE` to freeze files/directories,
+`definition save FILE --store STORE --id ARTIFACT_ID` to register a version, and
+`definition show VERSION --store STORE` to read it. `definition schema` prints
+the bundled schema and `definition capabilities` reports implemented features.
+These commands cover authoring and inspection. See the [local evaluation guide](local-evaluation.md) for execution and [definition contracts](definition-contracts.md) for the data model. The commands below cover the existing experiment-project format.
 
 | Command | Result |
 | --- | --- |
@@ -37,7 +44,7 @@ Experiment commands write JSON to standard output. Review returns an `id` for a 
 | `version-file VERSION_ID PATH` | Reads the exact saved path. Returns content for UTF-8 text without NUL bytes up to 512 KiB, or an `unavailable` reason (`binary` or `too-large`). Includes size and SHA-256 in either case. |
 | `graph` | Lists version summaries, derivations and Run summaries in the ledger. |
 
-The following bounded queries are in the development checkout. Full `graph` and `detail` remain explicit complete-export operations. Pass a cursor unchanged to the same query and ledger; refresh when changing filters. [Query bounds and performance](query-performance.md)
+Use the following queries to browse the ledger in bounded pages. Use `graph` and `detail` for complete exports. Pass a cursor unchanged to the same query and ledger. Start a fresh query when changing filters. [Query bounds and performance](query-performance.md)
 
 | Command | Result |
 | --- | --- |
@@ -51,7 +58,7 @@ The following bounded queries are in the development checkout. Full `graph` and 
 
 ## Export and restore a portable run
 
-These development commands preserve one terminal run and its frozen inputs. Restoring creates a new ledger; it does not execute code or restore global credentials/resources. Bundles contain raw source, private inputs and evidence, so export requires explicit inclusion after review. [Bundle contents, replay and limits](portable-experiments.md)
+These commands preserve one terminal run and its frozen inputs. Restoring creates a new ledger without executing code or restoring global credentials and resources. Bundles contain raw source, private inputs and evidence, so export requires explicit inclusion after review. [Bundle contents, replay and limits](portable-experiments.md)
 
 | Command | Result |
 | --- | --- |
@@ -86,7 +93,7 @@ optpilot experiment review --project PROJECT_DIR \
 | `run --review REVIEW_ID [--run-id RUN_ID]` | Executes the frozen revision and returns Run detail. |
 | `detail RUN_ID` | Returns Trial and Attempt records, aggregates, generation history, resource use and applicable external job details. |
 | `cancel RUN_ID` | Requests cancellation and returns current status. Read detail for the terminal state or reconciliation reason. |
-| `report RUN_ID --output FILE [--include-evidence]` | Exports a standalone HTML comparison, or JSON for a `.json` filename. Reads saved results, refuses an existing output file and omits raw evidence by default. Available in the development checkout, not Core 0.2.0. |
+| `report RUN_ID --output FILE [--include-evidence]` | Exports a standalone HTML comparison, or JSON for a `.json` filename. Reads saved results, refuses an existing output file and omits raw evidence by default. |
 
 `run` exits with status 0 for `succeeded` and 1 for other returned states, including `waiting`. A nonzero status with valid Run JSON can therefore signal a resource wait or open work order. Command errors are written to standard error. [Run lifecycle](how-it-works.md)
 

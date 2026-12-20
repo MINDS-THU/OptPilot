@@ -1,6 +1,6 @@
 site_name: OptPilot
 site_url: https://minds-thu.github.io/OptPilot/reference/
-site_description: Inspectable experiments for iterative optimization, with frozen evaluation conditions and retained results.
+site_description: Define and evaluate decisions in complex systems with OptPilot Core.
 site_author: OptPilot contributors
 
 repo_name: MINDS-THU/OptPilot
@@ -9,19 +9,22 @@ edit_uri: edit/main/docs/
 
 theme:
   name: material
+  font: false
+  logo: assets/optpilot-mark.svg
+  favicon: assets/optpilot-mark.svg
   language: en
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: blue grey
-      accent: teal
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: blue grey
-      accent: teal
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
@@ -35,8 +38,15 @@ theme:
     - content.code.copy
     - content.code.annotate
 
+extra_css:
+  - assets/optpilot.css
+
 plugins:
   - search
+
+# Keep internal design records out of the published manual.
+exclude_docs: |
+  /design/**
 
 markdown_extensions:
   - admonition
@@ -62,36 +72,39 @@ markdown_extensions:
 
 nav:
   - Overview: index.md
-  - Install OptPilot: installation.md
-  - Tutorials:
-      - Compare two document rankers: getting-started.md
-      - Build a factory staffing experiment: tutorial-package.md
-      - Share a colorimeter between trials: resource-tutorial.md
-  - Case studies:
-      - Inspect a document-search comparison: case-study-document-search.md
-      - Compare factory dispatch policies: case-study-asteria.md
-  - How-to guides:
-      - Run a candidate search: generate-and-optimize.md
+  - Start:
+      - Install OptPilot: installation.md
+      - Start an evaluation: getting-started.md
+  - Model decisions:
+      - Model a decision: concepts.md
+      - Definition v1 contracts: definition-contracts.md
+      - Candidate contracts: candidate-contracts.md
+  - Evaluate and inspect:
+      - Local Evaluation deployment: local-evaluation.md
+      - Interpret results and evidence: evidence.md
+      - Diagnose setup and export reports: diagnostics-and-reports.md
+  - Examples:
+      - Reporting-agent workflow: agent-tool-workflow.md
+      - Factory dispatch study: case-study-asteria.md
+      - Resource reservations: resource-tutorial.md
+  - Python Study workflows:
+      - Choose a Study runner: capabilities.md
+      - What happens during a Study run: how-it-works.md
+      - Package a Python Study: tutorial-package.md
+      - Run a Candidate search: generate-and-optimize.md
       - Manage runs, resources and workers: operations.md
       - Run Harbor and import external results: external-results.md
-      - Troubleshoot installation and runs: troubleshooting.md
-      - Diagnose setup and export reports: diagnostics-and-reports.md
       - Export and replay a portable experiment: portable-experiments.md
-      - Verify release provenance: release-provenance.md
-  - Explanations:
-      - The experiment model: concepts.md
-      - What happens during a run: how-it-works.md
-      - Choosing a runner: capabilities.md
-      - Interpreting results and evidence: evidence.md
-      - Core architecture: architecture.md
-      - Query bounds and performance: query-performance.md
-  - Reference:
+  - Reference and support:
       - Project manifest: configuration.md
       - Command-line interface: cli.md
-      - Candidate contracts: candidate-contracts.md
       - Generator API: methods.md
       - Optuna integration: optuna.md
-      - API and compatibility policy: api-contracts.md
+      - Core architecture: architecture.md
+      - Query bounds and performance: query-performance.md
+      - Supported API: api-contracts.md
+      - Troubleshoot installation and runs: troubleshooting.md
+      - Verify release provenance: release-provenance.md
   - Contributing:
       - Development and validation: development.md
       - Scoped first contributions: contributor-starter-tasks.md

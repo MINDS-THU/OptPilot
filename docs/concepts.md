@@ -1,23 +1,23 @@
-# The experiment model
+# Model a decision
 
-Suppose you replace a document ranker and its score improves. Was the new ranking algorithm better, or did the evaluation questions change? OptPilot lets you vary the candidate while holding the evaluation cases and grading rule fixed. You can then trace a difference in the overall score to the cases that produced it.
+A system's structure shapes which actions are possible. Operational policies allocate shared resources. Execution changes the state available to later decisions. Model the boundary around the change you want to study, then decide when the evaluation should measure its effects.
 
-## What stays fixed in a comparison?
+## What stays fixed?
 
-In the document-search project, the **Task** asks a program to rank a collection of help documents for a query. Its decision contract specifies the kind of submission the Task accepts. Its grader checks the ordering against a held-back target and computes two metrics. The Task can share an **Environment** with other Tasks when they use the same simulator, settings or files.
+Choose the conditions that are common to the comparison. In the reporting workflow, request arrivals and deadlines are case inputs. The worker-pool limits describe the available resources. The Candidate can select tool structure, admission and retry behavior. If one change alters the options of another decision, make that dependency explicit and evaluate the combination. Use separate comparisons to estimate the role of individual changes when feasible.
 
-Each **Instance** supplies a concrete case. The folder question, for example, has a query a ranker may read and a target document the grader uses to score the response. A **Suite** groups saved Instances. Selecting the same Suite gives both rankers the same versions of the questions, targets and Task.
+An **Environment Interface** declares the operations and events at the decision boundary. An **Environment** implements a fixed version of that interface. A **Task** specifies the decisions available to a Candidate, their scope and the functions that measure performance. A **Task Instance** supplies one case with concrete inputs and background conditions. A **Task Suite** collects cases.
 
-## What can change?
-
-A **Candidate** is one proposed solution. Here, the two Candidates are Python ranking functions. In another project they might be parameter settings for a factory or agent configurations for a Harbor task. A **Generator** is an optional program that proposes Candidates. The Task controls which measured scores it may receive as feedback. You can run a fixed comparison with just the Candidates you supply.
-
-An artifact ID such as `bm25` identifies a candidate across edits. A version ID identifies the saved definition, file contents and dependency versions for a particular revision. Saving a new target for the folder question changes the Instance version and the Suite version that includes it. Earlier results still refer to the original question.
+A **Candidate** supplies values or programs for a specific Task version. For example, it might supply a design parameter or a policy that reacts to events. The project author supplies the executable Environment, the cases and the criteria for the result.
 
 ## What did we choose, and what actually ran?
 
-A **Study** selects cases, Candidates, any Generator and evaluation settings such as repetitions. **Review** resolves the selection to exact versions. A **Run** carries out that reviewed Study revision. You can run the same revision again to make a separate set of observations.
+A definition-v1 **Evaluation** selects fixed versions of its inputs and defines assignments, procedures and reporting. A saved run has its own execution history, measurements and report revisions. A score can reference more than one measurement. Follow its measurement IDs to see which Candidates, Instances and Environments were used and what evidence was recorded.
 
-A **Trial** measures one Candidate version on one Instance version for one repetition. Two rankers on five questions produce ten Trials for a single repetition. A native **Attempt** records one effort to complete a Trial. A retry creates another Attempt at the same comparison point. A repetition creates a new Trial for each Candidate and case.
+A definition's artifact ID identifies it across revisions. The version reference identifies the exact saved document and its declared dependencies. A new revision does not overwrite earlier reports.
 
-The review tells you what the team intended to compare. The Run tells you which inputs reached execution and which measurements came back. Use both when deciding whether to change the ranker. [Run the comparison](getting-started.md) · [Interpret its results](evidence.md)
+## How the Python Study path records evidence
+
+A manifest-based **Study** describes a scripted comparison. A **review** resolves its cases and Candidates to exact versions. A **Run** executes that review. A **Trial** measures one Candidate on one case for one repetition. An **Attempt** records an execution or a retry of that Trial. This workflow has its own run and evidence records.
+
+The [reporting-agent example](agent-tool-workflow.md) provides runnable entry points for both the native Study and a managed Definition v1 Evaluation. See [reading evidence](evidence.md) for the chain from a saved score to what ran.

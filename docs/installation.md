@@ -1,42 +1,38 @@
 # Install OptPilot
 
-Choose the public Python Core for scripts and custom experiments, or [Desktop](https://minds-thu.github.io/OptPilot/docs/demo) for a graphical workspace. Core is Apache-2.0 licensed; Desktop is a separately distributed closed-source client.
+Use Core for scripts, custom graders and repeatable experiments. Use [Desktop](https://minds-thu.github.io/OptPilot/docs/demo) to work with project files, assistant conversations and results in one window. Desktop has its own installer and managed Python runtime.
 
-## Development checkout: new first-run commands
+## Core from PyPI
 
-You need Git, Python 3.10 or newer and [uv](https://docs.astral.sh/uv/getting-started/installation/). Installing dependencies requires internet access; the bundled document-search experiment itself runs offline.
-
-```sh
-git clone https://github.com/MINDS-THU/OptPilot.git
-cd OptPilot
-uv sync
-uv run optpilot --help
-uv run optpilot demo ./my-first-experiment
-```
-
-The `init` and `demo` commands are new in the development checkout. They are **not in the published 0.2.0 package**. Run commands with `uv run` from the checkout so they use its environment. An existing installation elsewhere on your PATH may still be 0.2.0.
-
-The demo runs two local rankers on five shared questions and keeps the evidence in the created project. It needs no model account, API key or Docker. [Inspect the first result](getting-started.md)
-
-## Published Core 0.2.0
-
-Install in a Python virtual environment:
+This reference covers **Core 0.3.0**. Check [PyPI release history](https://pypi.org/project/optpilot/#history) for that version. If available, install it in a virtual environment with Python 3.10 or newer.
 
 ```sh
-python -m pip install "optpilot==0.2.0"
+python -m pip install "optpilot==0.3.0"
 optpilot --version
 optpilot --help
 ```
 
-The released CLI supports `experiment`, `validate` and `schema`. The [manual first-experiment workflow](getting-started.md#manual-workflow-for-core-020) uses commands available in that release and project files from a source checkout. [PyPI package](https://pypi.org/project/optpilot/)
+Check that the CLI prints `0.3.0`. For the scripts in `catalog/`, or if PyPI does not yet list that version, [check for the matching source](#core-from-source). The wheel contains the Core library and CLI.
 
-Do not assume a command shown in the development documentation exists in an installed release. Check command help and [release notes](https://github.com/MINDS-THU/OptPilot/blob/main/CHANGELOG.md) when versions differ.
+## Core from source
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use Python 3.10 or newer. Extract the [Core 0.3.0 source ZIP](https://github.com/MINDS-THU/OptPilot/archive/3bb58855b9af899599775ab1b075bda39dcf607e.zip) or use a matching checkout. Open a terminal in the extracted directory containing `pyproject.toml` and `catalog/`.
+
+```sh
+uv sync
+uv run optpilot --version
+uv run optpilot --help
+```
+
+From the checkout, run the [reporting-agent comparison](agent-tool-workflow.md). It runs locally on synthetic data and needs no model account or Docker. The [production dispatch study](case-study-asteria.md) adds a simulator with its own locked dependencies.
 
 ## Desktop installers
 
-[Download the current release](https://github.com/MINDS-THU/OptPilot/releases/latest) for macOS Apple Silicon, Windows x64 or Linux x64. Desktop 0.2.0 includes a managed Python runtime; installing Core separately is not required for the bundled example.
+The [English](https://minds-thu.github.io/OptPilot/docs/demo/) and [简体中文](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo/) guides show the available Desktop version for macOS on Apple silicon, Windows x64 and Linux x64. Verify the standalone files against the checksum list for that version. The Windows EXE is unsigned. Check the download page for Microsoft Store availability.
 
-Read the platform instructions and signing status before installing: [English](https://minds-thu.github.io/OptPilot/docs/demo) · [中文](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo). English/Chinese language selection is a development feature and is not included in the 0.2.0 installer.
+The [example packages](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) shown in the walkthroughs require Desktop 0.3.0. Desktop 0.2.0 cannot import them. You can [run the Wafer Fab comparison in Python](https://minds-thu.github.io/OptPilot/docs/start/#install-core) with the source ZIP and the Wafer Fab package without installing Desktop.
+
+Core source is public under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Desktop source is private. The Desktop 0.3.0 binaries distributed with `LICENSE-DESKTOP.txt` use Apache 2.0 for OptPilot’s own code. Third-party components and example material retain their own terms.
 
 ## Requirements for other workflows
 

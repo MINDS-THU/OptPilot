@@ -1,0 +1,138 @@
+{
+  "mode": "local_simcraft_verification",
+  "formal_evaluation": false,
+  "task": {
+    "id": "wafer-fab-capacity-task",
+    "name": "提高天车检修期间的班产量",
+    "ref": "v-22aa93bfe517aa29217eb98962523ff57bb3a01b4ce4e243ecab20eeb7bfa27c"
+  },
+  "runs": [
+    {
+      "evaluation": {
+        "id": "wafer-fab-capacity-idle-within-5s-evaluation",
+        "name": "5 秒内优先空闲车 · 提高天车检修期间的班产量",
+        "ref": "v-cf8ec7fb49706972f30eafdc18d47af164c59572629dd8f2a8a5642d22fda992"
+      },
+      "candidate": {
+        "id": "wafer-fab-capacity-idle-within-5s-candidate",
+        "name": "5 秒内优先空闲车",
+        "ref": "v-863d1dcb33e0beb3a592b85817b142a0ec1265e0651ea4765fcc79226b1be4a3"
+      },
+      "environment": "v-794226d4a525df4e3e78a085f9252789200decc83811ce0e9fa3ac029ea81f4b",
+      "instance": "v-697811895b8c0e8b39b063a774623e4db80e116c9fc10c01960c154b7e1dabae",
+      "horizon_seconds": 172800,
+      "initial": {
+        "controlled": [
+          "assign_oht",
+          "select_stocker"
+        ],
+        "fleet": 20,
+        "strategy": "nearest"
+      },
+      "policy": "idle_within_5s",
+      "simcraft": {
+        "sha256": "d4b5e280f2438c28150bb269b4d0a4f5fd5f19e0da5d5bbcde86c8e5fd0001b1",
+        "version": "0.2.0a1"
+      },
+      "mujoco": "3.12.0",
+      "model_contract_sha256": "ab4984c0433c98a23c6bbd8fcad678b0b6c1139ef655002d272b65ba6a22e4a1",
+      "decisions": {
+        "assign_oht": 1180,
+        "select_stocker": 702
+      },
+      "choices": {
+        "assign_oht": {
+          "V20": 56,
+          "V18": 59,
+          "V11": 61,
+          "V06": 60,
+          "V08": 54,
+          "V01": 60,
+          "V04": 52,
+          "V05": 63,
+          "V03": 66,
+          "V02": 62,
+          "V07": 66,
+          "V19": 65,
+          "V13": 54,
+          "V12": 57,
+          "V14": 52,
+          "V10": 49,
+          "V17": 61,
+          "V15": 59,
+          "V09": 56,
+          "V16": 68
+        },
+        "select_stocker": {
+          "N01-R": 142,
+          "N02-R": 2,
+          "S13-L": 22,
+          "S01-L": 43,
+          "N03-R": 71,
+          "N06-R": 68,
+          "N09-R": 46,
+          "S07-L": 1,
+          "N04-R": 33,
+          "N10-R": 26,
+          "S11-L": 16,
+          "N08-R": 62,
+          "N11-R": 14,
+          "N05-R": 54,
+          "S09-L": 5,
+          "S15-L": 1,
+          "N07-R": 21,
+          "S12-L": 20,
+          "S10-L": 3,
+          "N01-L": 52
+        }
+      },
+      "decisions_sha256": "bb8b3bae429f1b3ae42eae08ead4956595730c60917487af70cf6a4cd19c5cf1",
+      "events_sha256": "1eb1398ffad8197e2c828bb9c481668129cc0392d848415d7cc6c7ababb65d1e",
+      "metrics": {
+        "active": 0,
+        "completed": 360,
+        "empty_m": 1593045.2795,
+        "gap_s": 1070510.376584,
+        "gaps": 670,
+        "hot_completed": 23,
+        "hot_last_s": 90526.187973,
+        "last_s": 112006.812731,
+        "loaded_m": 1003578.8,
+        "moves": 8184,
+        "port_wait_s": 22607.3918,
+        "processed": 7482,
+        "queue_s": 189057.055604,
+        "rail_wait_s": 54653.112579,
+        "shift_completed": 95,
+        "single_batches": 43
+      },
+      "score": {
+        "completed": 360,
+        "hot_completed": 23,
+        "last_s": 112006.812731,
+        "processed": 7482,
+        "shift_completed": 95,
+        "completed_residual": 0,
+        "hot_completed_residual": 0,
+        "processed_residual": 0
+      },
+      "constraints": {
+        "completed": {
+          "bound": "min",
+          "value": 360,
+          "met": true
+        },
+        "hot_completed": {
+          "bound": "min",
+          "value": 23,
+          "met": true
+        },
+        "processed": {
+          "bound": "min",
+          "value": 7482,
+          "met": true
+        }
+      }
+    }
+  ]
+}

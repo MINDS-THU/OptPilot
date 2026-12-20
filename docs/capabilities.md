@@ -1,4 +1,6 @@
-# Choosing where evaluation happens
+# Choose a runner for a Python Study
+
+This guide covers manifest-based Studies. For managed Definition v1 Evaluations, see the [local deployment guide](local-evaluation.md).
 
 Start with how you obtain a measurement. A Python grader can measure a proposed policy in a simulator. A Harbor verifier can grade an agent's work in a container. A technician can enter a bench reading against a human work order. The choice determines who runs the work and what evidence will be available afterward.
 

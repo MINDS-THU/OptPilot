@@ -1,5 +1,7 @@
 import {defineConfig, devices} from '@playwright/test';
 
+const baseURL = `http://127.0.0.1:${process.env.SITE_SMOKE_PORT ?? 4173}/OptPilot/`;
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -7,7 +9,7 @@ export default defineConfig({
   retries: 0,
   reporter: [['list'], ['html', {open: 'never'}]],
   use: {
-    baseURL: 'http://127.0.0.1:4173/OptPilot/',
+    baseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -17,7 +19,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'node scripts/serve-smoke.mjs',
-    url: 'http://127.0.0.1:4173/OptPilot/',
+    url: baseURL,
     reuseExistingServer: false,
   },
 });

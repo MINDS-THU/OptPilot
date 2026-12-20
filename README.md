@@ -1,6 +1,6 @@
-# OptPilot
+# <img src="https://raw.githubusercontent.com/MINDS-THU/OptPilot/main/website/static/img/optpilot-mark.png" alt="" width="36" height="36" align="absmiddle"> OptPilot
 
-**Compare candidate solutions under the same conditions, then trace each score to the trial that produced it.**
+**Optimize decisions in complex systems.**
 
 [![Core CI](https://github.com/MINDS-THU/OptPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/MINDS-THU/OptPilot/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/optpilot)](https://pypi.org/project/optpilot/)
@@ -8,68 +8,50 @@
 
 English · [简体中文](https://github.com/MINDS-THU/OptPilot/blob/main/README.zh-CN.md)
 
-[Website](https://minds-thu.github.io/OptPilot/) · [Documentation](https://minds-thu.github.io/OptPilot/reference/) · [Desktop downloads](https://github.com/MINDS-THU/OptPilot/releases/latest) · [Roadmap](https://github.com/MINDS-THU/OptPilot/blob/main/ROADMAP.md)
+[Website](https://minds-thu.github.io/OptPilot/) · [Documentation](https://minds-thu.github.io/OptPilot/reference/) · [Desktop downloads](https://minds-thu.github.io/OptPilot/docs/demo/) · [Roadmap](https://github.com/MINDS-THU/OptPilot/blob/main/ROADMAP.md)
 
-OptPilot Core is a Python library and CLI for iterative optimization. Define candidates, evaluation cases and metrics; freeze their versions before execution; inspect measurements, failures and evidence afterward. Compare programs, policies or parameter settings, including candidates proposed by an AI assistant.
+OptPilot helps teams and agents define and evaluate decisions across system design, operations and execution. Specify what a proposed solution can change, what the system exposes and how to measure the result. Saved evaluations link results to the exact versions that produced them.
 
-[![OptPilot Desktop project workspace and evaluation results](https://raw.githubusercontent.com/MINDS-THU/OptPilot/main/website/static/media/optpilot-desktop-demo-poster.webp)](https://minds-thu.github.io/OptPilot/)
+The same definitions can describe a tool workflow, a network scheduling problem or a simulated physical system. Each project supplies the environment and evaluation conditions.
 
-*Watch the captioned Desktop demo on the website. Desktop is distributed separately from the open-source Core.*
+## Run the agent tool workflow
 
-## Run your first experiment
-
-The development checkout includes an offline document-search example: two rankers, six articles and five labeled questions. It needs Python 3.10+, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/). No model account, API key or Docker is needed; dependency installation requires internet access.
+The example compares workflow structure, request admission and retry behavior. It executes read-only SQLite tools on synthetic usage data with a fixed request workload. It needs no model account or remote service. Use a new output directory each time.
 
 ```sh
 git clone https://github.com/MINDS-THU/OptPilot.git
 cd OptPilot
-uv sync
-uv run optpilot demo ./my-first-experiment
+uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 ```
 
-**Release status:** `init`, `demo` and the new first-run guides describe the development checkout. They are not included in the currently published Core **0.2.0** package. For that release, use the [manual comparison workflow](https://github.com/MINDS-THU/OptPilot/blob/main/docs/getting-started.md#manual-workflow-for-core-020).
+Open `report.html` for the comparison or follow the [technical guide](https://minds-thu.github.io/OptPilot/reference/agent-tool-workflow/) to inspect the request records and versioned inputs.
 
-The demo creates an editable project, reviews its inputs and runs 10 trials. Its summary reports:
+## Simulation scenes
 
-| Candidate | Scored trials | Mean reciprocal rank |
-| --- | ---: | ---: |
-| Word count | 5 / 5 | 0.7667 |
-| BM25 | 5 / 5 | 1.0000 |
+The [example projects](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) are available in English and Simplified Chinese. Opening them in Desktop requires the 0.3.0 client used in the walkthroughs. The older Desktop 0.2.0 installer includes an earlier Asteria project and cannot import these packages.
 
-Change a ranker in the project, then rerun the command to retain a new comparison. Reviewed versions and trial evidence stay in `my-first-experiment/.optpilot/experiments`. These five questions demonstrate the workflow; they do not establish general search quality. [Understand the result](https://github.com/MINDS-THU/OptPilot/blob/main/docs/getting-started.md)
+| Wafer Fab | Automated Chemistry Lab | Three-floor Machining & Assembly Plant |
+| :---: | :---: | :---: |
+| [![Lithography tools in the wafer fab](https://raw.githubusercontent.com/MINDS-THU/OptPilot/main/website/static/media/scenes/wafer-fab.webp)](https://github.com/MINDS-THU/OptPilot/blob/main/website/static/media/scenes/wafer-fab.webp) | [![Robots and instruments in the automated lab](https://raw.githubusercontent.com/MINDS-THU/OptPilot/main/website/static/media/scenes/automated-lab.webp)](https://github.com/MINDS-THU/OptPilot/blob/main/website/static/media/scenes/automated-lab.webp) | [![Cutaway of the three-floor machining and assembly plant](https://raw.githubusercontent.com/MINDS-THU/OptPilot/main/website/static/media/scenes/asteria-factory.webp)](https://github.com/MINDS-THU/OptPilot/blob/main/website/static/media/scenes/asteria-factory.webp) |
+
+[Explore the example projects](https://minds-thu.github.io/OptPilot/docs/scenes/)
 
 ## Choose Core or Desktop
 
 | | Core | Desktop |
 | --- | --- | --- |
 | Use it for | Scripts, custom graders, repeatable experiments and integrations | A local workspace for project files, assistant conversations and result inspection |
-| Get it | [PyPI](https://pypi.org/project/optpilot/) or this checkout | [Release installers](https://github.com/MINDS-THU/OptPilot/releases/latest) |
-| Platforms | Python 3.10+; some runners have additional requirements | macOS Apple Silicon, Windows x64, Linux x64 |
-| Source and license | Public; [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) | Closed-source client in a private repository; Core's Apache license does not cover Desktop |
+| Get it | [PyPI](https://pypi.org/project/optpilot/) or this checkout | [Release installers](https://minds-thu.github.io/OptPilot/docs/demo/) |
+| Platforms | Python 3.10+. Some runners have additional requirements | macOS Apple Silicon, Windows x64, Linux x64 |
+| Source and license | Public source under [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) | Private source repository. See binary license below. |
 
-Install the released Core CLI in a Python virtual environment with `python -m pip install "optpilot==0.2.0"`. See [installation](https://github.com/MINDS-THU/OptPilot/blob/main/docs/installation.md) for checkout and runner requirements.
+The reference covers Core 0.3.0. [Install Core or find Desktop installers](https://github.com/MINDS-THU/OptPilot/blob/main/docs/installation.md). See [versioned definitions](https://github.com/MINDS-THU/OptPilot/blob/main/docs/definition-contracts.md) and [local evaluation](https://github.com/MINDS-THU/OptPilot/blob/main/docs/local-evaluation.md) for the Core APIs used by Desktop.
 
-Desktop 0.2.0 includes a managed Python runtime. The [download guide](https://minds-thu.github.io/OptPilot/docs/demo) explains signing status and checksums. English/Chinese switching is in development and is not in the 0.2.0 installer. Bundled component notices apply to those components; they do not grant a license to Desktop source.
+The Desktop 0.3.0 client binaries distributed with `LICENSE-DESKTOP.txt` use [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) for OptPilot’s own code. Third-party components and reference materials retain their own terms.
 
-## What you can inspect
+## Reference and contributions
 
-- **Comparison inputs:** exact saved candidate, case, grader and environment versions, selected metrics and repetitions.
-- **Individual outcomes:** trial inputs, metric values, failures and evidence. A measured zero stays distinct from a missing score.
-- **The next iteration:** rerun changed candidates, resume interrupted runs or let a generator propose candidates within a budget.
-- **Execution records:** run trusted Python graders locally or on SSH workers, use Harbor for Docker-backed evaluations, record operator measurements or import external results with explicit version bindings.
-
-OptPilot preserves the evidence you provide. Representative cases, useful metrics and appropriate isolation remain part of experiment design. [Experiment model](https://github.com/MINDS-THU/OptPilot/blob/main/docs/concepts.md) · [Choosing a runner](https://github.com/MINDS-THU/OptPilot/blob/main/docs/capabilities.md)
-
-## Explore and contribute
-
-- [Document search](https://github.com/MINDS-THU/OptPilot/blob/main/docs/getting-started.md): explain a score through one ranked result.
-- [Factory dispatch](https://github.com/MINDS-THU/OptPilot/tree/main/catalog/asteria_factory/): compare three rules on matched random seeds in a simulated facility.
-- [Shared instrument](https://github.com/MINDS-THU/OptPilot/blob/main/docs/resource-tutorial.md): coordinate trials using a simulated colorimeter.
-- [Diagnostics and reports](https://github.com/MINDS-THU/OptPilot/blob/main/docs/diagnostics-and-reports.md): check local setup and export a recorded comparison from the development checkout.
-- [Measured case studies](https://github.com/MINDS-THU/OptPilot/blob/main/docs/case-study-document-search.md): inspect saved retrieval results and a [factory-policy comparison](https://github.com/MINDS-THU/OptPilot/blob/main/docs/case-study-asteria.md), with exact versions, coverage and limitations.
-- [Optional Optuna integration](https://github.com/MINDS-THU/OptPilot/blob/main/docs/optuna.md): tune a synthetic inventory policy and evaluate the selected frozen candidate on separate holdout cases.
-- [Contributing](https://github.com/MINDS-THU/OptPilot/blob/main/CONTRIBUTING.md): development setup, focused changes and validation.
-- [Scoped first contributions](https://github.com/MINDS-THU/OptPilot/blob/main/docs/contributor-starter-tasks.md): reproducible tasks with acceptance criteria.
-- [Support](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md), [security reporting](https://github.com/MINDS-THU/OptPilot/blob/main/SECURITY.md), [community conduct](https://github.com/MINDS-THU/OptPilot/blob/main/CODE_OF_CONDUCT.md) and [release notes](https://github.com/MINDS-THU/OptPilot/blob/main/CHANGELOG.md).
-
-Bug reports, clearer examples, translations and reproductions of real evaluation workflows are useful contributions. See the [roadmap](https://github.com/MINDS-THU/OptPilot/blob/main/ROADMAP.md) for current priorities; proposed work is not a release promise.
+- [Definition contracts](docs/definition-contracts.md) explain how environments, tasks, candidates and evaluations fit together.
+- [Runner capabilities](docs/capabilities.md) cover where and how each evaluation workflow runs.
+- [Results and evidence](docs/evidence.md) show how to trace a saved score back to its measurement.
+- [Contributing](CONTRIBUTING.md) covers development and validation. See also [support](SUPPORT.md), [security reporting](SECURITY.md), and the [changelog](CHANGELOG.md).

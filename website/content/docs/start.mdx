@@ -1,54 +1,145 @@
 ---
-title: Run your first experiment
-description: Choose Desktop or Core, run a local comparison and inspect the evidence without a model account.
+title: Get started with OptPilot
+description: Reproduce the wafer fab dispatch experiment in Python or open the same task in Desktop to compare two replays and test another rule.
+hide_title: true
+hide_table_of_contents: true
 ---
 
-Start with a small comparison you can explain. The document-search example runs two rankers over six articles and five labeled questions. It needs no model account, API key or Docker.
+import GettingStarted, {Command, Path, Results, TrialLink} from '@site/src/components/GettingStarted';
+import {LegacyDesktop} from '@site/src/components/DesktopDownload';
+import FullSource from '@site/src/components/CoreExample/Source';
 
-## Core: run the offline starter
+<GettingStarted>
 
-These commands use the **development checkout**. The published Core 0.2.0 package does not yet include `init` or `demo`.
+<Path name="core">
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), Git and Python 3.10+, then run:
+## Install Core {/* #install-core */}
 
-```sh
-git clone https://github.com/MINDS-THU/OptPilot.git
-cd OptPilot
-uv sync
-uv run optpilot demo ./my-first-experiment
+Download the [Core 0.3.0 source ZIP](https://github.com/MINDS-THU/OptPilot/archive/3bb58855b9af899599775ab1b075bda39dcf607e.zip). Then get `wafer_fab-en-0.3.0.optpilot` from the [example projects release](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0). The source ZIP includes the example scripts. The PyPI wheel contains only Core and its command-line tools.
+
+To explore the results without installing anything, download <TrialLink /> and [compare the two dispatch rules](#compare-results).
+
+On macOS or Linux, install [uv](https://docs.astral.sh/uv/getting-started/installation/). Extract the source archive and open a terminal in the directory containing `catalog/wafer_fab/`. These commands prepare a Python 3.11 environment. Check that the CLI prints `0.3.0`.
+
+<Command name="setup" />
+
+## Open the Wafer Fab project {/* #open-project */}
+
+The project supplies the simulator and production schedule. This local trial runs without Desktop or Docker. If you [imported the project in Desktop](#desktop-import), skip the extraction and use the folder instructions below.
+
+Place the trusted, unmodified `.optpilot` file in the source directory. Extract it into a new `wafer-fab` folder. Keep this terminal open so the later commands can use `FAB`. Those commands execute Python code from the project.
+
+<Command name="unpack" />
+
+<details>
+<summary>Already imported the project in Desktop?</summary>
+
+Hover over the project tab to find the folder containing `study-index.json` and `experiment.py`. Replace the path below with its full path.
+
+<Command name="folder" />
+
+</details>
+
+## Register the two dispatch rules {/* #register-study */}
+
+The [model](./scenes/index.mdx#fab-model) keeps 20 vehicles in service. Both policies use the same release schedule and pick the closest stocker with space by track distance. When several vehicles are free, one policy picks the longest-idle vehicle and the other picks the one predicted to arrive first. Start each registration in a new directory.
+
+<Command name="register" />
+
+Check the graph for **eight versions**. An interface, environment, task and instance are shared. Each rule adds one candidate and one evaluation. Registration saves the experiment plan. [Run the simulation](#run-a-local-comparison) to get measurements.
+
+<details>
+<summary>Inspect the interface separately with first_steps.py</summary>
+
+The script saves the interface in `demo-store` and prints its version ID (shortened below), operations and events. The last two lines show when `assign_oht` accepts a decision and which field it requires.
+
+<Command name="inspect" />
+
+```text
+v-81dde398…
+['assign_oht', 'dispatch', 'pair_furnace', 'select_stocker']
+['finished']
+on_request
+['choice']
 ```
 
-Dependency installation needs internet access; the experiment itself runs locally. The command creates an editable project, reviews its inputs and executes 10 trials.
+The controller must wait for a request (`on_request`) and select a vehicle from that request. If it chooses V09, it sends `{"choice": "V09"}`.
 
-| Candidate | Scored trials | Mean reciprocal rank |
-| --- | ---: | ---: |
-| Word count | 5 / 5 | 0.7667 |
-| BM25 | 5 / 5 | 1.0000 |
+</details>
 
-The summary prints the run ID and a command for inspecting its evidence. In the question *how can I change files without changing the original?*, word count ranks the expected article third; BM25 ranks it first. That difference is recorded per trial.
+<FullSource />
 
-Change a ranker in `my-first-experiment` and rerun the same command. Earlier comparisons remain in `.optpilot/experiments` inside that directory. These five questions illustrate the workflow; they are not a general benchmark of search quality.
+## Run a local comparison {/* #run-a-local-comparison */}
 
-For the released 0.2.0 CLI, use the [manual first experiment](https://minds-thu.github.io/OptPilot/reference/getting-started/#manual-workflow-for-core-020). See the [technical guide](https://minds-thu.github.io/OptPilot/reference/getting-started/) for the review and execution steps separately.
+Point the project’s simulator at the versions in `fresh-study`. Choose a new output filename each time.
 
-## Desktop: inspect the bundled factory example
+<Command name="run" />
 
-1. [Download and install Desktop](./demo/index.mdx) for your platform.
-2. On first launch, the bundled Asteria factory project opens automatically. To reopen it later, choose the example-project option in the project picker.
-3. Inspect the saved comparisons and open a trial to trace its metrics and evidence. The example compares dispatch policies in a simulated factory; the project files and recorded results provide a starting point for exploration.
-4. Run a new comparison when you want to test a change. Connect an assistant only when you want help editing or analyzing the project.
+The local trial writes `fab-results.json` with `formal_evaluation: false`. It creates no Desktop report or replay. To see how a managed evaluation produces a sealed report, follow the [interactive tutorial](./interactive-evaluation.mdx) with a separate queue model.
 
-Desktop 0.2.0 includes managed Python and the Asteria dependencies. Reading the example and running its simulator do not require a model account. A configured assistant may need its own provider credentials and may incur provider charges.
+## Read the two results {/* #compare-results */}
 
-Desktop 0.2.0 uses a Chinese interface. English/Chinese language selection is in development and will be available in a future installer. The website's language selector changes these guides independently.
+Open `fab-results.json` or the saved <TrialLink />. In `runs`, compare `oldest` and `nearest`. Check that every constraint has `met: true`. Read `score.shift_completed` and convert `score.last_s` from elapsed seconds to hours, minutes and seconds.
 
-## If something goes wrong
+<Results />
 
-- **Unknown `demo` command:** use `uv run` from the development checkout, or follow the 0.2.0 manual workflow.
-- **Existing directory rejected by `init`:** choose a new or empty directory. Use `demo` to rerun an existing starter.
-- **Installer blocked:** verify the download and read the [platform signing notes](./demo/index.mdx); do not disable system protection globally.
-- **Failed trial or missing score:** inspect the trial's error and valid-trial count before comparing averages.
+**Why did both rules finish 95 lots during the shift?** Of 3,681 dispatches in the first 12 hours, only 19 offered a choice of vehicles. All 19 occurred at startup. Every available vehicle had zero idle time, so both rules used predicted pickup time.
 
-More: [troubleshooting](https://minds-thu.github.io/OptPilot/reference/troubleshooting/) · [support](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md) · [report a problem](https://github.com/MINDS-THU/OptPilot/issues)
+Compare the two decision logs in `experiments/replays/` in the full project. The first 627 dispatch and stocker decisions match. Decision 628 is a transfer for lot L0058 about 20 hours and 37 minutes into the run. Here `oldest` sends V08 and `nearest` sends V09. That choice came too late to affect the shift count.
 
-Core source is public under Apache-2.0. Desktop source is maintained privately and is not covered by Core's source license.
+<details>
+<summary>Find the first different choice in the saved logs</summary>
+
+Run this in the same terminal with `FAB` pointing to the complete 0.3.0 project. It reads the original logs and movement traces, which include dispatches with only one available vehicle. The local trial in `fab-results.json` contains only a summary.
+
+<Command name="decisions" />
+
+For each rule, the script prints total dispatches and dispatches offering a choice within the shift. The last line gives the decision number, elapsed seconds, lot ID and vehicle IDs in policy order.
+
+</details>
+
+To study shift output, try additional task instances with different fleet sizes or release schedules. Check whether the policies make different choices within the shift. Run both policies under identical conditions for each instance.
+
+</Path>
+
+<Path name="desktop">
+
+## Install Desktop {/* #desktop-install */}
+
+This walkthrough requires **Desktop 0.3.0** and the [Wafer Fab project package](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0). [Check the Desktop download page](./demo/index.mdx#projects).
+
+<LegacyDesktop>
+
+Desktop 0.2.0 cannot import the Wafer Fab package. Until Desktop 0.3.0 is available, you can [watch the walkthrough](/#walkthrough) and [compare the saved results](#desktop-results) in your browser.
+
+</LegacyDesktop>
+
+## Import a project copy {/* #desktop-import */}
+
+1. From **Home → Project library**, select English and find **Wafer Fab**. Choose **Download** or **Import cached copy**. If you already have the full trusted `.optpilot` file, choose **Home → Import package** instead.
+2. Review the file list. Click **Choose folder and import…** and select a parent folder for your copy.
+3. In **Project structure → Relationship graph**, find **Raise shift output during vehicle maintenance**. The complete project includes other tasks too.
+
+## Compare reports and replays {/* #desktop-results */}
+
+Double-click the evaluations for **Longest idle time during maintenance** and **Earliest predicted arrival during maintenance**. Look at the shift total and the elapsed time until the last lot exits.
+
+<Results />
+
+Select **Replay in 3D** to follow a carrier. To watch both runs side by side, open **Choose and compare**, select the first measurement, choose **Add comparison**, select the other measurement, then click **Compare in 3D**.
+
+The walkthrough uses a smaller project copy. Its local trial data is in <TrialLink />. Use the full project for the saved replays.
+
+## Try a third rule with an agent (optional) {/* #desktop-agent */}
+
+In **Agents → Installation and connections**, [connect a coding agent](./demo/index.mdx#agent-setup). Open **New session** in your project and give the agent a reason for the change.
+
+> The earliest pickup rule clears the last lot sooner. When two vehicles can arrive almost together, could we give the one that’s waited longer a turn? In a project copy, keep both original rules. Add a rule that picks the longest-idle vehicle among those within five seconds of the best predicted pickup time. Register the new candidate and its evaluation. Show me which settings you’ll reuse before running it.
+
+Double-click the new evaluation in the graph. Under **Evaluation setup**, check the environment and task instance. Open the linked candidate and select **Files & code** to inspect the rule. In the [walkthrough](/#walkthrough), select **Node details** at 2:12 to see how `policies.py` applies the five-second cutoff.
+
+Confirm that the agent will use the same evaluation procedure. Ask it to run a local trial and save a separate JSON file. In the recording, the new rule also finished 95 lots in 12 hours. The last lot left about 2 minutes 25 seconds later than with earliest pickup. Compare your output with <TrialLink third />.
+
+</Path>
+
+</GettingStarted>

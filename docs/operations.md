@@ -108,7 +108,9 @@ Completion records the operator, receipt and readings on the trial and advances 
 
 ## Use an SSH worker
 
-For native Python grading on a trusted POSIX computer, configure its SSH alias, verify its host key and arrange non-interactive login from the controller. Install the grader's dependencies in the target's Python environment. Save `target.json` with the following fields, substituting your SSH configuration alias.
+For native Python grading on a trusted POSIX computer, configure its SSH alias, verify its host key and arrange non-interactive login from the controller.
+
+Install the grader's dependencies in the Python environment on the worker. The worker runs Python in [isolated mode](https://docs.python.org/3/using/cmdline.html#cmdoption-I), which ignores `PYTHONPATH` and user site packages. If you use a virtual environment, set `python` to the absolute path of its interpreter. Save `target.json` with your SSH alias and interpreter.
 
 ```json
 {"id":"lab-worker","name":"Lab worker","host":"lab-node","python":"python3"}
@@ -119,7 +121,9 @@ optpilot experiment ssh-register target.json
 optpilot experiment ssh-probe lab-worker
 ```
 
-When the probe returns `"ready": true`, add `sshTarget: lab-worker` to the authored study and review it. The controller sends the selected frozen files and grading inputs, including any grader-private instance data, to the worker. The controller and generator stay on the local machine. If the connection drops, reconnect and resume the same run so Core can collect the existing remote job's receipt. Remote job data lives under `~/.local/share/optpilot/ssh-trials` in the worker account.
+When the probe returns `"ready": true`, the configured Python interpreter has responded over SSH. The probe does not check the grader's dependencies. Verify those separately, then add `sshTarget: lab-worker` to the authored study and review it.
+
+The controller sends the selected frozen files and grading inputs, including any grader-private instance data, to the worker. The controller and generator stay on the local machine. If the connection drops, reconnect and resume the same run so Core can collect the existing remote job's receipt. Remote job data lives under `~/.local/share/optpilot/ssh-trials` in the worker account.
 
 ## Back up project and resource records
 
@@ -134,5 +138,7 @@ The default project ledger lives in `.optpilot/experiments` inside the project d
 If `OPTPILOT_DATA_DIR` is set, its `experiment-resources` subdirectory supplies the default. An explicit `OPTPILOT_RESOURCE_STORE` takes precedence.
 
 Stop active controllers before making a filesystem backup. Copy the project and its complete ledger, the registry used by those runs, and any external stores or device receipts needed to interpret them. Restore the corresponding directories together and use `experiment detail RUN_ID` to inspect a known run before starting new work.
+
+To return to an older Core after a database upgrade, restore the pre-upgrade copy to a separate project directory and point the older Core at the matching resource registry. Run `optpilot doctor --project DIRECTORY` with the newer Core when you need to check the restored schema without upgrading it. Then use the older Core to read a known run and compare its results with the pre-upgrade record. Keep the upgraded project available for runs and changes made after the backup.
 
 Local Python executes with the permissions of the current user. Use it for trusted projects. For agent evaluations that require a sandbox, choose a Harbor task and configure its environment and credentials. [Execution options](capabilities.md) · [CLI reference](cli.md)

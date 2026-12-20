@@ -1,30 +1,32 @@
 {
+  "item.label.Where it fits": {
+    "message": "项目定位"
+  },
   "title": {
     "message": "OptPilot",
     "description": "The title in the navbar"
   },
   "logo.alt": {
-    "message": "MINDS-THU",
+    "message": "OptPilot",
     "description": "The alt text of navbar logo"
   },
-  "item.label.Overview": {
-    "message": "概览",
-    "description": "Navbar item with label Overview"
-  },
-  "item.label.Desktop": {
-    "message": "桌面客户端",
-    "description": "Navbar item with label Desktop"
-  },
-  "item.label.Engineering Notes": {
-    "message": "工程笔记",
-    "description": "Navbar item with label Engineering Notes"
-  },
   "item.label.Documentation": {
-    "message": "技术文档（英文）",
-    "description": "Navbar item with label Documentation"
+    "message": "文档"
   },
   "item.label.GitHub": {
     "message": "GitHub",
     "description": "Navbar item with label GitHub"
+  },
+  "item.label.Examples": {
+    "message": "示例项目"
+  },
+  "item.label.Download": {
+    "message": "下载"
+  },
+  "item.label.Getting Started": {
+    "message": "快速上手"
+  },
+  "item.label.Articles": {
+    "message": "文章"
   }
 }

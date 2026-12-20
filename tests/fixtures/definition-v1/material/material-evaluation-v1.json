@@ -1,0 +1,137 @@
+{
+  "$schema": "https://optpilot.io/schemas/definition-v1.schema.json",
+  "kind": "Evaluation",
+  "spec": {
+    "instances": [
+      "material-suite/v1"
+    ],
+    "participants": {
+      "recipe_a": "recipe-a/v1",
+      "recipe_b": "recipe-b/v1",
+      "search": "material-search/v1"
+    },
+    "assignments": [
+      {
+        "participant": "recipe_a",
+        "instances": [
+          "material-instance/v1"
+        ]
+      },
+      {
+        "participant": "recipe_b",
+        "instances": [
+          "material-instance/v1"
+        ]
+      },
+      {
+        "participant": "search",
+        "instances": [
+          "material-instance/v1"
+        ]
+      }
+    ],
+    "environments": {
+      "lab": "material-lab/v1"
+    },
+    "procedure": {
+      "source": {
+        "class": "Directory",
+        "ref": "material-procedure/v1"
+      },
+      "command": [
+        "python",
+        "compare.py"
+      ],
+      "options_schema": {
+        "type": "object",
+        "properties": {
+          "repetitions": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "repetitions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "procedure_options": {
+      "repetitions": 1
+    },
+    "permissions": {
+      "source": {
+        "class": "Directory",
+        "ref": "material-functions/v1"
+      },
+      "command": [
+        "python",
+        "functions.py",
+        "permissions"
+      ]
+    },
+    "trials": {
+      "search": {
+        "instances": [
+          "material-instance/v1"
+        ],
+        "feedback": {
+          "source": {
+            "class": "Directory",
+            "ref": "material-functions/v1"
+          },
+          "command": [
+            "python",
+            "functions.py",
+            "feedback"
+          ]
+        },
+        "feedback_schema": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "complete",
+                "accepted",
+                "running",
+                "succeeded",
+                "failed",
+                "cancelled",
+                "unsupported"
+              ]
+            },
+            "strength": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "gap": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "strength",
+            "gap"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "budget": {
+      "limits": [
+        {
+          "meter": "trial_count",
+          "limit": 2,
+          "participant": "search",
+          "enforcement": "hard"
+        }
+      ]
+    },
+    "report": {}
+  }
+}

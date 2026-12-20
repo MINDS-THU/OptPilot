@@ -1,0 +1,125 @@
+.landscape {
+  --connector: var(--optpilot-connector);
+  --marker: var(--optpilot-marker);
+  max-width: 79rem;
+  margin: 2.5rem auto 0;
+}
+
+.palette { position: absolute; }
+
+.examples {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2rem 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.examples li {
+  min-width: 0;
+  margin: 0;
+}
+
+.system { grid-column: span 4; }
+.industry { grid-column: span 3; }
+
+.drawing { display: block; }
+
+.drawing image {
+  filter: url('#optpilot-sketch-palette');
+  mix-blend-mode: multiply;
+}
+
+:global([data-theme='dark']) .drawing image {
+  filter: url('#optpilot-sketch-palette-dark') brightness(1.2);
+  mix-blend-mode: screen;
+}
+
+.system .drawing {
+  width: min(calc(100% - 2rem), 24rem);
+  margin-inline: auto;
+}
+
+.scene {
+  display: grid;
+  margin-inline: auto;
+}
+
+.scene svg, .scene img {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scene svg { fill: var(--marker); }
+
+.scene img {
+  filter: url('#optpilot-linework');
+  mix-blend-mode: multiply;
+}
+
+:global([data-theme='dark']) .scene img {
+  filter: url('#optpilot-linework') grayscale(1) invert(1);
+  mix-blend-mode: screen;
+}
+
+.caption {
+  position: relative;
+  margin-top: 1.2rem;
+  padding: 1.2rem clamp(.9rem, 1.8vw, 1.6rem) 0 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.caption::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 1rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--marker);
+  box-shadow: 0 0 0 4px var(--accent-soft), 0 0 0 5px var(--line);
+}
+
+.caption strong {
+  color: var(--heading);
+  font-size: 1.15rem;
+  font-weight: 680;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.caption p {
+  margin: .45rem 0 0;
+  font-size: .96rem;
+  text-wrap: pretty;
+  line-height: 1.64;
+  color: var(--writing);
+}
+
+@media (max-width: 1050px) {
+  .industry { grid-column: span 6; }
+  .scene { max-width: 19rem; }
+}
+
+@media (min-width: 651px) and (max-width: 960px) {
+  .system {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(19rem, 49%) 1fr;
+    align-items: center;
+  }
+  .system .caption { margin-top: 0; }
+}
+
+@media (max-width: 650px) {
+  .examples { grid-template-columns: 1fr; max-width: 27rem; margin: auto; }
+  .system, .industry { grid-column: auto; }
+  .system .drawing { width: 100%; }
+  .scene { max-width: 16rem; }
+  .caption { padding-inline: .4rem; }
+  .caption::before { left: .4rem; }
+}

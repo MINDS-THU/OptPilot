@@ -7,6 +7,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from optpilot.realm.content import ContentEdge, PublishedObject, publication_digest
 from optpilot.realm.errors import RealmConflict, RealmIntegrityError, RealmNotFound
@@ -267,6 +268,69 @@ class RealmLedgerTest(unittest.TestCase):
             connection.close()
         with self.assertRaisesRegex(RealmIntegrityError, "checksum"):
             RealmLedger(self.database)
+
+    def test_owner_remains_readable_when_wall_clock_moves_backwards(self) -> None:
+        original = self.ledger.read_owner(
+            actor_principal_id="alice", owner_id="owner-a"
+        )
+        created_at = original.created_at
+        grant_args = {
+            "actor_principal_id": "alice",
+            "owner_id": "owner-a",
+            "principal_id": "bob",
+            "permission": OwnerPermission.METADATA_READ,
+        }
+        first_operation = self.op("grant-before-creation-time")
+        with mock.patch(
+            "optpilot.realm.ledger.time.time", return_value=created_at - 1
+        ):
+            first = self.ledger.grant_owner_permission(
+                operation_id=first_operation, **grant_args
+            )
+        after_first = self.ledger.read_owner(
+            actor_principal_id="bob", owner_id="owner-a"
+        )
+        self.assertEqual(after_first.revision, 1)
+        self.assertEqual(after_first.updated_at, created_at)
+
+        with mock.patch(
+            "optpilot.realm.ledger.time.time", return_value=created_at + 10
+        ):
+            revoked = self.ledger.revoke_owner_permission(
+                operation_id=self.op("revoke-after-clock-recovery"), **grant_args
+            )
+        self.assertEqual(revoked.revision, 2)
+        self.assertEqual(revoked.updated_at, created_at + 10)
+
+        with mock.patch(
+            "optpilot.realm.ledger.time.time", return_value=created_at + 5
+        ):
+            self.ledger.grant_owner_permission(
+                operation_id=self.op("grant-after-second-clock-rollback"), **grant_args
+            )
+        self.ledger.close()
+        self.ledger = RealmLedger(self.database)
+        reopened = self.ledger.read_owner(
+            actor_principal_id="bob", owner_id="owner-a"
+        )
+        self.assertEqual(reopened.revision, 3)
+        self.assertEqual(reopened.created_at, created_at)
+        self.assertEqual(reopened.updated_at, created_at + 10)
+        self.assertEqual(
+            self.ledger.grant_owner_permission(
+                operation_id=first_operation, **grant_args
+            ),
+            first,
+        )
+        with sqlite3.connect(self.database) as connection:
+            self.assertEqual(
+                connection.execute(
+                    "SELECT committed_at FROM ledger_transactions "
+                    "WHERE operation_id = ?",
+                    (first_operation,),
+                ).fetchone()[0],
+                created_at - 1,
+            )
 
     def test_root_membership_retains_exact_transitive_tree_closure(self) -> None:
         change = self.begin("owner-a", "alice")

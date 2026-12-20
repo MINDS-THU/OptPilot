@@ -1,0 +1,265 @@
+{
+  "mode": "local_simcraft_verification",
+  "formal_evaluation": false,
+  "task": {
+    "id": "wafer-fab-capacity-task",
+    "name": "提高天车检修期间的班产量",
+    "ref": "v-22aa93bfe517aa29217eb98962523ff57bb3a01b4ce4e243ecab20eeb7bfa27c"
+  },
+  "runs": [
+    {
+      "evaluation": {
+        "id": "wafer-fab-capacity-evaluation",
+        "name": "检修期间按空闲时长派车 · 提高天车检修期间的班产量",
+        "ref": "v-90e4ab4479d6142b857c32b398d86fedec4aa0ac12548dada8b14fb6a1f33069"
+      },
+      "candidate": {
+        "id": "wafer-fab-capacity-candidate",
+        "name": "检修期间按空闲时长派车",
+        "ref": "v-c3555ae921c90fd2445898ddc44330ffec11b31b717491716ae4bbdb39014acd"
+      },
+      "environment": "v-794226d4a525df4e3e78a085f9252789200decc83811ce0e9fa3ac029ea81f4b",
+      "instance": "v-697811895b8c0e8b39b063a774623e4db80e116c9fc10c01960c154b7e1dabae",
+      "horizon_seconds": 172800,
+      "initial": {
+        "controlled": [
+          "assign_oht",
+          "select_stocker"
+        ],
+        "fleet": 20,
+        "strategy": "nearest"
+      },
+      "policy": "oldest",
+      "simcraft": {
+        "sha256": "d4b5e280f2438c28150bb269b4d0a4f5fd5f19e0da5d5bbcde86c8e5fd0001b1",
+        "version": "0.2.0a1"
+      },
+      "mujoco": "3.12.0",
+      "model_contract_sha256": "ab4984c0433c98a23c6bbd8fcad678b0b6c1139ef655002d272b65ba6a22e4a1",
+      "decisions": {
+        "assign_oht": 1015,
+        "select_stocker": 699
+      },
+      "choices": {
+        "assign_oht": {
+          "V20": 50,
+          "V18": 52,
+          "V11": 50,
+          "V06": 51,
+          "V08": 47,
+          "V01": 51,
+          "V04": 46,
+          "V05": 47,
+          "V03": 52,
+          "V02": 52,
+          "V07": 51,
+          "V19": 55,
+          "V13": 56,
+          "V12": 53,
+          "V14": 47,
+          "V10": 49,
+          "V17": 52,
+          "V15": 50,
+          "V09": 57,
+          "V16": 47
+        },
+        "select_stocker": {
+          "N01-R": 141,
+          "N02-R": 2,
+          "S13-L": 22,
+          "S01-L": 43,
+          "N03-R": 72,
+          "N06-R": 66,
+          "N09-R": 45,
+          "S07-L": 1,
+          "N04-R": 34,
+          "N10-R": 26,
+          "S11-L": 16,
+          "N08-R": 63,
+          "N11-R": 14,
+          "N05-R": 52,
+          "S09-L": 5,
+          "S15-L": 1,
+          "N07-R": 21,
+          "S12-L": 20,
+          "S10-L": 3,
+          "N01-L": 52
+        }
+      },
+      "decisions_sha256": "bcceeecf07d50b68e90b40f5cf7a67bc161f92d7196f631df211c71c30625133",
+      "events_sha256": "e044e3a4afaf4402232b877172c6a44055699437e863f167b402c78307b1ca9a",
+      "metrics": {
+        "active": 0,
+        "completed": 360,
+        "empty_m": 1733564.928,
+        "gap_s": 1135876.876497,
+        "gaps": 670,
+        "hot_completed": 23,
+        "hot_last_s": 90877.045933,
+        "last_s": 115153.941736,
+        "loaded_m": 1006674.2,
+        "moves": 8181,
+        "port_wait_s": 23113.320171,
+        "processed": 7482,
+        "queue_s": 190717.922732,
+        "rail_wait_s": 57498.565252,
+        "shift_completed": 95,
+        "single_batches": 41
+      },
+      "score": {
+        "completed": 360,
+        "hot_completed": 23,
+        "last_s": 115153.941736,
+        "processed": 7482,
+        "shift_completed": 95,
+        "completed_residual": 0,
+        "hot_completed_residual": 0,
+        "processed_residual": 0
+      },
+      "constraints": {
+        "completed": {
+          "bound": "min",
+          "value": 360,
+          "met": true
+        },
+        "hot_completed": {
+          "bound": "min",
+          "value": 23,
+          "met": true
+        },
+        "processed": {
+          "bound": "min",
+          "value": 7482,
+          "met": true
+        }
+      }
+    },
+    {
+      "evaluation": {
+        "id": "wafer-fab-capacity-control_evaluation",
+        "name": "检修期间按预计到达时间派车 · 提高天车检修期间的班产量",
+        "ref": "v-4c81a4f9559d8ba4116e48fd4f1dc296653b882bb0ac2ae3ea7ea80e06e18983"
+      },
+      "candidate": {
+        "id": "wafer-fab-capacity-control_candidate",
+        "name": "检修期间按预计到达时间派车",
+        "ref": "v-729aed80188ff600cd318faa3a32031eb42d5ca8bb9d2e226694ab172adaa77b"
+      },
+      "environment": "v-794226d4a525df4e3e78a085f9252789200decc83811ce0e9fa3ac029ea81f4b",
+      "instance": "v-697811895b8c0e8b39b063a774623e4db80e116c9fc10c01960c154b7e1dabae",
+      "horizon_seconds": 172800,
+      "initial": {
+        "controlled": [
+          "assign_oht",
+          "select_stocker"
+        ],
+        "fleet": 20,
+        "strategy": "nearest"
+      },
+      "policy": "nearest",
+      "simcraft": {
+        "sha256": "d4b5e280f2438c28150bb269b4d0a4f5fd5f19e0da5d5bbcde86c8e5fd0001b1",
+        "version": "0.2.0a1"
+      },
+      "mujoco": "3.12.0",
+      "model_contract_sha256": "ab4984c0433c98a23c6bbd8fcad678b0b6c1139ef655002d272b65ba6a22e4a1",
+      "decisions": {
+        "assign_oht": 1275,
+        "select_stocker": 698
+      },
+      "choices": {
+        "assign_oht": {
+          "V20": 48,
+          "V18": 65,
+          "V11": 67,
+          "V06": 63,
+          "V08": 63,
+          "V01": 61,
+          "V04": 68,
+          "V05": 59,
+          "V03": 58,
+          "V02": 75,
+          "V07": 69,
+          "V19": 57,
+          "V13": 70,
+          "V12": 61,
+          "V14": 62,
+          "V10": 69,
+          "V17": 63,
+          "V15": 57,
+          "V09": 74,
+          "V16": 66
+        },
+        "select_stocker": {
+          "N01-R": 139,
+          "N02-R": 2,
+          "S13-L": 22,
+          "S01-L": 43,
+          "N03-R": 69,
+          "N06-R": 70,
+          "N09-R": 46,
+          "S07-L": 1,
+          "N04-R": 36,
+          "N10-R": 26,
+          "S11-L": 16,
+          "N08-R": 60,
+          "N11-R": 14,
+          "N05-R": 52,
+          "S09-L": 5,
+          "S15-L": 1,
+          "N07-R": 21,
+          "S12-L": 20,
+          "S10-L": 3,
+          "N01-L": 52
+        }
+      },
+      "decisions_sha256": "3be8889414f39a55f84692fc29e0846fe2a4ed8b26e20b5db36327e3e5a27b95",
+      "events_sha256": "18d7637d7f0968c280e8053def2219cee0e242b0159b265faa2e3b5a7e61aa46",
+      "metrics": {
+        "active": 0,
+        "completed": 360,
+        "empty_m": 1576755.2295,
+        "gap_s": 1079355.236747,
+        "gaps": 670,
+        "hot_completed": 23,
+        "hot_last_s": 90326.268961,
+        "last_s": 111862.233838,
+        "loaded_m": 1004179.8,
+        "moves": 8180,
+        "port_wait_s": 22125.001457,
+        "processed": 7482,
+        "queue_s": 189027.382374,
+        "rail_wait_s": 54104.82121,
+        "shift_completed": 95,
+        "single_batches": 39
+      },
+      "score": {
+        "completed": 360,
+        "hot_completed": 23,
+        "last_s": 111862.233838,
+        "processed": 7482,
+        "shift_completed": 95,
+        "completed_residual": 0,
+        "hot_completed_residual": 0,
+        "processed_residual": 0
+      },
+      "constraints": {
+        "completed": {
+          "bound": "min",
+          "value": 360,
+          "met": true
+        },
+        "hot_completed": {
+          "bound": "min",
+          "value": 23,
+          "met": true
+        },
+        "processed": {
+          "bound": "min",
+          "value": 7482,
+          "met": true
+        }
+      }
+    }
+  ]
+}

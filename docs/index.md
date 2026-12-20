@@ -1,35 +1,27 @@
-# OptPilot
+# OptPilot Core
 
-OptPilot Core is an open-source Python library and CLI for comparing and improving solutions to a decision problem. You define what a candidate can change, which cases it will face, and how to measure the outcome. You can bring two existing solutions or let a generator propose the next one using feedback from earlier trials.
+OptPilot Core is the open-source Python library and command-line interface for defining and evaluating decisions in complex systems.
 
-This manual follows the development checkout and marks commands that are not yet in the published 0.2.0 package. The [Desktop client](https://minds-thu.github.io/OptPilot/docs/demo) is distributed separately and its source is private. English and Chinese [first-run guides](https://minds-thu.github.io/OptPilot/docs/start) are available on the website; this technical reference is in English.
+This reference covers **Core 0.3.0**. Start with the [installation guide](installation.md) to check the version and find the example scripts.
 
-Suppose you change how a search engine ranks documents. A higher average score is encouraging, but which queries improved? Did both versions search the same collection? OptPilot saves the selected versions of the candidates, evaluation cases and grader before the comparison starts. Each trial links its score to the inputs it used and the evidence the grader returned. You can revisit that comparison after the project changes.
+## Define what you want to change
 
-## Start with an experiment
+1. Choose a decision boundary. Identify the available operations and observations, the actions a Candidate may choose and the outcomes you care about.
+2. Set the case inputs and what stays fixed. Compare on shared conditions to study one change, or evaluate a combination when interacting decisions need to be assessed together.
+3. Connect the change to a measurement. A saved result carries the versions and evidence for review after the project evolves.
 
-Run two search algorithms on five questions about OptPilot. On the bundled cases, BM25 puts the labeled article first five times and word count does so three times. Open the trial about editing files independently to see where each algorithm placed the intended article. The example runs locally with Python.
+Read [how to model decisions](concepts.md) for the vocabulary and [Definition v1 contracts](definition-contracts.md) for the precise formats.
 
-**[Run the comparison and inspect a result](getting-started.md)** · [Install Core](installation.md)
+## Choose a workflow
 
-## How it works
+Use **Definition v1** to connect versioned objects in a project graph. An Evaluation specifies what to run. A run records what actually happened. Use a **manifest-based Study** to script a comparison, run Harbor or import external results. A Study review fixes the inputs before execution or import. The two workflows keep separate run records.
 
-1. **Define the test.** A *Task* specifies the candidate interface and the grader. Each *Instance* supplies a particular case. A *Suite* names the cases to run together.
-2. **Choose what to compare.** A *Study* selects cases, candidates, metrics and execution settings. Reviewing it saves the exact versions. For a search, also choose a generator and its proposal budget. The task specifies which scores the generator may receive as feedback.
-3. **Use the results.** A *Run* evaluates the reviewed design. Inspect individual trials, failed attempts and coverage alongside averages. When a resource is scarce, the run record also shows which work obtained it. The choice of representative cases and a meaningful grader belongs to the experiment author.
-
-Use the CLI to script repeated evaluations and inspect saved versions, trial results and grader evidence.
-
-## Choose your next step
-
-| If you want to… | Start here |
+| Goal | Where to start |
 | --- | --- |
-| Write a grader and compare parameter settings | [Build a factory staffing experiment](tutorial-package.md) |
-| Share one instrument between trials | [Register and allocate a simulated colorimeter](resource-tutorial.md) |
-| Try candidates proposed by a generator | [Run a search with feedback](generate-and-optimize.md) |
-| Evaluate an agent or bring in an existing job | [Harbor and external results](external-results.md) |
-| Understand exactly what a score represents | [Experiment model](concepts.md) · [Reading results and evidence](evidence.md) |
-| Look up a field or command | [Manifest](configuration.md) · [CLI](cli.md) |
-| Diagnose local setup or share a comparison | [Diagnostics and reports](diagnostics-and-reports.md) |
-| Understand the code or make a contribution | [Architecture](architecture.md) · [Development](development.md) |
-| Resolve a setup or execution failure | [Troubleshooting](troubleshooting.md) |
+| Inspect an existing project, report and replay | [Desktop first run](https://minds-thu.github.io/OptPilot/docs/demo) |
+| Define a project and compare two dispatch rules locally | [Wafer Fab in Python](https://minds-thu.github.io/OptPilot/docs/start/#run-a-comparison-with-core) |
+| Run a local Python comparison using a native Study | [Reporting-agent workflow](agent-tool-workflow.md#run-the-native-study) |
+| Run a versioned Evaluation using a reviewed provider | [Start an evaluation](getting-started.md) |
+| Connect an environment that requests decisions while it runs | [Interactive simulation guide](https://minds-thu.github.io/OptPilot/docs/interactive-evaluation) |
+
+[Install OptPilot](installation.md) · [Explore measured examples](https://minds-thu.github.io/OptPilot/docs/scenes/) · [Read evidence behind a score](evidence.md)

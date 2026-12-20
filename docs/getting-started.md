@@ -1,78 +1,21 @@
-# Compare two document rankers
+# Start an evaluation
 
-Which search algorithm puts the right help article first? In this tutorial you will run two Python ranking functions over the same six articles and five labeled questions, then use one question to explain the difference in their scores. Both functions run locally.
+First identify what a Candidate can change. Choose a case with explicit inputs and a measurable outcome. A case is useful when you can explain what stayed fixed across the candidates and what they were allowed to do. Start with a single decision or a combination with a clear reason to evaluate together.
 
-## Run the bundled starter from the development checkout
+## Inspect a saved Evaluation
 
-After [installing the checkout](installation.md), run this command from its root:
+In a [Desktop project](https://minds-thu.github.io/OptPilot/docs/scenes/), open a Task and review its decisions, objectives and constraints. Follow its linked Evaluation to a specific run and report revision. A completed score points to its measurement, the Candidate and Instance, and the versioned Environment used by the run. A simulation capture may include a 3D replay.
 
-```sh
-uv run optpilot demo ./my-first-experiment
-```
+Browsing saved reports needs no assistant account. The [Desktop guide](https://minds-thu.github.io/OptPilot/docs/demo) explains installation and the requirements for starting a new run.
 
-This creates a project, reviews its `compare-rankers` study and runs 10 trials. The summary should report `succeeded`, 10 completed trials, word count's mean reciprocal rank of `0.7667` and BM25's mean of `1.0000`. No model API or container service is involved.
+## Run a local comparison
 
-Use the `experiment detail` command printed at the end to inspect the complete retained result. Copy its run ID exactly and keep the `--project` path. The created directory contains the manifest, article data, two ranking programs and the grader. Edit a ranker and rerun `demo` on the same directory to record a new comparison without discarding earlier runs.
+The [reporting-agent workflow](agent-tool-workflow.md#run-the-native-study) uses the Python Study path to compare five configurations across three fixed workloads. Tool calls use read-only SQLite with synthetic inputs and modeled timing. Run the Study from the [Core source checkout](installation.md#core-from-source) without a model account or Docker.
 
-To create the project without executing it, use `uv run optpilot init ./another-experiment` with a new or empty directory.
+Open the HTML summary and check an individual trial in the saved run. The review identifies the exact case, grader and Candidate versions used by the trial.
 
-**Version note:** `init` and `demo` are development features, not commands in the published Core 0.2.0 package. The manual workflow below shows the review and execution steps separately.
+## Define and run a managed Evaluation
 
-<a id="manual-workflow-for-core-020"></a>
+[Model the decision](concepts.md) and register fixed [Definition v1 contracts](definition-contracts.md#starting-a-project). Attach the cases and Candidates to an Evaluation and choose a supported Environment and procedure. Review the provider requirements and the proposed execution before starting a run. The [local deployment guide](local-evaluation.md) covers preflight, approval and execution.
 
-## Manual review-and-run workflow
-
-These commands are also available in published Core 0.2.0, but this guide shows them using the **development checkout**. `uv run` selects the checkout environment; it does not select a separately installed Core 0.2.0 environment or change that installation.
-
-### Review the comparison
-
-[Install Core from the checkout](installation.md) and start in its root directory. Change into the test fixture and validate its manifest.
-
-```sh
-cd tests/fixtures/catalog/document_search
-uv run optpilot validate optpilot.experiment.yaml
-```
-
-You should see `Valid experiment project.` Open the manifest. The Suite `help-questions` lists the five cases. Each candidate receives the question and the articles. The grader keeps the expected article ID and records its position in the returned ranking. A first-place answer earns a reciprocal rank of 1, second place earns 1/2, and third place earns 1/3.
-
-```sh
-uv run optpilot experiment review --suite help-questions \
-  --candidate word-count --candidate bm25 \
-  --metric reciprocal_rank --direction maximize
-```
-
-Find `plannedTrials` in the JSON. The two candidates each run once on all five questions, giving **10 trials**. The `id` beginning with `study-` identifies this review. It pins the selected versions, including the grader and its declared files. Later edits to the working project can be evaluated under a new review.
-
-### Run the reviewed versions
-
-Replace `REVIEW_ID` with the full `id` from the review. Give this run a name so you can reopen it later.
-
-```sh
-uv run optpilot experiment run --review REVIEW_ID --run-id first-search
-```
-
-Look for `"state": "succeeded"` and `"completedTrials": 10`. You can reopen the record at any time from this project directory.
-
-```sh
-uv run optpilot experiment detail first-search
-```
-
-The `aggregates` entries summarize each candidate on this task. To identify an entry, take its `candidateVersionId` and run `uv run optpilot experiment version CANDIDATE_VERSION_ID`. Its `version.name` field names the ranking program that produced those scores.
-
-| Ranker | Valid trials | Expected article ranked first | Mean reciprocal rank |
-| --- | ---: | ---: | ---: |
-| Word count | 5 / 5 | 3 / 5 | 0.767 |
-| BM25 | 5 / 5 | 5 / 5 | 1.000 |
-
-## Explain one of the scores
-
-In `trials`, find the two records whose `evidence.query` is *how can I change files without changing the original?* Both name `folder` as the expected article.
-
-- Word count places `skill` and `chat` before `folder`. Its `position` is 3, `reciprocal_rank` is 1/3 and `top_one` is 0.
-- BM25 places `folder` first. Its `position` is 1 and both metrics are 1.
-
-Both trials succeeded. The zero records a ranking that missed first place. When a worker fails, its attempt carries an error and its missing score contributes no measurement. Read `validTrials` alongside `totalTrials` when interpreting an average. These five labeled questions support a comparison on the bundled help articles. A claim about users' searches would need representative questions from that setting.
-
-The project keeps this run under `.optpilot/experiments`. To keep a separate ledger, pass the same `--store DIRECTORY` on each review, run and detail command. An interrupted run can resume with its original review and run IDs. [Run operations](operations.md)
-
-To write a grader and compare parameter settings, [build a factory staffing experiment](tutorial-package.md). To run a comparison on a shared instrument, [try display calibration](resource-tutorial.md).
+The [reporting-agent workflow](agent-tool-workflow.md#run-the-managed-evaluation-and-verify-the-saved-report) also has a managed Evaluation on a supported POSIX host with Docker. The [interactive evaluation guide](https://minds-thu.github.io/OptPilot/docs/interactive-evaluation) covers a simulator that requests decisions during a run. These two examples exercise different execution paths with the same vocabulary for cases, decisions and evidence.

@@ -1,0 +1,62 @@
+---
+title: 运行一次交互式评测
+description: 用 Core 运行四步队列仿真，从报告得分追溯候选方案的每次决策和仿真事件。
+---
+
+import ReferenceLink from '@site/src/components/ReferenceLink';
+
+本地试算可以得到仿真结果。由 OptPilot Core 管理评测时，Core 还会记录候选方案的答复和评分用到的事件。这个教程用一条简单的队列演示整个过程，方便你手算核对。
+
+每个模拟秒开始前，队列通过 `choose_capacity` 请求候选方案决定这一秒最多处理 1 项还是 2 项作业。方案依次答复 `1, 2, 1, 2`。6 项作业都在第一步到达。每步结束时，仿真器发出 `queue_tick` 事件，记录累计完成数、剩余排队数和累计等待时间。
+
+## 准备并运行队列 {/* #run-queue */}
+
+解压 [Core 0.3.0 源码压缩包](https://github.com/MINDS-THU/OptPilot/archive/3bb58855b9af899599775ab1b075bda39dcf607e.zip)，或使用已有的同版本源码。确认项目根目录下有 `catalog/simcraft_queue/run.py`。也可以直接[查看预期结果](#verify-score)。
+
+在 macOS 或 Linux 上安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，并在本机启动运行 Linux 容器的 Docker 服务。用终端进入源码根目录，后续命令都在同一个终端里运行。下列命令会创建独立的 Python 3.11 环境，从当前目录（`.`）安装 Core，再装入 [SimCraft 仿真 SDK](https://pypi.org/project/simcraft-worlds/0.2.0a1/)，并创建一个新项目。
+
+```sh
+work=$(mktemp -d "$PWD/queue-study.XXXXXXXX")
+project="$work/project"
+runner=catalog/simcraft_queue/run.py
+py="$work/host/bin/python"
+
+uv venv --python 3.11 "$work/host"
+uv pip install --python "$py" --only-binary simcraft-worlds \
+  . 'simcraft-worlds==0.2.0a1'
+"$py" "$runner" scaffold "$project" --interactive
+```
+
+候选方案和评分函数在 Docker 中运行。这里使用本地的 `python:3.12-slim` 镜像。如果本机还没有这个镜像，请先执行 `docker pull python:3.12-slim` [下载镜像](https://docs.docker.com/reference/cli/docker/image/pull/)。接下来注册各项定义，并用这个镜像的固定 ID 检查运行条件。
+
+```sh
+image=$(docker image inspect --format '{{.Id}}' python:3.12-slim)
+"$py" "$runner" run-interactive "$project" --image "$image" --review-only
+```
+
+在 `$project` 目录里，`interactive-registration.json` 保存各项定义的版本引用，`interactive-deployment.json` 保存运行条件检查结果。确认检查结果为 `"ready": true` 且代码可信后，再运行下一条命令。仿真适配器和评测程序会以你的账号权限在主机上执行。
+
+```sh
+"$py" "$runner" run-interactive "$project" --image "$image"
+```
+
+## 从得分找到最后一条事件 {/* #verify-score */}
+
+运行成功后，结果保存在 `$project/interactive-report.json`。用下列命令核对封存报告与决策、事件记录是否一致。验证程序只读已有记录，无需再次启动容器或仿真。
+
+```sh
+"$py" "$runner" verify-interactive "$project"
+```
+
+先在验证输出里查找 `"status": "passed"`，再打开结果文件，核对以下字段。
+
+| 字段 | 预期结果 |
+| --- | --- |
+| `capacities` | 四次被接受的答复依次为 `[1, 2, 1, 2]`。 |
+| `events` | 共四条 `queue_tick` 事件，分别发生在第 1、2、3、4 个模拟秒。 |
+| `report.rows[0].scores[0].value` | `completed: 6`、`backlog: 0`、`waiting: 10`。 |
+| `report.rows[0].scores[0].measurement_ids` | 用于计算得分的那一次测量的标识。 |
+
+第一步结束时还有 5 项作业在等待，随后依次剩下 3 项、2 项和 0 项。每步持续一个模拟秒，所有作业合计等待 **5 + 3 + 2 + 0 = 10 秒**。第 4 秒触发任务的停止条件，测量结束，评分函数从最后一条事件读取结果。
+
+本次评测只在一个案例上测试了一个方案。要比较不同策略，可以让它们在同一组案例上运行。还可以查看<ReferenceLink relativePath="evidence/#trace-a-desktop-score-to-a-measurement">实验室项目的评测记录（英文）</ReferenceLink>，从得分找到对应的测量和三维回放。

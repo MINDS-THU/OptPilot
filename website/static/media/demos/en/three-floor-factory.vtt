@@ -1,0 +1,65 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.917
+How many lots will ship in the next hour, and how many will leave on time?
+
+2
+00:00:03.917 --> 00:00:11.917
+Loads go upstairs for production and inspection, then back down for shipping.
+
+3
+00:00:11.917 --> 00:00:17.417
+Incoming materials and finished goods share the same fleet.
+
+4
+00:00:17.417 --> 00:00:22.917
+When arrivals peak, finished goods can wait for a ride out.
+
+5
+00:00:22.917 --> 00:00:27.333
+Getting this load to a machine upstairs also takes one of three lifts.
+
+6
+00:00:27.333 --> 00:00:31.917
+In one hour, 22 lots shipped. Sixteen left on time.
+
+7
+00:00:31.917 --> 00:00:35.917
+The team can test repairs, vehicle dispatch and material releases in the same plant.
+
+8
+00:00:35.917 --> 00:00:42.833
+During a cluster of breakdowns, repairing loaded machines first shipped one fewer lot.
+
+9
+00:00:42.833 --> 00:00:49.750
+Changing dispatch, speed and charging cut total energy use but raised it per lot.
+
+10
+00:00:49.750 --> 00:00:57.042
+At peak demand, slowing releases and changing lift priorities shipped three extra lots.
+
+11
+00:00:57.042 --> 00:01:03.583
+Back on the regular shift, the team changes only the order of lift pickups.
+
+12
+00:01:03.583 --> 00:01:08.125
+OptPilot records transfers and the time the fleet spends waiting for lifts.
+
+13
+00:01:08.125 --> 00:01:14.958
+Every 5 min, lifts on the right favor the longest wait if it exceeds 30 s, otherwise the nearest call.
+
+14
+00:01:14.958 --> 00:01:20.042
+Both runs use the same arrivals. The comparison covers the whole fleet.
+
+15
+00:01:20.042 --> 00:01:25.667
+Follow the same lot in both runs to compare its progress on the machining floor.
+
+16
+00:01:25.667 --> 00:01:31.625
+Both runs shipped 22 lots. Changing lift priorities cut on-time shipments from 16 to 14.

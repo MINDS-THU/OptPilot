@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://optpilot.io/schemas/directory-manifest-v1.schema.json",
+  "title": "OptPilot fixed directory manifest v1",
+  "description": "A flat manifest of a complete directory tree, including empty directories. This is a resource encoding, not a saved business object.",
+  "$comment": "Directory identity is directory:sha256: followed by the lowercase SHA256 of ASCII optpilot/directory/v1, one NUL byte, and canonical_json_bytes(manifest). File identities retain the existing blob:sha256: encoding. Manifests are stored with blobs. Safe relative POSIX paths, unique paths, complete parent directories, canonical ordering and content hashes require resource-store validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "entries"],
+  "properties": {
+    "format": {"const": "optpilot.directory.v1"},
+    "entries": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "kind"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1},
+              "kind": {"const": "directory"}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "kind", "blob", "executable"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1},
+              "kind": {"const": "file"},
+              "blob": {"type": "string", "pattern": "^blob:sha256:[0-9a-f]{64}$", "maxLength": 76},
+              "executable": {"type": "boolean"}
+            }
+          }
+        ]
+      }
+    }
+  }
+}

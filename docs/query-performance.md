@@ -1,6 +1,6 @@
 # Bounded history and graph queries
 
-These APIs are in the development checkout and are not in published Core 0.2.0. They keep ordinary browsing separate from complete ledger exports. See the [CLI reference](cli.md) for command syntax.
+Use these Core 0.3.0 APIs to browse runs, saved versions and trial results in bounded pages. Use complete ledger exports when you need the full record. See the [CLI reference](cli.md) for command syntax.
 
 ## Choose the projection
 
@@ -38,11 +38,105 @@ the author's original alias names or redundant explicit-versus-suite syntax.
 | `summary` | One specified run | Comparison settings, states and aggregates without trial or generation bodies. |
 | `trial_evidence` | One specified trial; 64 KiB default, 256 KiB maximum | Explicitly selected evidence/attempt record, or `unavailable: "too-large"`. The run ID must match. |
 | `generation_page` | 20 / 100 receipts | Generator input and feedback receipts up to 64 KiB each; larger inputs are explicitly omitted. |
-| `graph`, `detail` | Complete results | Compatibility/export operations that can return the entire graph or every trial in a run. Their payloads grow with the ledger. |
+| `graph`, `detail` | Complete results | Exports the entire graph or every trial in a run. Their payloads grow with the ledger. |
 
 `history` and `trial_page` return `nextCursor` and `hasMore` alongside their records. The graph puts these fields under `page`. Pass a cursor back unchanged to the same query and ledger. A changed filter or another ledger requires a fresh first page.
 
 History orders by creation timestamp and run ID, newest first. The first page records an insertion watermark, so later inserts do not move into the remaining pages, even when their timestamps are older. Version pages use the same insertion-membership rule, ordered by retained insertion sequence. Each call reads one SQLite snapshot. Execution state can still change between pages: the cursor does not retain a database transaction across requests. Refresh active-run queries as recovery progresses.
+
+## Inspect Evaluation activity
+
+The `optpilot.evaluation_queries` API separates calls, backend
+executions and measurements. Discover `evaluation.activity.page` and
+`evaluation.activity.detail` through `definition_capabilities()` before using
+these operations. Each operation requires a saved Evaluation version and a run
+belonging to that version; it validates both in one read-only SQLite snapshot.
+
+```python
+from optpilot.evaluation_queries import (
+    evaluation_activity_page, evaluation_activity_detail,
+)
+
+page = evaluation_activity_page(
+    store, evaluation_version, evaluation_run_id, kind="call", limit=10,
+)
+detail = evaluation_activity_detail(
+    store, evaluation_version, evaluation_run_id,
+    kind="call", identity=call_id, max_bytes=65536,
+)
+```
+
+`kind` is `call`, `execution` or `measurement`. Available pages contain
+`page.items`, `limit`, `has_more` and `next_cursor`; the Core page limit defaults
+to 10 and is capped at 100. Desktop caps pages at 10. String metadata exceeding
+4096 UTF-8 bytes becomes null with its field name in `metadata_unavailable`;
+identifiers are never shortened. A large saved state may therefore have no
+status in its metadata even when a separately requested detail fits its budget.
+Missing status does not imply success or failure.
+
+Call and measurement pages freeze insertion membership with a cursor watermark.
+Execution ownership is derived from all saved record links and the cause
+request, including indirect and shared ownership. Its cursor also binds the
+bounded ownership graph; changes to that graph invalidate the cursor and require
+a fresh first page. Record states can change between reads. Each execution
+query is limited to 4096 graph nodes, 8192 links, 4 MiB of graph identity/link
+data, 65536 traversal steps and depth 128. Exceeding a graph or scope budget
+returns `query_too_large`, never an incomplete page.
+
+Details include saved state/result, measurement boundaries and associated IDs.
+They exclude blob inputs, Backend bindings and credentials and never inspect
+or start a provider. `detail_json` preserves the stored JSON number text across
+application bridges. The default final UTF-8 budget, including wrapper keys,
+is 64 KiB; Core permits at most 256 KiB, while Desktop uses 64 KiB. A detail
+exceeding the budget returns `too_large` with metadata. A shared execution
+returns `scope_limited` with metadata because its raw payload cannot be assumed
+to belong exclusively to the selected run. A graph that exceeds its budget
+returns `query_too_large` without unverified metadata. None of these statuses
+is an empty successful detail.
+
+### Read a large measurement in pages
+
+Desktop requests interval pages when Core advertises
+`evaluation.activity.measurement.page`. Python callers can opt in for a
+measurement by setting `page_execution_uses=True`. A small detail still returns
+`available` and the complete `detail_json`. For larger measurements, read the
+summary and one ordered slice of `execution_use` at a time.
+
+```python
+cursor = None
+while True:
+    detail = evaluation_activity_detail(
+        store, evaluation_version, evaluation_run_id,
+        kind="measurement", identity=measurement_id,
+        page_execution_uses=True, cursor=cursor,
+    )
+    if detail["status"] == "available":
+        print(detail["detail_json"])
+        break
+    if detail["status"] != "paged":
+        raise RuntimeError(detail["status"])
+    if cursor is None:
+        print(detail["summary_json"])
+    print(detail["first_use"], detail["use_count"], detail["uses_json"])
+    cursor = detail["next_cursor"]
+    if cursor is None:
+        break
+```
+
+`summary_json` omits `execution_use`. Each `uses_json` array contains at most
+100 intervals and shares the UTF-8 budget with the summary. Both fields retain
+the stored number text. `first_use` starts at 1. The first page fixes
+`total_uses` for that traversal, so later appends appear on a fresh traversal.
+An open interval may acquire an end between reads. Keep the same store,
+version, run, measurement and byte budget when passing a cursor.
+
+If the summary and the next complete interval cannot fit together, the query
+returns `too_large`. For ledger versions before 19, the saved inline interval
+array must also fit within 256 KiB. The query does not migrate the ledger.
+
+These are local author inspection APIs. They do not grant a Candidate access
+to another actor's data and do not replace runtime authorization or complete
+evidence export.
 
 ## Understand an incomplete graph
 
@@ -82,7 +176,7 @@ Means, minima and maxima are still computed from compact trial rows. A small exa
 
 ## Reproduce the measurements
 
-From the development checkout:
+Run the benchmark from the Core source checkout.
 
 ```sh
 uv run python scripts/benchmark_queries.py \

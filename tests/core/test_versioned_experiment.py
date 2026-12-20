@@ -106,6 +106,43 @@ class VersionedStudiesTest(unittest.TestCase):
         self.assertEqual(graph["runs"][0]["summary"]["aggregates"], result["aggregates"])
         self.assertEqual(graph["runs"][0]["summary"]["states"]["succeeded"], 30)
 
+    def test_trial_chart_data_and_metric_labels_survive_freezing(self):
+        self.fixture()
+        metric = self.data["tasks"][0]["metrics"][0]
+        display = {"label": "Waiting time", "unit": "min", "description": "Time spent waiting."}
+        metric.update(display)
+        self.write_manifest()
+        chart_data = {
+            "format": "optpilot.chart-data.v1",
+            "charts": [{
+                "id": "waiting",
+                "kind": "line",
+                "title": "Waiting over time",
+                "xLabel": "Elapsed time (min)",
+                "yLabel": "Waiting jobs",
+                "series": [{"label": "Queue", "points": [[0, 0], [15, 3]]}],
+            }],
+        }
+        (self.root / "grade.py").write_text(
+            "def grade(candidate, context):\n"
+            "    return {'metrics': {'score': 0, 'secret': 5},\n"
+            f"            'evidence': {{'optpilotCharts': {chart_data!r}, 'rawLog': 'x' * 70000}}}}\n"
+        )
+        plan = self.select()
+        self.manifest.unlink()
+        result = experiment.execute(self.store, plan["id"], "charted")
+        self.assertEqual(result["state"], "succeeded", result.get("error"))
+        trial = experiment.trial_page(self.store, "charted")["trials"][0]
+        self.assertEqual(trial["metrics"]["score"], 0)
+        self.assertNotIn("evidence", trial)
+        self.assertEqual(experiment.trial_evidence(self.store, "charted", trial["id"])["unavailable"], "too-large")
+        self.assertEqual(experiment.trial_charts(self.store, "charted", trial["id"]),
+                         {"runId": "charted", "trialId": trial["id"], "chartData": chart_data})
+        task = next(version for version in experiment.graph_page(self.store)["versions"] if version["kind"] == "task")
+        self.assertEqual(task["id"], trial["taskVersionId"])
+        self.assertEqual(task["metricDisplay"], {"score": display})
+        self.assertEqual(task["metricDirections"]["score"], "minimize")
+
     def test_version_file_rejects_unsaved_and_other_artifacts_files(self):
         self.fixture()
         self.data["candidates"][0]["files"] = ["notes.txt"]
@@ -133,7 +170,7 @@ class VersionedStudiesTest(unittest.TestCase):
             "unicode.txt": "方案版本\n".encode("utf-8"),
             "windows.txt": b"line one\r\nline two\r\n",
             "invalid.bin": b"\xff\xfe",
-            "nul.bin": b"valid utf-8\0binary",
+            "embedded-nul.bin": b"valid utf-8\0binary",
             "limit.txt": b"a" * (512 * 1024),
             "large.txt": "é".encode("utf-8") * (256 * 1024 + 1),
         }
@@ -150,7 +187,7 @@ class VersionedStudiesTest(unittest.TestCase):
                 self.assertEqual({key: preview[key] for key in ("path", "size", "sha256")}, metadata[path])
                 self.assertEqual(preview["size"], len(data))
                 self.assertEqual(preview["sha256"], hashlib.sha256(data).hexdigest())
-                if path in ("invalid.bin", "nul.bin", "large.txt"):
+                if path in ("invalid.bin", "embedded-nul.bin", "large.txt"):
                     self.assertNotIn("content", preview)
                     self.assertEqual(preview["unavailable"], "too-large" if path == "large.txt" else "binary")
                 else:

@@ -1,6 +1,6 @@
 # Portable experiments and replay
 
-The commands on this page are in the development checkout, not published Core 0.2.0. Prefix them with `uv run` when working from source.
+These commands use Core 0.3.0. In a source checkout, prefix them with `uv run`.
 
 A **comparison report** is a shareable summary. A **portable experiment bundle** includes the exact frozen source, private instance inputs and raw recorded evidence needed to inspect a terminal run and repeat supported native experiments without the original project folder. It does not contain a Python interpreter, installed packages, global resource leases or credentials.
 
@@ -46,7 +46,7 @@ The restore response includes the original `reviewId`. After reviewing the code 
 optpilot experiment run --review REVIEW_ID --store ./restored-records
 ```
 
-Omitting `--run-id` gives the execution a new identity and preserves the original result. The installed offline document-search demo can be replayed this way after deleting its original project directory. No source checkout or service account is required once Core is installed.
+Omitting `--run-id` gives the execution a new identity and preserves the original result. For a self-contained manifest-based example, use the [factory dispatch study](case-study-asteria.md) and prepare its locked Python dependencies before replay.
 
 ## Dependencies and limitations
 

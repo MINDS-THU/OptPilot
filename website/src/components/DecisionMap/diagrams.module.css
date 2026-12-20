@@ -1,0 +1,35 @@
+.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  --rule: color-mix(in srgb, var(--writing) 35%, var(--line));
+}
+
+.diagram text {
+  font-family: var(--ifm-font-family-base);
+  font-size: 16px;
+  font-weight: 450;
+  fill: var(--heading);
+}
+
+.diagram .title { font-size: 19px; font-weight: 650; }
+.diagram .label { font-size: 17px; font-weight: 610; }
+.diagram .link { font-size: 15px; fill: var(--accent); font-weight: 540; }
+.diagram .detail { fill: var(--writing); }
+.diagram .control { stroke: var(--connector); fill: none; stroke-width: 1.35; }
+.diagram .hairline { stroke: var(--rule); fill: none; stroke-width: .95; }
+.diagram .process { font-size: 15px; font-family: var(--ifm-font-family-monospace); font-weight: 650; }
+
+:global(html[lang='en']) .diagram .title { font-size: 18px; }
+:global(html[lang='en']) .diagram .label { font-size: 15.5px; }
+:global(html[lang='en']) .diagram .detail { font-size: 14.8px; }
+:global(html[lang='en']) .diagram .link { font-size: 14.5px; }
+
+:global(html[lang='en']) .discovery .detail { font-size: 13.6px; }
+:global(html[lang='en']) .discovery .link { font-size: 14px; }
+
+:global(html[lang='zh-CN']) .feedback text {
+  writing-mode: vertical-rl;
+  transform: rotate(90deg);
+  letter-spacing: .25em;
+}

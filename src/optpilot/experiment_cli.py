@@ -187,6 +187,6 @@ def dispatch(args):
         result = experiment.cancel(store, args.run_id)
     else:
         result = experiment.detail(store, args.run_id)
-    print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+    print(json.dumps(result, indent=2, allow_nan=False))
     return int(action == "run" and result["state"] != "succeeded")
 

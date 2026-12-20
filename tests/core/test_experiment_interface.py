@@ -1,5 +1,6 @@
 """Versioned graphical sessions use only public, frozen inputs."""
 
+from importlib.resources import files
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,6 +8,43 @@ import unittest
 
 from optpilot import experiment
 from optpilot._experiment_interface import launch_options, prepare_launch, save_preset
+
+
+class StandaloneEnvironmentTest(unittest.TestCase):
+    def test_agent_guides_require_definition_pair_and_explicit_goal(self):
+        root = files("optpilot").joinpath("authoring")
+        for path in ("contract.json", "optpilot-evaluation/SKILL.md"):
+            guide = root.joinpath(path).read_text(encoding="utf-8")
+            for phrase in ("definition-v1", "EnvironmentInterface", "simcraft register", "definition graph",
+                           "optimization or comparison"):
+                self.assertIn(phrase, guide)
+            self.assertNotIn("optpilot.experiment.yaml", guide)
+
+    def test_legacy_viewer_fixture_without_tasks_or_runs(self):
+        example = "environments:\n  - id: scene\n    files: [model.py, workbench.json, view/index.html, view/main.js]\n"
+        with TemporaryDirectory() as directory:
+            source = Path(directory)
+            store = source / ".optpilot" / "experiments"
+            manifest = source / "optpilot.experiment.yaml"
+            manifest.write_text(example, encoding="utf-8")
+            assets = {
+                "model.py": "raise RuntimeError('Saving must not run the model')\n",
+                "workbench.json": json.dumps({"name": "Scene", "view": "view/index.html"}),
+                "view/index.html": '<script src="main.js"></script>',
+                "view/main.js": 'document.title = "Scene";',
+            }
+            (source / "view").mkdir()
+            for path, content in assets.items():
+                (source / path).write_text(content, encoding="utf-8")
+
+            experiment.validate_manifest(manifest)
+            saved = experiment.save(source, store, "scene")
+            graph = experiment.graph(store)
+            self.assertEqual(graph["versions"], [saved])
+            self.assertEqual(saved["kind"], "environment")
+            self.assertEqual(graph["runs"], [])
+            frozen = experiment.version(store, saved["id"])
+            self.assertEqual({item["path"] for item in frozen["files"]}, set(assets))
 
 
 class ExperimentInterfaceTest(unittest.TestCase):

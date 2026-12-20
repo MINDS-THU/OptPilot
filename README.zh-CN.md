@@ -1,75 +1,57 @@
-# OptPilot
+# <img src="https://raw.githubusercontent.com/MINDS-THU/OptPilot/main/website/static/img/optpilot-mark.png" alt="" width="36" height="36" align="absmiddle"> OptPilot
 
-**在相同条件下比较候选方案，并沿着每个分数找到产生它的具体试验。**
+**优化复杂系统中的决策。**
 
 [![Core CI](https://github.com/MINDS-THU/OptPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/MINDS-THU/OptPilot/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/optpilot)](https://pypi.org/project/optpilot/)
-[![Core license: Apache-2.0](https://img.shields.io/badge/Core_license-Apache--2.0-blue.svg)](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE)
+[![Core license: Apache-2.0](https://img.shields.io/badge/Core_license-Apache--2.0-blue.svg)](LICENSE)
 
-[English](https://github.com/MINDS-THU/OptPilot/blob/main/README.md) · 简体中文
+[English](README.md) · 简体中文
 
-[项目网站](https://minds-thu.github.io/OptPilot/zh-CN/) · [技术文档（英文）](https://minds-thu.github.io/OptPilot/reference/) · [下载桌面客户端](https://github.com/MINDS-THU/OptPilot/releases/latest) · [路线图](https://github.com/MINDS-THU/OptPilot/blob/main/ROADMAP.md)
+[项目网站](https://minds-thu.github.io/OptPilot/zh-CN/) · [技术文档（英文）](https://minds-thu.github.io/OptPilot/reference/) · [下载桌面客户端](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo/) · [路线图](ROADMAP.md)
 
-OptPilot Core 是用于迭代优化的 Python 库和命令行工具。你可以定义候选方案、评测案例和指标，在运行前保存它们的确切版本，运行后检查测量值、失败记录和证据。它可以比较程序、策略或参数设置，也可以评测 AI 助手提出的方案。
+OptPilot 帮助团队和智能体定义并评测系统设计、运行调度和执行控制中的决策。项目可以明确方案能改什么、系统会提供哪些信息、结果如何测量。保存的评测会把结果关联到运行时使用的版本。
 
-[![OptPilot 桌面客户端的项目工作区和评测结果](https://raw.githubusercontent.com/MINDS-THU/OptPilot/main/website/static/media/optpilot-desktop-demo-poster.webp)](https://minds-thu.github.io/OptPilot/zh-CN/)
+同一套定义可以用来描述智能体的工具流程、网络调度或物理系统仿真。具体环境和评测条件由项目提供。
 
-*点击图片，在网站观看带字幕的桌面客户端演示。Desktop 与开源 Core 分开发行。*
+## 运行智能体工具流程案例
 
-## 运行第一个实验
-
-开发分支包含离线文档检索示例：两个排序算法、六篇文章、五个带标签的问题。需要 Python 3.10+、Git 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)。不需要模型账号、API 密钥或 Docker；首次安装依赖需要联网。
+示例比较工具流程、请求准入和重试策略。工具在合成用量数据上执行真实的 SQLite 查询，各方案处理同一组固定请求。试验无需模型账号或远程服务，每次运行使用新的输出目录。
 
 ```sh
 git clone https://github.com/MINDS-THU/OptPilot.git
 cd OptPilot
-uv sync
-uv run optpilot demo ./my-first-experiment
+uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 ```
 
-**版本说明：** `init`、`demo` 和新的首次运行指南适用于开发分支，当前已发布的 Core **0.2.0** 尚不包含这些命令。使用该发行版时，请按[手动比较流程（英文）](https://github.com/MINDS-THU/OptPilot/blob/main/docs/getting-started.md#manual-workflow-for-core-020)操作。
+打开 `report.html` 查看结果。[技术指南（英文）](https://minds-thu.github.io/OptPilot/reference/agent-tool-workflow/)介绍如何核对请求记录以及评测用过的版本。
 
-该命令创建可编辑的项目，审阅输入版本并执行 10 次试验。摘要结果为：
+## 仿真场景
 
-| 候选方案 | 有效评分试验 | 平均倒数排名 |
-| --- | ---: | ---: |
-| 词频排序 | 5 / 5 | 0.7667 |
-| BM25 | 5 / 5 | 1.0000 |
+[三个示例项目](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0)均提供中英文项目包。在客户端中打开这些项目需要官网演示使用的 Desktop 0.3.0。旧版 Desktop 0.2.0 只内置旧版 Asteria 工厂，无法导入这些项目包。
 
-修改项目中的排序程序后，再次运行同一命令即可保留一轮新的比较。版本和试验证据保存在 `my-first-experiment/.optpilot/experiments`。这五个问题用于演示评测流程，不能据此断言一般场景下的检索质量。[中文上手指南](https://minds-thu.github.io/OptPilot/zh-CN/docs/start)
+| 晶圆厂 | 自动化学实验室 | 三层机加装配厂 |
+| :---: | :---: | :---: |
+| [![晶圆厂的光刻设备](website/static/media/scenes/wafer-fab.webp)](website/static/media/scenes/wafer-fab.webp) | [![自动化学实验室的机器人和仪器](website/static/media/scenes/automated-lab.webp)](website/static/media/scenes/automated-lab.webp) | [![三层机加装配厂剖视图](website/static/media/scenes/asteria-factory.webp)](website/static/media/scenes/asteria-factory.webp) |
+
+[浏览示例项目](https://minds-thu.github.io/OptPilot/zh-CN/docs/scenes/)
 
 ## 选择 Core 或 Desktop
 
 | | Core | Desktop |
 | --- | --- | --- |
 | 适用场景 | 脚本、自定义评测程序、可复现的实验及集成 | 在本地工作区中管理项目文件、助手对话和评测结果 |
-| 获取方式 | [PyPI](https://pypi.org/project/optpilot/) 或本仓库源码 | [下载安装包](https://github.com/MINDS-THU/OptPilot/releases/latest) |
-| 平台 | Python 3.10+；部分执行器有额外要求 | macOS Apple 芯片、Windows x64、Linux x64 |
-| 源码与许可 | 公开源码；[Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) | 闭源客户端，在私有仓库中开发；Core 的 Apache 许可不适用于 Desktop |
+| 获取方式 | [PyPI](https://pypi.org/project/optpilot/) 或本仓库源码 | [下载安装包](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo/) |
+| 平台 | Python 3.10+。部分执行器有额外要求 | macOS Apple 芯片、Windows x64、Linux x64 |
+| 源码与许可 | 源码按 [Apache-2.0](LICENSE) 公开 | 源码仓库保持私有。二进制许可见下文。 |
 
-在 Python 虚拟环境中运行 `python -m pip install "optpilot==0.2.0"` 可安装已发布的 Core。源码安装和执行器要求见[安装文档（英文）](https://github.com/MINDS-THU/OptPilot/blob/main/docs/installation.md)。
+本仓库的技术文档适用于 Core 0.3.0。参见[安装说明（英文）](docs/installation.md)。[版本化定义](docs/definition-contracts.md)和[本地评测](docs/local-evaluation.md)介绍 Desktop 对应的 Core 接口。
 
-Desktop 0.2.0 自带托管 Python 环境。[下载指南](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo)说明了校验方式和签名状态。中英文切换仍在开发中，0.2.0 安装包不包含此功能。安装包中的组件许可声明仅适用于对应组件，不授予 Desktop 源码的许可。
+随附 `LICENSE-DESKTOP.txt` 的 Desktop 0.3.0 客户端中，OptPilot 自有代码的二进制文件使用 [Apache 2.0 许可](https://www.apache.org/licenses/LICENSE-2.0)。第三方组件和参考资料适用各自的条款。
 
-## 可以检查哪些内容
+## 技术参考与贡献
 
-- **比较所用的输入：** 候选方案、案例、评测程序和环境的确切版本，以及指标和重复次数。
-- **每次试验的结果：** 输入、指标、失败原因和证据。测得零分与缺失评分分别记录。
-- **下一轮迭代：** 运行修改后的方案、恢复中断的运行，或让生成器在预算内提出方案。
-- **执行过程：** 在本机或 SSH 工作节点运行可信 Python 评测程序，通过 Harbor 执行基于 Docker 的评测，记录人工测量，或按明确的版本对应关系导入外部结果。
-
-OptPilot 保留实验产生的证据。案例是否有代表性、指标是否合理、运行隔离是否充分，仍需在实验设计中考虑。[实验模型（英文）](https://github.com/MINDS-THU/OptPilot/blob/main/docs/concepts.md) · [选择执行器（英文）](https://github.com/MINDS-THU/OptPilot/blob/main/docs/capabilities.md)
-
-## 示例与贡献
-
-- [文档检索（英文）](https://github.com/MINDS-THU/OptPilot/blob/main/docs/getting-started.md)：从一条排序结果解释评分。
-- [工厂调度](https://github.com/MINDS-THU/OptPilot/tree/main/catalog/asteria_factory/)：在相同随机种子下比较三种调度规则。
-- [共享仪器（英文）](https://github.com/MINDS-THU/OptPilot/blob/main/docs/resource-tutorial.md)：使用模拟色度计协调多次试验。
-- [诊断与报告（英文）](https://github.com/MINDS-THU/OptPilot/blob/main/docs/diagnostics-and-reports.md)：在开发分支中检查本地环境，并导出已记录的比较。
-- [有记录的评测案例（英文）](https://github.com/MINDS-THU/OptPilot/blob/main/docs/case-study-document-search.md)：检查检索结果和[工厂调度比较](https://github.com/MINDS-THU/OptPilot/blob/main/docs/case-study-asteria.md)，包括确切版本、覆盖范围和结论限制。
-- [可选 Optuna 集成（英文）](https://github.com/MINDS-THU/OptPilot/blob/main/docs/optuna.md)：调整合成库存模型的策略参数，并用独立留出案例评测选中的冻结版本。
-- [贡献指南](https://github.com/MINDS-THU/OptPilot/blob/main/CONTRIBUTING.md)：开发环境、改动范围和验证方法。
-- [适合首次贡献的具体任务（英文）](https://github.com/MINDS-THU/OptPilot/blob/main/docs/contributor-starter-tasks.md)：包含复现方法和验收标准。
-- [获取帮助](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md)、[安全问题报告](https://github.com/MINDS-THU/OptPilot/blob/main/SECURITY.md)、[社区行为准则](https://github.com/MINDS-THU/OptPilot/blob/main/CODE_OF_CONDUCT.md)及[更新记录](https://github.com/MINDS-THU/OptPilot/blob/main/CHANGELOG.md)。
-
-欢迎提交问题复现、改进示例和翻译，也欢迎分享实际评测流程。[路线图](https://github.com/MINDS-THU/OptPilot/blob/main/ROADMAP.md)列出了当前优先事项，但不代表发布时间承诺。中文和英文问题报告均可。
+- [定义契约](docs/definition-contracts.md)介绍环境、任务、方案和评测之间的关系。
+- [执行器能力](docs/capabilities.md)列出不同评测方式的运行环境和要求。
+- [结果与证据](docs/evidence.md)介绍如何从已保存的得分找到对应的测量。
+- [贡献指南](CONTRIBUTING.md)涵盖开发及验证步骤。另见[获取帮助](SUPPORT.md)、[安全问题报告](SECURITY.md)和[更新记录](CHANGELOG.md)。

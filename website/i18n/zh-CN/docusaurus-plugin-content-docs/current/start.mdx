@@ -1,54 +1,145 @@
 ---
-title: 运行第一个实验
-description: 选择 Desktop 或 Core，运行一次本地比较并检查证据，无需模型账号。
+title: 快速上手 OptPilot
+description: 用 Python 复现晶圆厂派车实验，或在 Desktop 打开同一任务，对照两次回放，再请智能体试一条新规则。
+hide_title: true
+hide_table_of_contents: true
 ---
 
-从一组能解释清楚的比较开始。文档检索示例使用两个排序算法，对六篇文章和五个带标签的问题进行评测。不需要模型账号、API 密钥或 Docker。
+import GettingStarted, {Command, Path, Results, TrialLink} from '@site/src/components/GettingStarted';
+import {LegacyDesktop} from '@site/src/components/DesktopDownload';
+import FullSource from '@site/src/components/CoreExample/Source';
 
-## Core：运行离线示例
+<GettingStarted>
 
-以下命令适用于**开发分支**。当前发布的 Core 0.2.0 尚不包含 `init` 或 `demo`。
+<Path name="core">
 
-安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)、Git 和 Python 3.10+，然后运行：
+## 安装 Core {/* #install-core */}
 
-```sh
-git clone https://github.com/MINDS-THU/OptPilot.git
-cd OptPilot
-uv sync
-uv run optpilot demo ./my-first-experiment
+下载 [Core 0.3.0 源码压缩包](https://github.com/MINDS-THU/OptPilot/archive/3bb58855b9af899599775ab1b075bda39dcf607e.zip)，再从[示例项目发布页](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0)下载中文版晶圆厂项目包 `wafer_fab-zh-CN-0.3.0.optpilot`。本例使用的脚本随源码提供，PyPI 安装包不含这些脚本。
+
+如果只想查看结果，可以直接下载 <TrialLink />，[对照两条派车规则](#compare-results)，无需安装软件。
+
+在 macOS 或 Linux 上安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，解压 0.3.0 源码包，用终端进入包含 `catalog/wafer_fab/` 的目录。运行下列命令，准备 Python 3.11 环境，确认 Core 版本号为 `0.3.0`。
+
+<Command name="setup" />
+
+## 准备晶圆厂项目 {/* #open-project */}
+
+仿真模型和生产计划都在项目包里。本地试算无需安装 Desktop 或 Docker。如果已经[通过 Desktop 项目库导入](#desktop-import)，可跳过解压，按下方说明指定项目目录。
+
+把来源可信、未经修改的 `.optpilot` 项目包放在源码根目录，解压到新文件夹 `wafer-fab`。后续命令会执行项目里的 Python 代码，请在同一个终端里运行，以便沿用 `FAB` 指定的路径。
+
+<Command name="unpack" />
+
+<details>
+<summary>已经在 Desktop 里导入过项目？</summary>
+
+把鼠标移到项目标签上，找到包含 `study-index.json` 和 `experiment.py` 的项目文件夹，把下方路径换成它的完整路径。
+
+<Command name="folder" />
+
+</details>
+
+## 注册两条派车规则 {/* #register-study */}
+
+[仿真模型](./scenes/index.mdx#fab-model)全程使用 20 辆天车。两条规则沿用同一份投料计划，片盒暂存时都选沿轨道最近且有空位的缓存站。多辆天车空闲时，一条规则派空闲最久的车，另一条派预计最早到达取货点的车。每次注册请使用新的实验目录。
+
+<Command name="register" />
+
+在关系图里核对 **8 个版本**。两种方案共用环境接口、环境、任务和任务实例，分别登记一个候选方案和一项评测。到这一步，Core 已经保存了实验计划。[运行仿真](#run-a-local-comparison)后才能得到测量结果。
+
+<details>
+<summary>用首页的 first_steps.py 单独查看环境接口</summary>
+
+脚本把接口存入 `demo-store`，打印版本标识（下方仅显示前缀）、操作和事件。最后两行显示派车操作 `assign_oht` 的调用方式和必填字段。
+
+<Command name="inspect" />
+
+```text
+v-81dde398…
+['assign_oht', 'dispatch', 'pair_furnace', 'select_stocker']
+['finished']
+on_request
+['choice']
 ```
 
-安装依赖需要联网，实验本身在本地运行。该命令会创建可编辑的项目，审阅输入版本并执行 10 次试验。
+控制程序必须等到模型发出请求（`on_request`），再从本次可用的天车中选一辆。若选中 V09，就提交 `{"choice": "V09"}`。
 
-| 候选方案 | 有效评分试验 | 平均倒数排名 |
-| --- | ---: | ---: |
-| 词频排序 | 5 / 5 | 0.7667 |
-| BM25 | 5 / 5 | 1.0000 |
+</details>
 
-摘要会给出运行 ID 和查看证据的命令。对于问题 *how can I change files without changing the original?*，词频排序将目标文章排在第三位，BM25 将它排在第一位。每次试验都会保留这项差异的证据。
+<FullSource />
 
-修改 `my-first-experiment` 中的排序程序后，再次执行相同命令。此前的比较保留在该目录下的 `.optpilot/experiments` 中。这五个问题用于说明工作流程，不能作为一般检索质量的基准。
+## 在本地运行对比实验 {/* #run-a-local-comparison */}
 
-使用已发布的 0.2.0 CLI 时，请参照[手动运行指南（英文）](https://minds-thu.github.io/OptPilot/reference/getting-started/#manual-workflow-for-core-020)。[技术指南（英文）](https://minds-thu.github.io/OptPilot/reference/getting-started/)分别解释了审阅和执行步骤。
+让项目里的仿真脚本读取刚才在 `fresh-study` 中注册的版本。重复运行时，请换一个输出文件名。
 
-## Desktop：查看内置工厂示例
+<Command name="run" />
 
-1. 按操作系统[下载并安装桌面客户端](./demo/index.mdx)。
-2. 首次启动时，内置的 Asteria 工厂项目会自动打开。需要再次打开时，从项目选择器中选择示例项目选项。
-3. 查看已保存的比较，再打开单次试验，沿着指标查看证据。该示例在模拟工厂中比较调度策略，项目文件和记录的结果可作为探索的起点。
-4. 需要测试改动时，运行一轮新的比较；需要协助编辑或分析项目时，再连接助手。
+结果写入 `fab-results.json`，其中 `formal_evaluation: false` 表示这是一次本地试算。Desktop 中不会新增报告或回放。[交互式评测教程](./interactive-evaluation.mdx)用另一个排队模型演示正式评测怎样生成报告。
 
-Desktop 0.2.0 自带托管 Python 和 Asteria 所需依赖。查看示例和运行仿真不需要模型账号。配置助手可能需要服务商凭据，并产生相应费用。
+## 核对两项结果 {/* #compare-results */}
 
-Desktop 0.2.0 的界面为中文。中英文切换功能仍在开发中，将随之后的安装包提供。网站的语言选择器仅切换网站指南，两者相互独立。
+打开 `fab-results.json` 或下载的 <TrialLink />，在 `runs` 里找到 `oldest` 和 `nearest`，确认各项约束的 `met` 都为 `true`。用 `score.shift_completed` 对比 12 小时班产量，再将 `score.last_s` 从开班起算的秒数换算成时、分、秒。
 
-## 遇到问题时
+<Results />
 
-- **找不到 `demo` 命令：** 在开发分支根目录使用 `uv run`，或按 0.2.0 手动流程操作。
-- **`init` 提示目录非空：** 选择新的空目录。重复运行已有示例时使用 `demo`。
-- **系统阻止打开安装包：** 校验下载文件，阅读[平台签名说明](./demo/index.mdx)，不要全局关闭系统保护。
-- **试验失败或缺少评分：** 比较均值前，先检查试验错误及有效试验数量。
+**为什么两条规则的班产量都是 95 批？** 前 12 小时共派车 3,681 次，只有开班时的 19 次有多辆空车可选。当时所有空车的空闲时长都为零，两条规则都按预计到达时间选车。
 
-更多帮助：[故障排查（英文）](https://minds-thu.github.io/OptPilot/reference/troubleshooting/) · [支持说明](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md) · [提交问题](https://github.com/MINDS-THU/OptPilot/issues)
+把完整项目的 `experiments/replays/` 中两份决策日志按顺序对齐，前 627 次派车和选站决策完全相同。第 628 次是开班约 20 小时 37 分后转运 L0058，`oldest` 选 V08，`nearest` 选 V09。这次分歧已经不可能影响交班时的计数。
 
-Core 源码以 Apache-2.0 许可公开。Desktop 源码在私有仓库中开发，不适用 Core 的源码许可。
+<details>
+<summary>从原始记录中找出第一次选车分歧</summary>
+
+在同一个终端执行下方命令，确保 `FAB` 指向 0.3.0 完整项目。脚本读取项目自带的决策日志和搬运轨迹。轨迹还记录了只有一辆车可派的情况。本地试算生成的 `fab-results.json` 只提供汇总数据。
+
+<Command name="decisions" />
+
+前两行分别列出每条规则在班内的派车总次数和有多辆车可选的次数。最后一行依次列出首次分歧的决策序号、开班后经过的秒数、批号和两条规则各自选择的车号。
+
+</details>
+
+要比较班内表现，可以另建任务实例，调整车队规模或投料节奏，先确认统计窗口内出现了不同选择。每个实例都要让两条规则在相同条件下运行。
+
+</Path>
+
+<Path name="desktop">
+
+## 安装 Desktop {/* #desktop-install */}
+
+本教程需要 **Desktop 0.3.0** 和[晶圆厂项目包](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0)。 [查看客户端下载页](./demo/index.mdx#projects)。
+
+<LegacyDesktop>
+
+当前可下载的 Desktop 0.2.0 无法导入晶圆厂项目包。在 Desktop 0.3.0 发布前，可以先[观看实录](/#walkthrough)，再用[试算数据](#desktop-results)核对结果。
+
+</LegacyDesktop>
+
+## 导入一份晶圆厂项目 {/* #desktop-import */}
+
+1. 打开**首页 → 项目库**，将示例语言选为中文，在**晶圆厂**项目下点击**下载**或**从缓存导入**。如果已有可信的完整 `.optpilot` 文件，也可以从**首页 → 导入项目包**打开。
+2. 核对文件清单，点击**选择文件夹并导入…**，选择存放项目副本的父目录。
+3. 在**项目结构 → 关系图**里搜索**提高天车检修期间的班产量**。完整项目里还有其他任务，这次只看这一个。
+
+## 对照报告与三维回放 {/* #desktop-results */}
+
+分别双击**检修期间按空闲时长派车**和**检修期间按预计到达时间派车**对应的评测。查看两份报告里的班产量和从开班到末批出站的时间。
+
+<Results />
+
+点击**三维回放**，跟着一盒晶圆看它如何在机台之间转运。想并排看两次运行，打开**选择和对比**，选中第一条测量，点击**添加对照**，选中另一条测量，再点**三维对比**。
+
+实录使用了只保留检修任务的项目副本。视频里的本地试算数据可以从 <TrialLink /> 下载。查看已有回放请使用完整项目包。
+
+## 请智能体试一条新规则（可选） {/* #desktop-agent */}
+
+在**智能体 → 安装与连接**中[配置编程智能体](./demo/index.mdx#agent-setup)，回到项目里点击**新建会话**。可以从刚才的发现接着问。
+
+> 按预计到达时间派车，最后一批确实更早出站了。如果有几辆车到达时间差不多，能不能优先照顾空闲更久的车？请在项目副本里保留原来两条规则，再加一条。先找出比最快的车晚到不超过 5 秒的所有车，再从中选空闲最久的。把新方案和对应的评测登记到项目里，告诉我你准备沿用哪些实验条件，等我确认后再跑。
+
+在关系图里双击新评测，在**评测配置**里核对环境和任务实例。点开关联的候选方案，选择**文件与代码**查看派车规则。打开[实录](/#walkthrough)，选择 **2:12 查看节点**，就能看到 `policies.py` 如何按 5 秒的时间差筛选天车。
+
+确认评测流程与之前一致后，请智能体做一次本地试算，单独保存结果。实录中第三条规则也完成了 95 批，末批比预计最早到达方案晚了约 2 分 25 秒。可以下载 <TrialLink third /> 对照。
+
+</Path>
+
+</GettingStarted>

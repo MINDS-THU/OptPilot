@@ -1,0 +1,125 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.500
+Find the wafer fab in the environment atlas.
+
+2
+00:00:05.500 --> 00:00:11.000
+Four vehicles will be offline next shift. How should we dispatch the rest?
+
+3
+00:00:11.000 --> 00:00:17.000
+The project library already has a Wafer Fab project.
+
+4
+00:00:17.000 --> 00:00:23.000
+Open the task to see how it measures output during maintenance.
+
+5
+00:00:23.000 --> 00:00:31.000
+Each dispatch rule has its own evaluation. Both use the same task instance.
+
+6
+00:00:31.000 --> 00:00:39.000
+Ask Codex to read the project and explain how the two rules differ.
+
+7
+00:00:39.000 --> 00:00:45.000
+One rule picks the longest-idle vehicle. The other picks the earliest predicted arrival.
+
+8
+00:00:45.000 --> 00:00:51.000
+Test both rules with the same 20 vehicles and the same lot release schedule.
+
+9
+00:00:51.000 --> 00:00:57.500
+Compare output after 12 hours and the time the last lot leaves the fab.
+
+10
+00:00:57.500 --> 00:01:01.500
+Both rules finish 95 lots by the end of the shift.
+
+11
+00:01:01.500 --> 00:01:06.000
+With earliest predicted arrival, the last lot leaves about 55 minutes sooner.
+
+12
+00:01:06.000 --> 00:01:14.000
+Does that mean 55 minutes less waiting for vehicles? Ask Codex to check the model.
+
+13
+00:01:14.000 --> 00:01:20.000
+Across 24 scanners, total time waiting for vehicle assignment fell by about 28 minutes.
+
+14
+00:01:20.000 --> 00:01:25.000
+Start a new Codex session in a project copy that includes the trial results.
+
+15
+00:01:25.000 --> 00:01:32.000
+Take vehicles within 5 seconds of the earliest arrival and pick the longest idle.
+
+16
+00:01:32.000 --> 00:01:37.500
+Codex saves the new rule. A third candidate appears in the graph.
+
+17
+00:01:37.500 --> 00:01:43.000
+The new candidate belongs to the same task and has no evaluation yet.
+
+18
+00:01:43.000 --> 00:01:52.000
+Ask Codex to set up an evaluation with the same fleet, release schedule and scoring.
+
+19
+00:01:52.000 --> 00:02:00.800
+The new evaluation links to the same environment and task instance.
+
+20
+00:02:00.800 --> 00:02:05.000
+The new rule also finishes 95 lots by the end of the shift.
+
+21
+00:02:05.000 --> 00:02:12.000
+In this trial, the last lot leaves about 2 minutes 25 seconds later than with earliest arrival.
+
+22
+00:02:12.000 --> 00:02:15.800
+Open the new evaluation to see which candidate it tests.
+
+23
+00:02:15.800 --> 00:02:20.500
+Check the versions of the candidate, environment and task instance in Evaluation setup.
+
+24
+00:02:20.500 --> 00:02:24.800
+Open the linked candidate. It handles vehicle assignment and stocker selection.
+
+25
+00:02:24.800 --> 00:02:28.700
+Under Files & code, open policies.py to inspect the dispatch rule.
+
+26
+00:02:28.700 --> 00:02:36.000
+Among vehicles within five seconds of the earliest arrival, pick the longest idle.
+
+27
+00:02:36.000 --> 00:02:40.000
+Click “Export project” at the top right of the workspace to preview the package.
+
+28
+00:02:40.000 --> 00:02:44.600
+Include project files and results, leaving out conversations and attachments.
+
+29
+00:02:44.600 --> 00:02:51.000
+Check that the file list includes five-second.json, then save the package.
+
+30
+00:02:51.000 --> 00:02:56.000
+Return to the atlas and import the saved package.
+
+31
+00:02:56.000 --> 00:03:00.000
+The reopened graph shows all three candidates and their evaluations.

@@ -1,6 +1,9 @@
 {
+  "home.ecosystem": {
+    "message": "OptPilot 在复杂系统中的作用"
+  },
   "blog.returnToIndex": {
-    "message": "返回全部工程笔记"
+    "message": "返回全部文章"
   },
   "theme.ErrorPageContent.title": {
     "message": "页面已崩溃。",
@@ -329,82 +332,721 @@
     "message": "标签",
     "description": "The title of the tag list page"
   },
-  "homepage.demo.label": {
-    "message": "OptPilot 桌面客户端演示"
+  "scene.video.watch": {
+    "message": "观看演示"
   },
-  "homepage.demo.play": {
-    "message": "观看客户端演示"
-  },
-  "homepage.demo.open": {
+  "scene.video.open": {
     "message": "打开视频文件"
   },
-  "homepage.demo.error": {
-    "message": "视频无法在此播放。"
+  "scene.fab.name": {
+    "message": "晶圆厂"
   },
-  "homepage.hero.title": {
-    "message": "新方案改进了什么？"
+  "scene.fab.alt": {
+    "message": "三维洁净厂房中的晶圆加工设备与运输路线"
   },
-  "homepage.hero.lead": {
-    "message": "OptPilot Core 是用于迭代优化的开源 Python 库和命令行工具。在相同条件下比较策略、程序或参数，再检查每个分数背后的证据。"
+  "scene.fab.note": {
+    "message": "两台机台挨得这么近，片盒为什么还要等车？"
   },
-  "homepage.hero.getStarted": {
-    "message": "运行第一个实验"
+  "scene.lab.name": {
+    "message": "自动化学实验室"
   },
-  "homepage.workflow.title": {
-    "message": "从基线方案到下一轮评测"
+  "scene.lab.alt": {
+    "message": "三维实验室中的仪器工位、机械臂和移动载具"
   },
-  "homepage.workflow.define.title": {
-    "message": "设计一次比较"
+  "scene.lab.note": {
+    "message": "九份样品怎么排，交班前能测完吗？"
   },
-  "homepage.workflow.define.description": {
-    "message": "选择评测案例和指标。运行前，OptPilot 保存每个方案、案例和评测程序的确切版本。"
+  "scene.asteria.name": {
+    "message": "三层机加装配厂"
   },
-  "homepage.workflow.run.title": {
-    "message": "检查单次试验"
+  "scene.asteria.alt": {
+    "message": "三层机加装配厂剖视图，展示加工与物流楼层"
   },
-  "homepage.workflow.run.description": {
-    "message": "沿着分数找到对应的试验，查看测量值、评测证据和错误记录。"
+  "scene.asteria.note": {
+    "message": "原料上楼，成品下楼。货梯先接哪辆车？"
   },
-  "homepage.workflow.decide.title": {
-    "message": "测试下一版方案"
+  "home.meta.title": {
+    "message": "优化复杂系统中的决策"
   },
-  "homepage.workflow.decide.description": {
-    "message": "提交修改后的方案，或让生成器在给定预算内提出新方案。"
+  "home.meta.description": {
+    "message": "用 OptPilot 为复杂系统中不同层级和环节的决策定义优化任务。清晰的接口、目标和约束帮助智能体改进方案、管理实验。"
   },
-  "homepage.meta.title": {
-    "message": "用于迭代优化的实验框架"
+  "home.hero.title": {
+    "message": "优化复杂系统中的决策"
   },
-  "homepage.meta.description": {
-    "message": "在相同条件下比较候选方案，根据单次试验的证据决定下一步如何改进。"
+  "home.hero.lead": {
+    "message": "从智能体系统到电网，系统设计、计划与调度、执行与控制中的决策相互影响。"
   },
-  "overview.title": {
-    "message": "如何设计一次对照评测"
+  "home.model.link": {
+    "message": "查阅定义规范（英文）"
   },
-  "overview.lead": {
-    "message": "方案、测试案例或评测程序的改变都可能影响分数。要衡量一次改动带来的效果，可以让两个版本使用同一组案例和同一个评测程序。"
+  "home.scenes.title": {
+    "message": "示例项目"
   },
-  "overview.design.title": {
-    "message": "定义场景和决策"
+  "home.scenes.link": {
+    "message": "查看项目详情"
   },
-  "overview.design.text": {
-    "message": "任务定义候选方案接收什么输入、返回什么结果，以及如何评测。环境可提供仿真器或共享设置。每个任务实例对应一个案例，实例集把多个案例组成一套测试。"
+  "home.start.download": {
+    "message": "下载桌面客户端"
   },
-  "overview.review.text": {
-    "message": "研究指定要运行的候选方案和案例，以及要比较的指标和重复次数。审阅研究时，OptPilot 保存这次比较所用的版本和设置。"
+  "systemModel.relation.eyebrow": {
+    "message": "核心抽象"
   },
-  "overview.compare.title": {
-    "message": "决定下一步测试什么"
+  "systemModel.relation.caption": {
+    "message": "从决策接口到实验"
   },
-  "overview.compare.text": {
-    "message": "打开一次试验，查看运行的候选方案、评分和评测程序返回的证据。阅读平均分时，先核对此次评测覆盖了多少案例，以及有哪些试验失败。"
+  "systemModel.relation.system": {
+    "message": "系统"
   },
-  "overview.generate.text": {
-    "message": "将改动保存为一个新方案。如果要让生成器自动提出方案，可以为它设置预算，并指定任务可反馈哪些指标。"
+  "systemModel.relation.interface": {
+    "message": "规定各项操作的输入和输出，以及系统报告的事件。"
   },
-  "overview.next.label": {
-    "message": "OptPilot 指南"
+  "systemModel.relation.implements": {
+    "message": "实现"
   },
-  "overview.next.start": {
-    "message": "运行一次本地比较"
+  "systemModel.relation.environment": {
+    "message": "该接口的一种具体实现。"
+  },
+  "systemModel.relation.decision": {
+    "message": "决策"
+  },
+  "systemModel.relation.task": {
+    "message": "选定可控操作，定义优化目标和约束。"
+  },
+  "systemModel.relation.forTask": {
+    "message": "引用任务版本"
+  },
+  "systemModel.relation.instance": {
+    "message": "给出一个案例的具体条件。"
+  },
+  "systemModel.relation.candidate": {
+    "message": "提供参数值或决策程序。"
+  },
+  "systemModel.relation.selects": {
+    "message": "评测关联确切版本"
+  },
+  "systemModel.relation.evaluation": {
+    "message": "组合实例、参与方案和环境，确定流程、权限及试验预算。"
+  },
+  "systemModel.relation.measurementName": {
+    "message": "已保存的测量"
+  },
+  "systemModel.relation.measurement": {
+    "message": "保留实测结果，并指向产生结果的那次运行。"
+  },
+  "systemModel.relation.usesInterface": {
+    "message": "任务引用环境接口。"
+  },
+  "home.hero.scope": {
+    "message": "用 OptPilot 定义接口明确的优化任务，在相同条件下比较不同方案。智能体可以协助你改进方案、管理实验。"
+  },
+  "systemModel.type.interface": {
+    "message": "环境接口"
+  },
+  "systemModel.type.environment": {
+    "message": "环境"
+  },
+  "systemModel.type.task": {
+    "message": "任务"
+  },
+  "systemModel.type.instance": {
+    "message": "任务实例"
+  },
+  "systemModel.type.candidate": {
+    "message": "方案"
+  },
+  "systemModel.type.evaluation": {
+    "message": "评测"
+  },
+  "home.hero.walkthrough": {
+    "message": "观看完整演示"
+  },
+  "home.walkthrough.title": {
+    "message": "和智能体一起定义任务、改进方案、管理实验"
+  },
+  "home.walkthrough.case": {
+    "message": "晶圆厂实录 · Codex"
+  },
+  "home.walkthrough.steps": {
+    "message": "实录选用晶圆厂项目中已有的「提高天车检修期间的班产量」任务。Codex 先比较两种派车规则，再编写并试算第三种。点开评测节点查看关联的候选方案和代码，最后导出项目包。"
+  },
+  "home.walkthrough.video": {
+    "message": "在 OptPilot Desktop 中和 Codex 一起试算晶圆厂派车规则，查看方案代码，再打包导出项目"
+  },
+  "home.hero.core": {
+    "message": "试用 OptPilot Core"
+  },
+  "systems.title": {
+    "message": "复杂系统中的决策任务"
+  },
+  "systems.models": {
+    "message": "大模型训练与推理系统"
+  },
+  "systems.models.tasks": {
+    "message": "在训练与推理之间分配 GPU。确定模型规模、训练数据配比、Token 预算和并行策略。评测后选择上线版本，按负载增减副本、分发请求。在显存和时延约束下调度预填充与解码。"
+  },
+  "systems.agents": {
+    "message": "智能体系统"
+  },
+  "systems.agents.tasks": {
+    "message": "设计推理与执行的循环，确定智能体如何共享状态、汇总结果。决定哪些智能体进程并行运行，分配时间、Token 和算力。保存模型与工具的原始输出，每次调用模型前，从系统全量原始信息中选取原文或摘要放入上下文窗口。改进 Skills、工具接口和记忆读写机制。"
+  },
+  "systems.discovery": {
+    "message": "自动科学发现系统"
+  },
+  "systems.discovery.tasks": {
+    "message": "选择要验证的假设或要优化的性质，设计对照实验，设定质量判据。编排实验步骤和复测条件，安排共享仪器的使用时段，核对样品交接。根据测量结果更新模型，选择下一轮实验条件。"
+  },
+  "models.alt": {
+    "message": "GPU 集群支撑分布式训练和在线推理。评测后将选定的模型权重部署到推理副本，按负载分发请求，逐轮调整批次。"
+  },
+  "models.cluster": {
+    "message": "GPU 服务器集群"
+  },
+  "models.resources": {
+    "message": "算力、显存与互连带宽"
+  },
+  "models.training": {
+    "message": "分布式训练"
+  },
+  "models.inference": {
+    "message": "在线推理"
+  },
+  "models.parallel": {
+    "message": "数据并行与模型并行"
+  },
+  "models.batching": {
+    "message": "请求路由与连续批处理"
+  },
+  "models.deploy": {
+    "message": "评测与部署"
+  },
+  "models.weights": {
+    "message": "模型权重"
+  },
+  "models.replicas": {
+    "message": "模型副本"
+  },
+  "agents.alt": {
+    "message": "为并行运行的智能体进程分配时间、Token 和算力。将模型与工具输出写回系统，从完整记录中选择原文或摘要，构建每次模型调用的上下文。"
+  },
+  "agents.time": {
+    "message": "时间"
+  },
+  "agents.compute": {
+    "message": "算力"
+  },
+  "agents.allocate": {
+    "message": "分配资源预算"
+  },
+  "agents.processes": {
+    "message": "智能体进程"
+  },
+  "agents.windows": {
+    "message": "LLM 上下文窗口"
+  },
+  "agents.invoke": {
+    "message": "记录模型与工具输出"
+  },
+  "agents.select": {
+    "message": "检索原文或提取摘要"
+  },
+  "agents.record": {
+    "message": "系统全量原始信息"
+  },
+  "agents.contents": {
+    "message": "消息、文件、执行轨迹与工具原始输出"
+  },
+  "lab.design": {
+    "message": "科学决策"
+  },
+  "lab.design.detail": {
+    "message": "确定样品、变量与质量判据"
+  },
+  "lab.design.output": {
+    "message": "实验需求与时间窗"
+  },
+  "lab.flow": {
+    "message": "实验编排"
+  },
+  "lab.flow.detail": {
+    "message": "选择动作，设置依赖和分支"
+  },
+  "lab.flow.output": {
+    "message": "标准动作组成的工作流"
+  },
+  "lab.schedule": {
+    "message": "并行调度"
+  },
+  "lab.schedule.detail": {
+    "message": "统筹多项实验的资源和时段"
+  },
+  "lab.schedule.output": {
+    "message": "设备预约与执行顺序"
+  },
+  "lab.execute": {
+    "message": "执行与控制"
+  },
+  "lab.execute.detail": {
+    "message": "核对样品，调用设备并确认交接"
+  },
+  "lab.feedback": {
+    "message": "结果与实验条件"
+  },
+  "lab.cycle": {
+    "message": "从科学决策、实验编排、并行调度到执行与控制。将测得的结果与实验条件反馈给下一轮科学决策。"
+  },
+  "systems.power": {
+    "message": "电力系统"
+  },
+  "systems.power.tasks": {
+    "message": "规划电源和储能的选址与容量，选择要扩建的线路。安排检修和机组启停，确定备用容量，实时调节出力和储能充放电，协调用户错峰用电。"
+  },
+  "systems.care": {
+    "message": "医院运营"
+  },
+  "systems.care.tasks": {
+    "message": "为各科配置床位和设备，统筹医护排班、门诊预约、手术和术后床位。安排择期住院时为急诊留出容量，协调检查、转科和出院。"
+  },
+  "systems.transit": {
+    "message": "城市轨道交通"
+  },
+  "systems.transit.tasks": {
+    "message": "规划线路和换乘站，按客流确定列车交路与行车间隔，编制列车运行图。统筹车辆周转、乘务排班和检修。客流突增时加开列车，发生故障时调整运行计划。"
+  },
+  "systems.supply": {
+    "message": "供应链"
+  },
+  "systems.supply.tasks": {
+    "message": "确定工厂和仓库的位置，选择供应商，制定采购与生产计划。根据需求和供货周期设置安全库存与补货规则。为订单选择发货仓和配送路线，安排退货、返修或再利用。"
+  },
+  "agents.tokens": {
+    "message": "Token"
+  },
+  "core.title": {
+    "message": "把复杂系统的优化问题分解为接口明确的任务"
+  },
+  "core.intro": {
+    "message": "用 OptPilot Core，可以在不同决策层级定义任务，单独优化一个环节，也可以研究多个环节如何配合。环境接口说明系统开放哪些操作，任务规定方案能观察什么、能做哪些决策、如何评分。智能体可以据此设计候选方案、管理实验。"
+  },
+  "fab.tool": {
+    "message": "机台指派"
+  },
+  "fab.tool.short": {
+    "message": "选机"
+  },
+  "fab.vehicle": {
+    "message": "天车调度"
+  },
+  "fab.vehicle.short": {
+    "message": "派车"
+  },
+  "fab.storage": {
+    "message": "缓存站选择"
+  },
+  "fab.storage.short": {
+    "message": "选站"
+  },
+  "fab.furnace": {
+    "message": "炉管组批"
+  },
+  "fab.furnace.short": {
+    "message": "组批"
+  },
+  "fab.single": {
+    "message": "单环节"
+  },
+  "fab.shared": {
+    "message": "跨环节"
+  },
+  "fab.all": {
+    "message": "四环节联合"
+  },
+  "fab.dispatch.name": {
+    "message": "缩短曝光机的批间间隔"
+  },
+  "fab.dispatch.why": {
+    "message": "模型按优先级和就绪时间从队列中选批。给这一批选曝光机时，可以选最近的可用机台，也可以在多走不超过 5 米的范围内优先选空闲最久的机台。"
+  },
+  "fab.dispatch.goal": {
+    "message": "缩短同一台曝光机上两批晶圆的加工间隔，减少其中下一批等待分配天车的时间。"
+  },
+  "fab.traffic.name": {
+    "message": "减少天车空驶和等待"
+  },
+  "fab.traffic.why": {
+    "message": "多辆天车都能接单时，离片盒最近的车可能要等轨道空出来。方案负责选车，行驶路线和轨道预约由模型处理。"
+  },
+  "fab.traffic.goal": {
+    "message": "缩短空驶里程，减少天车在轨道和装卸口的等待时间。"
+  },
+  "fab.stocker.name": {
+    "message": "减少片盒转运次数和里程"
+  },
+  "fab.stocker.why": {
+    "message": "片盒需要暂存时，送去最近且有空位的缓存站，还是空位最多的站？下一趟搬运就从这座站开始。"
+  },
+  "fab.stocker.goal": {
+    "message": "减少片盒转运次数，缩短天车载货行驶的总里程。"
+  },
+  "fab.furnace.name": {
+    "message": "减少只加工一批晶圆的炉次"
+  },
+  "fab.furnace.why": {
+    "message": "模型允许同一产品、同一工序的两批晶圆同炉加工。等了 10 分钟还没凑齐两批，是先放行这一批，还是再等最多 2 分钟？"
+  },
+  "fab.furnace.goal": {
+    "message": "减少单批开炉的次数，同时让最后一批尽早完工。"
+  },
+  "fab.rush.name": {
+    "message": "缩短急件完工时间"
+  },
+  "fab.rush.why": {
+    "message": "模型已将急件排在前面。选机台决定急件送到哪里，选天车影响它何时能送到。"
+  },
+  "fab.rush.goal": {
+    "message": "让最后一批急件尽早完工，同时缩短全部批次的完工时间。"
+  },
+  "fab.capacity.name": {
+    "message": "检修期间的片盒转运"
+  },
+  "fab.capacity.why": {
+    "message": "假设 24 辆天车中有 4 辆停运检修，全程只有 20 辆可用。片盒在哪个缓存站暂存，会影响下次派车时各辆车到取货点的用时。"
+  },
+  "fab.capacity.goal": {
+    "message": "让更多批次在前 12 小时内走完模拟的工艺段，并让最后一批尽早完工。"
+  },
+  "fab.joint.name": {
+    "message": "兼顾完工批数与搬运效率"
+  },
+  "fab.joint.why": {
+    "message": "炉管组批影响片盒何时转运，机台和缓存站的选择决定搬运目的地。所有转运请求共用一支车队。"
+  },
+  "fab.joint.goal": {
+    "message": "增加班内完工批数，让末批尽早完工，同时减少天车空驶里程和曝光机批间等待派车的时间。"
+  },
+  "fab.key": {
+    "message": "晶圆厂仿真示例"
+  },
+  "fab.hint": {
+    "message": "点选任务查看详情。"
+  },
+  "fab.controls": {
+    "message": "可控操作"
+  },
+  "fab.objectives": {
+    "message": "优化目标"
+  },
+  "core.define": {
+    "message": "检修期间，该派哪辆天车去取片盒？"
+  },
+  "core.hint": {
+    "message": "点选对象，查看它的作用和本例的 Python 定义。"
+  },
+  "core.fabExample": {
+    "message": "晶圆厂示例"
+  },
+  "core.diagram": {
+    "message": "晶圆厂的实验定义关系图"
+  },
+  "core.interface": {
+    "message": "环境接口"
+  },
+  "core.interface.caption": {
+    "message": "4 项操作 · 1 种事件"
+  },
+  "core.interface.definition": {
+    "message": "环境接口约定外部程序如何与系统交互。它列出系统开放的操作和可观察的事件，并说明每项操作何时接受什么形式的决策、会返回什么结果。"
+  },
+  "core.interface.usage": {
+    "message": "决策可以用参数、源代码、计划或指令来表达。程序可以主动提交决策，也可以在系统发出请求后响应。每项操作都可以单独约定采用其中一种方式，或同时支持两种方式。"
+  },
+  "core.environment": {
+    "message": "环境"
+  },
+  "core.environment.caption": {
+    "message": "300 mm 晶圆厂"
+  },
+  "core.environment.definition": {
+    "message": "环境封装了待优化系统的运行逻辑。它实现环境接口，让我们能观察系统如何响应决策、状态如何随时间变化。"
+  },
+  "core.environment.usage": {
+    "message": "环境可以直接运行待优化的软件项目，也可以用仿真模型推演系统的状态变化。接入真实系统时，环境可以由客户端实现，在授权范围内发送指令、读取状态。"
+  },
+  "core.task": {
+    "message": "任务"
+  },
+  "core.task.caption": {
+    "message": "检修期间的片盒转运"
+  },
+  "core.task.definition": {
+    "message": "任务从环境接口中选出要优化的决策，规定候选方案能看到哪些信息、可以采取哪些行动、必须满足哪些约束，以及如何评价结果。"
+  },
+  "core.task.usage": {
+    "message": "同一套接口可以用来定义多项任务。一项任务也可以在实现了同一版本接口的不同环境中复用，评测时再指定具体环境。"
+  },
+  "core.instance": {
+    "message": "任务实例"
+  },
+  "core.instance.caption": {
+    "message": "20 辆天车 · 360 批"
+  },
+  "core.instance.definition": {
+    "message": "任务实例把任务中的参数和条件具体化，确定本次实验的输入、可用资源和各项限制。"
+  },
+  "core.instance.usage": {
+    "message": "固定实例可以比较不同方案。换一组输入或资源限制，就能检验同一方案在不同条件下的表现。"
+  },
+  "core.policies": {
+    "message": "候选方案"
+  },
+  "core.policies.caption": {
+    "message": "两种派车规则"
+  },
+  "core.policies.definition": {
+    "message": "候选方案是针对一项任务提出的具体解法。它可以是一组参数、一份排程，也可以是一段根据观测信息做决策的程序。"
+  },
+  "core.policies.usage": {
+    "message": "对于需要反复做决策的任务，同一段程序可以根据系统状态做出不同的选择。"
+  },
+  "core.evaluation": {
+    "message": "评测"
+  },
+  "core.evaluation.caption": {
+    "message": "每套方案一项评测"
+  },
+  "core.evaluation.definition": {
+    "message": "评测是一份可执行的实验计划。它指定用哪些环境和任务实例、由哪些候选方案参与，以及按什么流程运行和记录结果。"
+  },
+  "core.evaluation.usage": {
+    "message": "登记评测时，OptPilot 会固定这份计划引用的对象版本。运行评测后，可以从实验记录追溯到当时使用的代码和配置。"
+  },
+  "core.excerpt": {
+    "message": "Python 代码节选"
+  },
+  "core.guide": {
+    "message": "运行完整示例"
+  },
+  "core.source": {
+    "message": "查看完整定义脚本"
+  },
+  "home.walkthrough.transcript": {
+    "message": "查看五轮对话节选"
+  },
+  "home.walkthrough.results": {
+    "message": "两套原有规则的比较结果（JSON）"
+  },
+  "home.walkthrough.newTrial": {
+    "message": "5 秒内优先空闲车的试算结果（JSON）"
+  },
+  "home.walkthrough.user": {
+    "message": "操作员"
+  },
+  "core.interface.label1": {
+    "message": "四项操作，一种事件"
+  },
+  "core.interface.note1": {
+    "message": "模型可以请求程序指派机台、为炉管组批、选择缓存站或调度天车。仿真结束时，模型通过 finished 事件报告生产数据。"
+  },
+  "core.interface.label2": {
+    "message": "何时需要程序选车"
+  },
+  "core.interface.note2": {
+    "message": "只有多辆天车可选时，模型才发出 assign_oht 请求。程序根据各车的空闲时长和预计到达用时，在 choice 中返回车号。两次仿真的前 12 小时各有 3,681 次派车，其中 3,662 次只有一辆车可用，实际只请求了 19 次。"
+  },
+  "core.interface.label3": {
+    "message": "能提前调车吗？"
+  },
+  "core.interface.note3": {
+    "message": "当前接口只允许程序在收到请求后选车。要让空车提前去待命，接口还得允许程序主动指定车辆和待命位置，模型也得模拟空车占用轨道的影响。"
+  },
+  "core.environment.label1": {
+    "message": "一辆车被选中后"
+  },
+  "core.environment.note1": {
+    "message": "本例的环境是 300 mm 晶圆厂的仿真模型。派车程序只返回一个车号，模型负责预约轨道、模拟取货和卸货，并更新车辆的位置和可用状态。"
+  },
+  "core.environment.label2": {
+    "message": "为什么最近的车未必最先到"
+  },
+  "core.environment.note2": {
+    "message": "多辆天车共用轨道。下一单到来时，附近的车可能要等上一辆车让出轨道，远处的车反而能先到取货点。"
+  },
+  "core.task.label1": {
+    "message": "转运环节的两项决策"
+  },
+  "core.task.note1": {
+    "message": "程序根据可选车辆和缓存站的信息调度天车（assign_oht）、选择缓存站（select_stocker）。机台指派和炉管组批沿用模型的默认规则。"
+  },
+  "core.task.label2": {
+    "message": "优化目标"
+  },
+  "core.task.note2": {
+    "message": "让尽可能多的批次在前 12 小时走完模拟的工艺段，同时尽量缩短从开班到全部批次完工的时间。"
+  },
+  "core.task.label3": {
+    "message": "完工要求"
+  },
+  "core.task.note3": {
+    "message": "分别检查完工总批数、急件完工批数和完成的工序数。具体门槛由任务实例给出。"
+  },
+  "core.instance.label1": {
+    "message": "检修期间的运力"
+  },
+  "core.instance.note1": {
+    "message": "24 辆天车中有 4 辆停运检修。两套方案都用剩下的 20 辆车完成转运。"
+  },
+  "core.instance.label2": {
+    "message": "360 批晶圆的生产计划"
+  },
+  "core.instance.note2": {
+    "message": "开班时有 144 批在制，另有 216 批计划投料。第 12 小时统计班产量，随后继续仿真，记录最后一批何时出站。"
+  },
+  "core.instance.label3": {
+    "message": "48 小时内的完工要求"
+  },
+  "core.instance.note3": {
+    "message": "全部 360 批晶圆都要完工，其中包括 23 批急件。所有批次剩余的工序合计 7,482 步，都要在时限内完成。"
+  },
+  "core.policies.label1": {
+    "message": "同一批晶圆，两种选择"
+  },
+  "core.policies.note1": {
+    "message": "两套方案都选最近且有空位的缓存站，只改变派车规则。仿真开始 20 小时 37 分钟后，转运 L0058 批晶圆时，两条规则第一次选了不同的车。"
+  },
+  "core.policies.label2": {
+    "message": "空闲最久 · oldest"
+  },
+  "core.policies.note2": {
+    "message": "V08 已空闲 20.7 秒，V09 空闲了 11.7 秒。这条规则派 V08。"
+  },
+  "core.policies.label3": {
+    "message": "预计最早到达 · nearest"
+  },
+  "core.policies.note3": {
+    "message": "考虑轨道预约后，V09 预计要 155 秒到达取货点，V08 要 203 秒。这条规则派 V09。"
+  },
+  "core.evaluation.label1": {
+    "message": "两种派车规则，两项评测"
+  },
+  "core.evaluation.note1": {
+    "message": "一项评测使用「空闲最久」规则，另一项使用「预计最早到达」规则。两项评测共用晶圆厂模型、检修期间的任务实例和评测流程。"
+  },
+  "core.evaluation.label2": {
+    "message": "怎样加入第三种规则"
+  },
+  "core.evaluation.note2": {
+    "message": "把新规则登记为候选方案，再为它创建一项评测。沿用原有的环境、实例和流程，就能在相同条件下比较三种规则。"
+  },
+  "core.structure": {
+    "message": "仿真中，天车在机台和缓存站之间搬运片盒。这里用 OptPilot 的六类核心对象定义这次派车实验。两套方案都用 20 辆天车，沿用同一份 360 批晶圆的生产计划，暂存时都选最近且有空位的缓存站。多辆车空闲时，一套派空闲最久的车，另一套派预计最早到达取货点的车。"
+  },
+  "tour.play": {
+    "message": "播放晶圆厂实录，跟随 Codex 比较派车方案，时长 3 分钟"
+  },
+  "tour.atlas": {
+    "message": "环境星图"
+  },
+  "tour.library": {
+    "message": "项目库"
+  },
+  "tour.graph": {
+    "message": "项目关系图"
+  },
+  "tour.rules": {
+    "message": "比较派车规则"
+  },
+  "tour.wait": {
+    "message": "核对等待时间"
+  },
+  "tour.candidate": {
+    "message": "新增候选方案"
+  },
+  "tour.evaluation": {
+    "message": "登记评测"
+  },
+  "tour.details": {
+    "message": "查看节点"
+  },
+  "tour.export": {
+    "message": "打包导出"
+  },
+  "home.walkthrough.full": {
+    "message": "下载两次会话全文（Markdown）"
+  },
+  "core.example": {
+    "message": "可运行示例"
+  },
+  "core.first": {
+    "message": "示例使用晶圆厂 0.3.0 项目及其 Python 依赖。用 ref 读取接口，无需运行仿真。四项操作都按请求调用（on_request）。选车时，choice 表示车号。仿真结束时，finished 事件报告班产量和末批出站时间。"
+  },
+  "core.environment.code": {
+    "message": "environment_interface 指定要实现的接口版本，provider_source 指向模型和适配器的代码快照。两项评测都用 python provider.py 启动同一版本的仿真。"
+  },
+  "core.task.code": {
+    "message": "controlled 列出程序负责的两项决策。goals 指定要最大化的班产量、要最小化的末批出站时间，以及三项完工约束。"
+  },
+  "core.instance.code": {
+    "message": "initial 指定初始车队规模，horizon_seconds 设定仿真时限，limits 填入任务要求的三项最低完成量。"
+  },
+  "core.policies.code": {
+    "message": "controller.py 根据 policy 选择派车规则。这里登记的是作出选择的程序和配置，每次派车时程序只向模型返回一个车号。"
+  },
+  "core.evaluation.code": {
+    "message": "循环为每个候选方案登记一项评测。每次只更换 controller 对应的候选方案，环境、实例和 procedure.py 都保持不变。"
+  },
+  "core.shared": {
+    "message": "register_definition 将定义保存到 store，返回的 ref 标识这个版本。catalog 中的辅助函数来自晶圆厂示例，其余变量见下方的完整脚本。"
+  },
+  "home.walkthrough.context": {
+    "message": "在 OptPilot Desktop 中，你可以直接告诉智能体想改进什么、有哪些限制。智能体可以结合你提供的资料或代码，和你一起把问题拆成优化任务，定义环境接口，确定评测标准。Desktop 内置的 OptPilot Core 管理对象版本和实验记录。通过项目关系图，你可以查看每项评测用到的环境、任务和候选方案。"
+  },
+  "home.walkthrough.agents": {
+    "message": "Desktop 通过 ACP 连接 Codex、Claude Code、Gemini CLI 和 OpenCode。"
+  },
+  "home.walkthrough.switch": {
+    "message": "在 macOS、Windows 和 Linux 上，如果 {project} 在本机有用量记录，你还可以查看 Token 用量和预估费用。"
+  },
+  "home.walkthrough.environment": {
+    "message": "建模与接入"
+  },
+  "home.walkthrough.environment.body": {
+    "message": "智能体可以根据流程说明和设备数据起草仿真模型，也可以为已有模型或 API 编写适配器。比较方案前，先核对建模假设，测试接口。"
+  },
+  "home.walkthrough.candidates": {
+    "message": "编写与生成候选方案"
+  },
+  "home.walkthrough.candidates.body": {
+    "message": "智能体可以直接编写新的派车规则，也可以把已有策略封装成候选方案，把搜索算法改成方案生成器，自动提出更多备选规则。"
+  },
+  "home.walkthrough.experiments": {
+    "message": "运行实验与分析结果"
+  },
+  "home.walkthrough.experiments.body": {
+    "message": "先约定目标、约束和预算。智能体可以使用你授权的工具运行实验，对照日志找出决策从哪里开始不同，再建议下一步验证什么。"
+  },
+  "home.hero.projects": {
+    "message": "探索示例项目"
+  },
+  "scene.back": {
+    "message": "返回项目列表"
+  },
+  "scene.play": {
+    "message": "播放{project}演示"
+  },
+  "home.start.desktop": {
+    "message": "跟着演示使用 Desktop"
+  },
+  "fab.dot": {
+    "message": "可控操作"
+  },
+  "fab.link": {
+    "message": "联合决策"
+  },
+  "fab.scope": {
+    "message": "七项任务共用一个环境接口。模型用合成数据模拟部分工艺流程，未经实厂数据校准。"
+  },
+  "fab.sources": {
+    "message": "模型假设与资料来源"
   }
 }

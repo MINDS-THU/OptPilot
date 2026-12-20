@@ -230,6 +230,21 @@ class ExperimentBrowseTests(unittest.TestCase):
         self.assertEqual(limited["unavailable"], "too-large")
         self.assertNotIn("trial", limited)
 
+    def test_selected_chart_payload_checks_run_identity_and_has_its_own_byte_budget(self):
+        run_id = "run-000000"
+        trial_id = "run-000000-trial-000000"
+        identity = {"runId": run_id, "trialId": trial_id}
+        self.assertEqual(experiment.trial_charts(self.store, run_id, trial_id), identity)
+        with self.assertRaisesRegex(ValueError, "Unknown trial"):
+            experiment.trial_charts(self.store, "run-000001", trial_id)
+        with database(self.store) as db, transaction(db):
+            # A Unicode payload can exceed the byte limit even with fewer than 24 Ki characters.
+            chart_data = {"format": "optpilot.chart-data.v1", "charts": ["数" * 9000]}
+            db.execute("UPDATE trials SET spec=json_set(spec,'$.evidence.optpilotCharts',json(?)) WHERE id=?",
+                       (encode(chart_data), trial_id))
+        self.assertEqual(experiment.trial_charts(self.store, run_id, trial_id),
+                         dict(identity, unavailable="too-large"))
+
     def test_trial_filters_query_the_whole_run_not_only_a_loaded_page(self):
         with database(self.store) as db, transaction(db):
             db.execute(
@@ -359,6 +374,15 @@ class ExperimentBrowseTests(unittest.TestCase):
         self.assertLess(counts[1], 25)
 
     def test_external_summary_coverage_and_trial_pages_are_preserved(self):
+        charts = {"format": "optpilot.chart-data.v1", "charts": [{
+            "id": "inventory",
+            "kind": "line",
+            "title": "Remaining inventory",
+            "xLabel": "Day",
+            "yLabel": "Units",
+            "series": [{"label": "On hand", "points": [[0, 9], [1, 6]]}],
+        }]}
+        evidence = {"raw": "private", "optpilotCharts": charts}
         with database(self.store) as db, transaction(db):
             metadata = {
                 "executionOrigin": "import",
@@ -381,7 +405,7 @@ class ExperimentBrowseTests(unittest.TestCase):
                 "metrics": {"score": 0},
                 "attempts": [],
                 "usedVersionIds": ["candidate-000000", "task"],
-                "evidence": {"raw": "private"},
+                "evidence": evidence,
             }
             db.execute("INSERT INTO external_trials VALUES ('run-000000','external',?)", (encode(trial),))
         run = experiment.graph_page(self.store, focus_run="run-000000")["runs"][0]
@@ -393,7 +417,11 @@ class ExperimentBrowseTests(unittest.TestCase):
         self.assertNotIn("private", json.dumps(page))
         self.assertEqual(
             experiment.trial_evidence(self.store, "run-000000", "external-one")["trial"]["evidence"],
-            {"raw": "private"},
+            evidence,
+        )
+        self.assertEqual(
+            experiment.trial_charts(self.store, "run-000000", "external-one"),
+            {"runId": "run-000000", "trialId": "external-one", "chartData": charts},
         )
 
 

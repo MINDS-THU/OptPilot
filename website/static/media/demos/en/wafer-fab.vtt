@@ -1,0 +1,65 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.917
+Why does a trip between two neighboring tools take nearly nine minutes?
+
+2
+00:00:03.917 --> 00:00:11.917
+Follow a lot through the fab in OptPilot. Its first stop here is the strip tool.
+
+3
+00:00:11.917 --> 00:00:17.417
+Once stripping is complete, the carrier needs another vehicle.
+
+4
+00:00:17.417 --> 00:00:22.917
+The replay shows where the time went. About seven minutes passed before dispatch.
+
+5
+00:00:22.917 --> 00:00:27.333
+Once loaded, the vehicle reached metrology in just over four seconds.
+
+6
+00:00:27.333 --> 00:00:31.917
+Could faster pickups leave other tools with longer queues?
+
+7
+00:00:31.917 --> 00:00:35.917
+The same release plan lets the team test several other changes.
+
+8
+00:00:35.917 --> 00:00:42.458
+Allowing up to 5 m of extra travel to favor the longest-idle scanner yielded three more lots this shift.
+
+9
+00:00:42.458 --> 00:00:49.083
+A longer wait saved four single-carrier runs. One fewer lot finished this shift.
+
+10
+00:00:49.083 --> 00:00:55.750
+With four vehicles offline, the earliest arrival rule saved nearly an hour.
+
+11
+00:00:55.750 --> 00:01:02.125
+With all 24 vehicles back, what happens to queues at the load ports?
+
+12
+00:01:02.125 --> 00:01:06.667
+Each run tracks empty travel and delays caused by load port reservation conflicts.
+
+13
+00:01:06.667 --> 00:01:13.500
+OptPilot synchronizes the two replays.
+
+14
+00:01:13.500 --> 00:01:18.583
+The left run sends the quickest to arrive. The right sends the longest idle vehicle.
+
+15
+00:01:18.583 --> 00:01:24.208
+Follow the same lot in both runs as the vehicles approach the pickup.
+
+16
+00:01:24.208 --> 00:01:30.167
+Across the full run, dispatch by arrival time cut both empty travel and port waits.

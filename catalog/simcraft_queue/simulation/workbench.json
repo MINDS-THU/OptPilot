@@ -1,0 +1,8 @@
+{
+  "name": "Scheduled queue",
+  "entrypoint": "model:build",
+  "view": null,
+  "playback_view": "playback.html",
+  "duration": 4,
+  "frame_dt": 1
+}
