@@ -11,7 +11,7 @@ import ReferenceLink from '@site/src/components/ReferenceLink';
 
 ## 准备并运行队列 {/* #run-queue */}
 
-请使用可信的 Core 0.3.0 源码。可以在 [GitHub 发行页](https://github.com/MINDS-THU/OptPilot/releases)查找 `v0.3.0` 下的 **Source code (zip)**。如果还没有这个版本，可以先[查看下方的预期结果](#verify-score)。
+解压 [Core 0.3.0 源码压缩包](https://github.com/MINDS-THU/OptPilot/archive/3bb58855b9af899599775ab1b075bda39dcf607e.zip)，或使用已有的同版本源码。确认项目根目录下有 `catalog/simcraft_queue/run.py`。也可以直接[查看预期结果](#verify-score)。
 
 在 macOS 或 Linux 上安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，并在本机启动运行 Linux 容器的 Docker 服务。用终端进入源码根目录，后续命令都在同一个终端里运行。下列命令会创建独立的 Python 3.11 环境，从当前目录（`.`）安装 Core，再装入 [SimCraft 仿真 SDK](https://pypi.org/project/simcraft-worlds/0.2.0a1/)，并创建一个新项目。
 

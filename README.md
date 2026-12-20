@@ -8,7 +8,7 @@
 
 English · [简体中文](https://github.com/MINDS-THU/OptPilot/blob/main/README.zh-CN.md)
 
-[Website](https://minds-thu.github.io/OptPilot/) · [Documentation](https://minds-thu.github.io/OptPilot/reference/) · [Desktop downloads](https://github.com/MINDS-THU/OptPilot/releases/latest) · [Roadmap](https://github.com/MINDS-THU/OptPilot/blob/main/ROADMAP.md)
+[Website](https://minds-thu.github.io/OptPilot/) · [Documentation](https://minds-thu.github.io/OptPilot/reference/) · [Desktop downloads](https://minds-thu.github.io/OptPilot/docs/demo/) · [Roadmap](https://github.com/MINDS-THU/OptPilot/blob/main/ROADMAP.md)
 
 OptPilot helps teams and agents define and evaluate decisions across system design, operations and execution. Specify what a proposed solution can change, what the system exposes and how to measure the result. Saved evaluations link results to the exact versions that produced them.
 
@@ -28,7 +28,7 @@ Open `report.html` for the comparison or follow the [technical guide](https://mi
 
 ## Simulation scenes
 
-The Desktop 0.3.0 candidate includes these editable simulation projects. Open a Task to see its decisions and follow an Evaluation to a saved measurement and replay.
+The [example projects](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) are available in English and Simplified Chinese. Opening them in Desktop requires the 0.3.0 client used in the walkthroughs. The current Desktop 0.2.0 installer includes an earlier Asteria project and cannot import these packages.
 
 | Wafer Fab | Automated Chemistry Lab | Three-floor Machining & Assembly Plant |
 | :---: | :---: | :---: |
@@ -41,7 +41,7 @@ The Desktop 0.3.0 candidate includes these editable simulation projects. Open a 
 | | Core | Desktop |
 | --- | --- | --- |
 | Use it for | Scripts, custom graders, repeatable experiments and integrations | A local workspace for project files, assistant conversations and result inspection |
-| Get it | [PyPI](https://pypi.org/project/optpilot/) or this checkout | [Release installers](https://github.com/MINDS-THU/OptPilot/releases/latest) |
+| Get it | [PyPI](https://pypi.org/project/optpilot/) or this checkout | [Release installers](https://minds-thu.github.io/OptPilot/docs/demo/) |
 | Platforms | Python 3.10+. Some runners have additional requirements | macOS Apple Silicon, Windows x64, Linux x64 |
 | Source and license | Public source under [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) | Private source repository. See binary license below. |
 

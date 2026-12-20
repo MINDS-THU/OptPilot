@@ -8,7 +8,7 @@
 
 [English](README.md) · 简体中文
 
-[项目网站](https://minds-thu.github.io/OptPilot/zh-CN/) · [技术文档（英文）](https://minds-thu.github.io/OptPilot/reference/) · [下载桌面客户端](https://github.com/MINDS-THU/OptPilot/releases/latest) · [路线图](ROADMAP.md)
+[项目网站](https://minds-thu.github.io/OptPilot/zh-CN/) · [技术文档（英文）](https://minds-thu.github.io/OptPilot/reference/) · [下载桌面客户端](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo/) · [路线图](ROADMAP.md)
 
 OptPilot 帮助团队和智能体定义并评测系统设计、运行调度和执行控制中的决策。项目可以明确方案能改什么、系统会提供哪些信息、结果如何测量。保存的评测会把结果关联到运行时使用的版本。
 
@@ -28,7 +28,7 @@ uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 
 ## 仿真场景
 
-Desktop 0.3.0 候选版包含以下可编辑的仿真项目。打开任务可以看决策，打开评测可以查看已保存的测量与三维回放。
+[三个示例项目](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0)均提供中英文项目包。在客户端中打开这些项目需要官网演示使用的 Desktop 0.3.0。当前可下载的 Desktop 0.2.0 只内置旧版 Asteria 工厂，无法导入这些项目包。
 
 | 晶圆厂 | 自动化学实验室 | 三层机加装配厂 |
 | :---: | :---: | :---: |
@@ -41,7 +41,7 @@ Desktop 0.3.0 候选版包含以下可编辑的仿真项目。打开任务可以
 | | Core | Desktop |
 | --- | --- | --- |
 | 适用场景 | 脚本、自定义评测程序、可复现的实验及集成 | 在本地工作区中管理项目文件、助手对话和评测结果 |
-| 获取方式 | [PyPI](https://pypi.org/project/optpilot/) 或本仓库源码 | [下载安装包](https://github.com/MINDS-THU/OptPilot/releases/latest) |
+| 获取方式 | [PyPI](https://pypi.org/project/optpilot/) 或本仓库源码 | [下载安装包](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo/) |
 | 平台 | Python 3.10+。部分执行器有额外要求 | macOS Apple 芯片、Windows x64、Linux x64 |
 | 源码与许可 | 源码按 [Apache-2.0](LICENSE) 公开 | 源码仓库保持私有。二进制许可见下文。 |
 

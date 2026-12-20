@@ -16,11 +16,9 @@ Check that the CLI prints `0.3.0`. For the scripts in `catalog/`, or if PyPI doe
 
 ## Core from source
 
-Use [uv](https://docs.astral.sh/uv/getting-started/installation/) with Python 3.10 or newer. If you have a 0.3.0 checkout, start at `uv sync` in its root. Otherwise, check [GitHub Releases](https://github.com/MINDS-THU/OptPilot/releases) for the `v0.3.0` tag before cloning it with Git. If the tag is unavailable, you can still [inspect the saved wafer fab results](https://minds-thu.github.io/OptPilot/docs/start/#compare-results).
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use Python 3.10 or newer. Extract the [Core 0.3.0 source ZIP](https://github.com/MINDS-THU/OptPilot/archive/3bb58855b9af899599775ab1b075bda39dcf607e.zip) or use a matching checkout. Open a terminal in the extracted directory containing `pyproject.toml` and `catalog/`.
 
 ```sh
-git clone --branch v0.3.0 --depth 1 https://github.com/MINDS-THU/OptPilot.git
-cd OptPilot
 uv sync
 uv run optpilot --version
 uv run optpilot --help
@@ -30,7 +28,9 @@ From the checkout, run the [reporting-agent comparison](agent-tool-workflow.md).
 
 ## Desktop installers
 
-Look for the `v0.3.0` installers in [GitHub Releases](https://github.com/MINDS-THU/OptPilot/releases). Follow the [English](https://minds-thu.github.io/OptPilot/docs/demo) or [简体中文](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo) guide to verify and install the file for macOS on Apple silicon, Windows x64 or Linux x64. Desktop includes Core. Download projects on demand from **Home → Project library** or use **Import package** to open a trusted `.optpilot` file from `examples-v0.3.0`.
+The [English](https://minds-thu.github.io/OptPilot/docs/demo/) and [简体中文](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo/) guides cover Desktop 0.2.0 for macOS on Apple silicon, Windows x64 and Linux x64. This version includes Core and an earlier Asteria project.
+
+The [example packages](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) shown in the walkthroughs require Desktop 0.3.0. Desktop 0.2.0 cannot import them. You can [run the Wafer Fab comparison in Python](https://minds-thu.github.io/OptPilot/docs/start/#install-core) with the source ZIP and the Wafer Fab package while the 0.3.0 installer is pending.
 
 Core source is public under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Desktop source is private. The Desktop 0.3.0 binaries distributed with `LICENSE-DESKTOP.txt` use Apache 2.0 for OptPilot’s own code. Third-party components and example material retain their own terms.
 

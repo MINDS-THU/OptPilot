@@ -738,7 +738,10 @@ for (const locale of [
     await expect(verify.locator('pre').first()).toBeVisible();
     await article.locator('a[href="#projects"]').click();
     await expect(article.locator('#projects p').first()).toBeVisible();
-    await expect(article.locator('#projects')).toContainText('0.3.0');
+    const projects = article.locator('#projects');
+    await expect(projects).toContainText('Desktop 0.3.0');
+    await expect(projects).toContainText('Desktop 0.2.0');
+    await expect(projects.locator('a[href="https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0"]')).toBeVisible();
     await page.goto(base + '#agent-setup');
     const agent = article.locator('#agent-setup');
     await expect(agent.locator('summary')).toBeInViewport();
@@ -774,6 +777,9 @@ for (const locale of [
     await expect(article.locator('#desktop-install')).toBeHidden();
     await expect(article).toContainText('uv sync --python 3.11');
     await expect(article).toContainText(`wafer_fab-${locale.lang}-0.3.0.optpilot`);
+    const core = article.locator('section:visible');
+    await expect(core.locator('a[href^="https://github.com/MINDS-THU/OptPilot/archive/"][href$=".zip"]')).toBeVisible();
+    await expect(core.locator('a[href="https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0"]')).toBeVisible();
     await expect(article.locator('pre').filter({hasText: 'register_definition('})).toHaveCount(1);
     await article.locator('summary').filter({hasText: 'first_steps.py'}).click();
     await expect(article).toContainText('python -m catalog.wafer_fab.first_steps "$FAB"');

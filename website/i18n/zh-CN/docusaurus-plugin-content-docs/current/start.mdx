@@ -14,9 +14,9 @@ import FullSource from '@site/src/components/CoreExample/Source';
 
 ## 安装 Core {/* #install-core */}
 
-运行这个实验需要从 [GitHub 发布页](https://github.com/MINDS-THU/OptPilot/releases)下载两个文件。在 `v0.3.0` 下下载 **Source code (zip)**，在 `examples-v0.3.0` 下下载**晶圆厂项目包** `wafer_fab-zh-CN-0.3.0.optpilot`。PyPI 上的 Core 安装包不含这些示例脚本。
+下载 [Core 0.3.0 源码压缩包](https://github.com/MINDS-THU/OptPilot/archive/3bb58855b9af899599775ab1b075bda39dcf607e.zip)，再从[示例项目发布页](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0)下载中文版晶圆厂项目包 `wafer_fab-zh-CN-0.3.0.optpilot`。本例使用的脚本随源码提供，PyPI 安装包不含这些脚本。
 
-如果还找不到其中一个版本，可以直接下载 <TrialLink />，[对照查看两条规则的结果](#compare-results)，无需安装软件。0.2.0 源码不含此示例。
+如果只想查看结果，可以直接下载 <TrialLink />，[对照两条派车规则](#compare-results)，无需安装软件。
 
 在 macOS 或 Linux 上安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，解压 0.3.0 源码包，用终端进入包含 `catalog/wafer_fab/` 的目录。运行下列命令，准备 Python 3.11 环境，确认 Core 版本号为 `0.3.0`。
 
@@ -105,9 +105,9 @@ on_request
 
 ## 安装 Desktop {/* #desktop-install */}
 
-本教程需要 **Desktop 0.3.0** 和配套的晶圆厂项目包。请先在[下载页核对版本](./demo/index.mdx#projects)。Desktop 0.2.0 只内置 Asteria 三层工厂。
+本教程需要 **Desktop 0.3.0** 和[晶圆厂项目包](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0)。当前[下载页提供的 Desktop 0.2.0](./demo/index.mdx#projects) 只内置 Asteria 三层工厂，无法导入晶圆厂项目包。
 
-如果还没有 Desktop 0.3.0 或配套的晶圆厂项目包，可以先[观看实录](/#walkthrough)，再用[试算数据](#desktop-results)核对结果。
+在 Desktop 0.3.0 发布前，可以先[观看实录](/#walkthrough)，再用[试算数据](#desktop-results)核对结果。
 
 ## 导入一份晶圆厂项目 {/* #desktop-import */}
 
