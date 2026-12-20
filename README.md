@@ -19,7 +19,7 @@ The same definitions can describe a tool workflow, a network scheduling problem 
 The example compares workflow structure, request admission and retry behavior. It executes read-only SQLite tools on synthetic usage data with a fixed request workload. It needs no model account or remote service. Use a new output directory each time.
 
 ```sh
-git clone https://github.com/MINDS-THU/OptPilot.git
+git clone --branch v0.3.0 --depth 1 https://github.com/MINDS-THU/OptPilot.git
 cd OptPilot
 uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 ```
@@ -28,7 +28,7 @@ Open `report.html` for the comparison or follow the [technical guide](https://mi
 
 ## Simulation scenes
 
-The [example projects](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) are available in English and Simplified Chinese. Opening them in Desktop requires the 0.3.0 client used in the walkthroughs. The older Desktop 0.2.0 installer includes an earlier Asteria project and cannot import these packages.
+In [Desktop 0.3.0](https://minds-thu.github.io/OptPilot/docs/demo/), open **Home → Project library** to download the three example projects in English or Simplified Chinese. You can also [download the packages from GitHub](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) and choose **Home → Import package**.
 
 | Wafer Fab | Automated Chemistry Lab | Three-floor Machining & Assembly Plant |
 | :---: | :---: | :---: |
@@ -41,7 +41,7 @@ The [example projects](https://github.com/MINDS-THU/OptPilot/releases/tag/exampl
 | | Core | Desktop |
 | --- | --- | --- |
 | Use it for | Scripts, custom graders, repeatable experiments and integrations | A local workspace for project files, assistant conversations and result inspection |
-| Get it | [PyPI](https://pypi.org/project/optpilot/) or this checkout | [Release installers](https://minds-thu.github.io/OptPilot/docs/demo/) |
+| Get it | [PyPI · 0.3.0](https://pypi.org/project/optpilot/0.3.0/) or this checkout | [Release installers](https://minds-thu.github.io/OptPilot/docs/demo/) |
 | Platforms | Python 3.10+. Some runners have additional requirements | macOS Apple Silicon, Windows x64, Linux x64 |
 | Source and license | Public source under [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) | Private source repository. See binary license below. |
 

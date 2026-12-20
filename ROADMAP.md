@@ -17,14 +17,13 @@ This roadmap describes priorities for the public Core and the separately distrib
 - Keep quality gates incremental, pin external Actions and bind release attestations to source/artifact identities.
 - Provide an optional Optuna adapter with a reproducible synthetic inventory training/holdout example.
 
-These changes must be validated and released before they are available in published packages or installers. Core and Desktop 0.2.0 remain the released baseline.
+See the [0.3.0 changelog](CHANGELOG.md#030) for the features shipped in Core and Desktop.
 
 ## Next: make releases and contributions dependable
 
 - Maintain GitHub private vulnerability reporting (enabled) and the approved private conduct-reporting route.
-- Clarify the Desktop binary distribution terms separately from Core's Apache-2.0 license.
-- Keep Desktop source private; incorporate maintainer-approved binary terms before a new installer distribution.
-- Complete macOS signing/notarization and Windows signing; retain platform smoke tests and checksums.
+- Maintain the separate Desktop binary notices and keep Desktop source private.
+- Maintain macOS signing and notarization, platform smoke tests and checksums. Work toward Windows distribution through Microsoft Store.
 - Keep and extend the installed-wheel first-run checks now added to CI; verify future starter and documentation changes against packaged resources.
 - Keep both website locales, command help and release notes consistent with shipped behavior.
 - Define a small contributor path with reproducible issues, owned review areas and examples that run without paid services.

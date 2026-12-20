@@ -16,6 +16,6 @@ the private contact in [the conduct policy](CODE_OF_CONDUCT.md).
 
 Review every attachment before posting. Remove API keys, tokens, private prompts, proprietary code, datasets, hostnames and identifying paths. Do not upload your entire experiment ledger or Desktop settings directory. Preserve the shape of the failure in a minimal substitute.
 
-Core source is public and Apache-2.0 licensed. Desktop source is private; Desktop reports can be tracked here, but fixes to that client are developed separately. A downloaded 0.2.0 release may not include features described as development-only in the current documentation.
+Core source is public and Apache-2.0 licensed. Desktop source is private; Desktop reports can be tracked here, but fixes to that client are developed separately. Check the [release notes](https://github.com/MINDS-THU/OptPilot/releases) for the features included in your version.
 
 For a suspected vulnerability, use [the security reporting instructions](SECURITY.md), not a public report with reproduction details.

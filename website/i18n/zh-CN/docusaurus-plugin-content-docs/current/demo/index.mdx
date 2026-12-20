@@ -1,11 +1,11 @@
 ---
 title: 下载 OptPilot Desktop
-description: 下载 OptPilot Desktop，了解 macOS、Windows 和 Linux 的安装方式、文件校验及演示项目的版本要求。
+description: 下载 OptPilot Desktop，了解 macOS、Windows 和 Linux 的安装方式、文件校验及示例项目的打开方式。
 hide_title: true
 hide_table_of_contents: true
 ---
 
-import DesktopDownload, {Checksums, Help, LegacyDesktop, MacSignature, ReleaseNotes} from '@site/src/components/DesktopDownload';
+import DesktopDownload, {Checksums, Help, MacSignature, ReleaseNotes} from '@site/src/components/DesktopDownload';
 
 <DesktopDownload>
 
@@ -33,15 +33,7 @@ import DesktopDownload, {Checksums, Help, LegacyDesktop, MacSignature, ReleaseNo
 
 官网演示使用 **Desktop 0.3.0**。[三个示例项目](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0)均提供中英文项目包。
 
-<LegacyDesktop>
-
-上方可下载的 **Desktop 0.2.0** 只内置旧版 Asteria 工厂，无法导入这些项目包。
-
-在 0.3.0 客户端发布前，可以先[观看演示](/#example-projects)，或直接在浏览器里[对照晶圆厂的试算结果](../start.mdx#desktop-results)。
-
-</LegacyDesktop>
-
-使用 0.3.0 时，在「首页 → 项目库」里选择语言和项目，点击「下载」或「从缓存导入」。核对清单后，选择保存项目副本的目录。已有可信的 `.optpilot` 文件时，可选择「导入项目包」。
+在「首页 → 项目库」里选择语言和项目，点击「下载」或「从缓存导入」。核对清单后，选择保存项目副本的目录。已有可信的 `.optpilot` 文件时，可选择「导入项目包」。
 
 在「项目结构 → 关系图」中双击已有报告的评测。如果记录中包含轨迹，可选择「三维回放」。查看报告和回放无需另装 Python、启动 Docker 或登录智能体。由 Core [在本机管理评测（英文）](https://minds-thu.github.io/OptPilot/reference/local-evaluation/)需要受支持的 macOS 或 Linux 主机。使用 Docker 的评测还需启动 Linux 守护进程并准备所需镜像。
 

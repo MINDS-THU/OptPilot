@@ -2,15 +2,15 @@
 
 This file summarizes user-visible changes. Published artifacts and their checksums are listed in [GitHub Releases](https://github.com/MINDS-THU/OptPilot/releases).
 
-## Unreleased
+## 0.3.0
 
-Core and Desktop are prepared for version `0.3.0`. The published Core package and Desktop installers remain at `0.2.0`.
+[Install Core 0.3.0 from PyPI](https://pypi.org/project/optpilot/0.3.0/) or [download Desktop 0.3.0 and its SHA-256 checksums](https://github.com/MINDS-THU/OptPilot/releases/tag/v0.3.0).
 
 - Contracts and immutable storage for eight definition types, with separate RuntimeSettings. `optpilot definition` validates definitions and fixed dependencies, freezes resources, and transfers definition bundles. A conversion helper previews and saves fixed parameter Candidates from compatible legacy versions.
 - Development Evaluation commands and ledger for supported local batch and interactive profiles. The ledger records launch and Candidate identities, durable request results, system messages and bounded activity queries. Sealed runs support offline archives for saved report revisions and selected runtime evidence.
 - Recorded event playback for an individual completed measurement in a supported SimCraft Evaluation. Desktop can open the frozen playback view from that measurement's report. Playback leaves the report unchanged.
 - Start an independent simulation from an eligible sealed SimCraft measurement. Review the frozen inputs and simulated duration, then open the separate report from the selected measurement.
-- Three built-in Desktop previews for the wafer fab, automated chemistry lab and three-floor machining and assembly plant. Their controls and telemetry follow the English or Simplified Chinese language setting. In the plant’s new default preview, forklifts steer between the receiving bays and the warehouse rollers. Saved evaluations replay the original environment version.
+- Three [downloadable Desktop projects](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) for the wafer fab, automated chemistry lab and three-floor machining and assembly plant. Their controls and telemetry follow the English or Simplified Chinese language setting. In the plant’s new default preview, forklifts steer between the receiving bays and the warehouse rollers. Saved evaluations replay the original environment version.
 - `optpilot init` creates an empty definition-v1 project. The public [factory dispatch comparison](docs/case-study-asteria.md) runs three policies on five matched seeds.
 - `optpilot doctor` for local setup diagnostics, including JSON output.
 - Explicit, bounded Docker/SSH service probes in `doctor`; default checks remain local and exported diagnostics omit raw connection output.
@@ -27,7 +27,7 @@ Core and Desktop are prepared for version `0.3.0`. The published Core package an
 - English and Chinese READMEs, first-run and Desktop installation guides.
 - Public contribution, support, security, conduct and roadmap documentation.
 
-Desktop changes ship through the separate Desktop installer.
+The macOS app is signed with Developer ID and notarized by Apple. The standalone Windows EXE is unsigned. Linux downloads include an AppImage and a DEB.
 
 ## 0.2.0 · 2026-11-29
 

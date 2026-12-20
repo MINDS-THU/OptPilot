@@ -19,7 +19,7 @@ OptPilot 帮助团队和智能体定义并评测系统设计、运行调度和�
 示例比较工具流程、请求准入和重试策略。工具在合成用量数据上执行真实的 SQLite 查询，各方案处理同一组固定请求。试验无需模型账号或远程服务，每次运行使用新的输出目录。
 
 ```sh
-git clone https://github.com/MINDS-THU/OptPilot.git
+git clone --branch v0.3.0 --depth 1 https://github.com/MINDS-THU/OptPilot.git
 cd OptPilot
 uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 ```
@@ -28,7 +28,7 @@ uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 
 ## 仿真场景
 
-[三个示例项目](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0)均提供中英文项目包。在客户端中打开这些项目需要官网演示使用的 Desktop 0.3.0。旧版 Desktop 0.2.0 只内置旧版 Asteria 工厂，无法导入这些项目包。
+在 [Desktop 0.3.0](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo/) 的**首页 → 项目库**中，可以下载三个示例项目的中文版或英文版。也可以[从 GitHub 下载项目包](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0)，再选择**首页 → 导入项目包**。
 
 | 晶圆厂 | 自动化学实验室 | 三层机加装配厂 |
 | :---: | :---: | :---: |
@@ -41,7 +41,7 @@ uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 | | Core | Desktop |
 | --- | --- | --- |
 | 适用场景 | 脚本、自定义评测程序、可复现的实验及集成 | 在本地工作区中管理项目文件、助手对话和评测结果 |
-| 获取方式 | [PyPI](https://pypi.org/project/optpilot/) 或本仓库源码 | [下载安装包](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo/) |
+| 获取方式 | [PyPI · 0.3.0](https://pypi.org/project/optpilot/0.3.0/) 或本仓库源码 | [下载安装包](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo/) |
 | 平台 | Python 3.10+。部分执行器有额外要求 | macOS Apple 芯片、Windows x64、Linux x64 |
 | 源码与许可 | 源码按 [Apache-2.0](LICENSE) 公开 | 源码仓库保持私有。二进制许可见下文。 |
 

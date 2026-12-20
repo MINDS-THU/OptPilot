@@ -6,7 +6,7 @@ the frozen inputs, execution, retries and result ledger. Each generator call
 creates a short-lived in-memory Optuna study from released feedback and returns
 one candidate. It does not create another database or execution service.
 
-Check the [Core installation guide](installation.md) for version 0.3.0. If this release is available on PyPI, use `python -m pip install "optpilot[optuna]==0.3.0"`.
+Check the [Core installation guide](installation.md) for version 0.3.0. To install the Optuna extra from [PyPI](https://pypi.org/project/optpilot/0.3.0/), use `python -m pip install "optpilot[optuna]==0.3.0"`.
 In a 0.3.0 source checkout, use `uv sync --extra optuna`
 and prefix commands with `uv run --extra optuna`. The extra adds Optuna and its
 dependencies. A base Core installation can run without Optuna. The adapter uses Optuna's public

@@ -4,7 +4,7 @@ Use Core for scripts, custom graders and repeatable experiments. Use [Desktop](h
 
 ## Core from PyPI
 
-This reference covers **Core 0.3.0**. Check [PyPI release history](https://pypi.org/project/optpilot/#history) for that version. If available, install it in a virtual environment with Python 3.10 or newer.
+Install [OptPilot Core 0.3.0 from PyPI](https://pypi.org/project/optpilot/0.3.0/) in a virtual environment with Python 3.10 or newer.
 
 ```sh
 python -m pip install "optpilot==0.3.0"
@@ -12,11 +12,11 @@ optpilot --version
 optpilot --help
 ```
 
-Check that the CLI prints `0.3.0`. For the scripts in `catalog/`, or if PyPI does not yet list that version, [check for the matching source](#core-from-source). The wheel contains the Core library and CLI.
+Check that the CLI prints `0.3.0`. The wheel contains the Core library and CLI. To run the example scripts in `catalog/`, [download the matching source](#core-from-source).
 
 ## Core from source
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use Python 3.10 or newer. Extract the [Core 0.3.0 source ZIP](https://github.com/MINDS-THU/OptPilot/archive/3bb58855b9af899599775ab1b075bda39dcf607e.zip) or use a matching checkout. Open a terminal in the extracted directory containing `pyproject.toml` and `catalog/`.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use Python 3.10 or newer. Extract the [Core 0.3.0 source ZIP](https://github.com/MINDS-THU/OptPilot/archive/refs/tags/v0.3.0.zip) or use a matching checkout. Open a terminal in the extracted directory containing `pyproject.toml` and `catalog/`.
 
 ```sh
 uv sync
@@ -28,9 +28,13 @@ From the checkout, run the [reporting-agent comparison](agent-tool-workflow.md).
 
 ## Desktop installers
 
-The [English](https://minds-thu.github.io/OptPilot/docs/demo/) and [简体中文](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo/) guides show the available Desktop version for macOS on Apple silicon, Windows x64 and Linux x64. Verify the standalone files against the checksum list for that version. The Windows EXE is unsigned. Check the download page for Microsoft Store availability.
+Download Desktop 0.3.0 from the [English](https://minds-thu.github.io/OptPilot/docs/demo/) or [简体中文](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo/) page. Before installing, [verify your download](https://minds-thu.github.io/OptPilot/docs/demo/#verify) against the entry for that filename in [SHA256SUMS.txt](https://github.com/MINDS-THU/OptPilot/releases/download/v0.3.0/SHA256SUMS.txt).
 
-The [example packages](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) shown in the walkthroughs require Desktop 0.3.0. Desktop 0.2.0 cannot import them. You can [run the Wafer Fab comparison in Python](https://minds-thu.github.io/OptPilot/docs/start/#install-core) with the source ZIP and the Wafer Fab package without installing Desktop.
+- **macOS on Apple silicon** · The app in the DMG is signed with Developer ID and notarized by Apple.
+- **Windows x64** · The standalone EXE is unsigned. Check its source and checksum before opening it. The [download page](https://minds-thu.github.io/OptPilot/docs/demo/) shows Microsoft Store availability.
+- **Linux x64** · Use the AppImage on a graphical desktop or the DEB on Debian or Ubuntu.
+
+In Desktop, choose **Home → Project library** to download the [example projects](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) used in the walkthroughs. You can [run the Wafer Fab comparison in Python](https://minds-thu.github.io/OptPilot/docs/start/#install-core) with the source ZIP and the Wafer Fab package without installing Desktop.
 
 Core source is public under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Desktop source is private. The Desktop 0.3.0 binaries distributed with `LICENSE-DESKTOP.txt` use Apache 2.0 for OptPilot’s own code. Third-party components and example material retain their own terms.
 

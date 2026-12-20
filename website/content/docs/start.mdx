@@ -6,7 +6,6 @@ hide_table_of_contents: true
 ---
 
 import GettingStarted, {Command, Path, Results, TrialLink} from '@site/src/components/GettingStarted';
-import {LegacyDesktop} from '@site/src/components/DesktopDownload';
 import FullSource from '@site/src/components/CoreExample/Source';
 
 <GettingStarted>
@@ -15,7 +14,7 @@ import FullSource from '@site/src/components/CoreExample/Source';
 
 ## Install Core {/* #install-core */}
 
-Download the [Core 0.3.0 source ZIP](https://github.com/MINDS-THU/OptPilot/archive/3bb58855b9af899599775ab1b075bda39dcf607e.zip). Then get `wafer_fab-en-0.3.0.optpilot` from the [example projects release](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0). The source ZIP includes the example scripts. The PyPI wheel contains only Core and its command-line tools.
+Download the [Core 0.3.0 source ZIP](https://github.com/MINDS-THU/OptPilot/archive/refs/tags/v0.3.0.zip). Then get [`wafer_fab-en-0.3.0.optpilot`](https://github.com/MINDS-THU/OptPilot/releases/download/examples-v0.3.0/wafer_fab-en-0.3.0.optpilot) from the [example projects release](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0). The source ZIP includes the example scripts. The [PyPI wheel](https://pypi.org/project/optpilot/0.3.0/) contains only Core and its command-line tools.
 
 To explore the results without installing anything, download <TrialLink /> and [compare the two dispatch rules](#compare-results).
 
@@ -106,13 +105,7 @@ To study shift output, try additional task instances with different fleet sizes 
 
 ## Install Desktop {/* #desktop-install */}
 
-This walkthrough requires **Desktop 0.3.0** and the [Wafer Fab project package](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0). [Check the Desktop download page](./demo/index.mdx#projects).
-
-<LegacyDesktop>
-
-Desktop 0.2.0 cannot import the Wafer Fab package. Until Desktop 0.3.0 is available, you can [watch the walkthrough](/#walkthrough) and [compare the saved results](#desktop-results) in your browser.
-
-</LegacyDesktop>
+[Download Desktop 0.3.0](./demo/index.mdx) for your system. The project library includes the [Wafer Fab project](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) used in this walkthrough.
 
 ## Import a project copy {/* #desktop-import */}
 

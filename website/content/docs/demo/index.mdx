@@ -1,11 +1,11 @@
 ---
 title: Download OptPilot Desktop
-description: Download OptPilot Desktop for macOS, Windows or Linux, verify your installer and check which version opens the demo projects.
+description: Download OptPilot Desktop for macOS, Windows or Linux, verify your installer and open the example projects.
 hide_title: true
 hide_table_of_contents: true
 ---
 
-import DesktopDownload, {Checksums, Help, LegacyDesktop, MacSignature, ReleaseNotes} from '@site/src/components/DesktopDownload';
+import DesktopDownload, {Checksums, Help, MacSignature, ReleaseNotes} from '@site/src/components/DesktopDownload';
 
 <DesktopDownload>
 
@@ -33,15 +33,7 @@ If your system blocks installation, follow your organization’s software policy
 
 The walkthroughs use **Desktop 0.3.0**. The [three example projects](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) are available in English and Simplified Chinese.
 
-<LegacyDesktop>
-
-The **Desktop 0.2.0** installer above includes an earlier Asteria project and cannot import these packages.
-
-Until the 0.3.0 installer is available, you can [watch the demos](/#example-projects) or [compare the saved wafer fab results](../start.mdx#desktop-results) in your browser.
-
-</LegacyDesktop>
-
-In 0.3.0, choose a language and project in **Home → Project library**, then select **Download** or **Import cached copy**. Review the files and choose a folder for your copy. If you have a trusted `.optpilot` file, use **Import package**.
+Choose a language and project in **Home → Project library**, then select **Download** or **Import cached copy**. Review the files and choose a folder for your copy. If you have a trusted `.optpilot` file, use **Import package**.
 
 In **Project structure → Relationship graph**, double-click an evaluation with a saved report. Select **Replay in 3D** if a trace is available. Viewing saved reports and replays requires no separate Python installation, Docker or agent account. Starting a [managed local evaluation](https://minds-thu.github.io/OptPilot/reference/local-evaluation/) requires a supported macOS or Linux host. For Docker evaluations, start the Linux daemon and make sure the required images are available.
 

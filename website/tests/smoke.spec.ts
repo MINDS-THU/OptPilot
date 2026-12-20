@@ -717,7 +717,11 @@ for (const locale of [
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
     const article = page.locator('article');
     const {version, date, bytes, storeId, macSigning} = desktopRelease;
-    await expect(article.locator('time')).toHaveAttribute('datetime', date);
+    if (date) {
+      await expect(article.locator('time')).toHaveAttribute('datetime', date);
+    } else {
+      await expect(article.locator('time')).toHaveCount(0);
+    }
     await expect(article.locator(`a[href$="/releases/tag/v${version}"]`).first()).toBeVisible();
     const windows = article.getByRole('region', {name: 'Windows', exact: true});
     await expect(windows.locator('a[download$=".exe"]')).toContainText(/unsigned|未签名/i);
@@ -752,7 +756,11 @@ for (const locale of [
       const link = article.locator(`a[download="${file}"]`);
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute('href', release + file);
-      await expect(link).toContainText(`${Math.round(size / 1e6)} MB`);
+      if (size !== null) {
+        await expect(link).toContainText(`${Math.round(size / 1e6)} MB`);
+      } else {
+        await expect(link).not.toContainText('MB');
+      }
       await expect(verify.locator('pre').filter({hasText: file})).toBeVisible();
     }
     await verify.locator('summary').press('Space');
@@ -763,12 +771,7 @@ for (const locale of [
     await expect(article.locator('#projects p').first()).toBeVisible();
     const projects = article.locator('#projects');
     await expect(projects).toContainText('Desktop 0.3.0');
-    if (version === '0.2.0') {
-      await expect(projects).toContainText('Desktop 0.2.0');
-      await expect(article.locator('a[href*="/releases/download/v0.3.0/"]')).toHaveCount(0);
-    } else {
-      await expect(projects).not.toContainText('Desktop 0.2.0');
-    }
+    await expect(article).not.toContainText('Desktop 0.2.0');
     await expect(projects.locator('a[href="https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0"]')).toBeVisible();
     await page.goto(base + '#agent-setup');
     const agent = article.locator('#agent-setup');
@@ -806,7 +809,9 @@ for (const locale of [
     await expect(article).toContainText('uv sync --python 3.11');
     await expect(article).toContainText(`wafer_fab-${locale.lang}-0.3.0.optpilot`);
     const core = article.locator('section:visible');
-    await expect(core.locator('a[href^="https://github.com/MINDS-THU/OptPilot/archive/"][href$=".zip"]')).toBeVisible();
+    await expect(core.locator('a[href="https://github.com/MINDS-THU/OptPilot/archive/refs/tags/v0.3.0.zip"]')).toBeVisible();
+    await expect(core.locator('a[href="https://pypi.org/project/optpilot/0.3.0/"]')).toBeVisible();
+    await expect(core.locator(`a[href$="/download/examples-v0.3.0/wafer_fab-${locale.lang}-0.3.0.optpilot"]`)).toBeVisible();
     await expect(core.locator('a[href="https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0"]')).toBeVisible();
     await expect(article.locator('pre').filter({hasText: 'register_definition('})).toHaveCount(1);
     await article.locator('summary').filter({hasText: 'first_steps.py'}).click();
@@ -863,7 +868,7 @@ for (const locale of [
     await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}docs/demo/?$`));
     await expect(article).toContainText('SHA256SUMS.txt');
     await expect(article.locator('#agent-setup summary')).toBeVisible();
-    await expect(page.locator('article a[href="https://github.com/MINDS-THU/OptPilot/releases/latest"]')).toBeVisible();
+    await expect(page.locator(`article a[href$="/releases/tag/v${desktopRelease.version}"]`).last()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth + 1));
     expect(errors).toEqual([]);
 
