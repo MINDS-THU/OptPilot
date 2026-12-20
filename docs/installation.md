@@ -36,7 +36,9 @@ Download Desktop 0.3.0 from the [English](https://minds-thu.github.io/OptPilot/d
 
 In Desktop, choose **Home → Project library** to download the [example projects](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) used in the walkthroughs. You can [run the Wafer Fab comparison in Python](https://minds-thu.github.io/OptPilot/docs/start/#install-core) with the source ZIP and the Wafer Fab package without installing Desktop.
 
-Core source is public under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Desktop source is private. The Desktop 0.3.0 binaries distributed with `LICENSE-DESKTOP.txt` use Apache 2.0 for OptPilot’s own code. Third-party components and example material retain their own terms.
+Core is open source under [Apache 2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE). Desktop is closed source.
+
+Individuals and organizations can install and use Desktop 0.3.0 for free, including for research, teaching and commercial work. Organizations may deploy unmodified copies internally with the license and notices intact. The proprietary license does not grant permission to modify, repackage or redistribute OptPilot’s own Desktop software. Rights under applicable law are unaffected. See the bundled [`LICENSE-DESKTOP.txt`](https://github.com/MINDS-THU/OptPilot/releases/download/v0.3.0/LICENSE-DESKTOP.txt) for the full terms. Third-party components and example materials retain their own terms.
 
 ## Requirements for other workflows
 

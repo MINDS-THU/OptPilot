@@ -43,11 +43,11 @@ In [Desktop 0.3.0](https://minds-thu.github.io/OptPilot/docs/demo/), open **Home
 | Use it for | Scripts, custom graders, repeatable experiments and integrations | A local workspace for project files, assistant conversations and result inspection |
 | Get it | [PyPI · 0.3.0](https://pypi.org/project/optpilot/0.3.0/) or this checkout | [Release installers](https://minds-thu.github.io/OptPilot/docs/demo/) |
 | Platforms | Python 3.10+. Some runners have additional requirements | macOS Apple Silicon, Windows x64, Linux x64 |
-| Source and license | Public source under [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) | Private source repository. See binary license below. |
+| Source and license | Public source under [Apache-2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) | Closed source, free to use under a proprietary license. |
 
 The reference covers Core 0.3.0. [Install Core or find Desktop installers](https://github.com/MINDS-THU/OptPilot/blob/main/docs/installation.md). See [versioned definitions](https://github.com/MINDS-THU/OptPilot/blob/main/docs/definition-contracts.md) and [local evaluation](https://github.com/MINDS-THU/OptPilot/blob/main/docs/local-evaluation.md) for the Core APIs used by Desktop.
 
-The Desktop 0.3.0 client binaries distributed with `LICENSE-DESKTOP.txt` use [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) for OptPilot’s own code. Third-party components and reference materials retain their own terms.
+Individuals and organizations can install and use Desktop 0.3.0 for free, including for research, teaching and commercial work. Organizations may deploy unmodified copies internally with the license and notices intact. The proprietary license does not grant permission to modify, repackage or redistribute OptPilot’s own Desktop software. Rights under applicable law are unaffected. See the bundled [`LICENSE-DESKTOP.txt`](https://github.com/MINDS-THU/OptPilot/releases/download/v0.3.0/LICENSE-DESKTOP.txt) for the full terms. Third-party components and reference materials retain their own terms.
 
 ## Reference and contributions
 

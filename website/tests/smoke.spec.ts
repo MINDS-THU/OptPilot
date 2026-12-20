@@ -745,8 +745,16 @@ for (const locale of [
       ['Linux-x64.AppImage', bytes.linux], ['Linux-x64.deb', bytes.deb],
     ] as const;
     const downloads = article.locator('a[download]');
-    await expect(downloads).toHaveCount(packages.length + 1);
+    await expect(downloads).toHaveCount(packages.length + 2);
     await expect(article.getByText('SHA256SUMS.txt', {exact: false}).first()).toHaveAttribute('href', release + 'SHA256SUMS.txt');
+    await article.locator('a[href="#license"]').click();
+    const license = article.locator('#license');
+    const terms = license.locator('a[download="LICENSE-DESKTOP.txt"]');
+    await expect(terms).toBeVisible();
+    await expect(terms).toHaveAttribute('href', release + 'LICENSE-DESKTOP.txt');
+    await expect(license).toContainText(/proprietary license|专有许可/);
+    await expect(license).toContainText(/commercial work|商业项目/);
+    await expect(license.locator('a[href$="/OptPilot/blob/main/LICENSE"]')).toContainText('Apache 2.0');
     const verify = article.locator('#verify');
     await expect(verify.locator('pre').first()).toBeHidden();
     await article.locator('a[href="#verify"]').click();

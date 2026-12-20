@@ -5,7 +5,7 @@ hide_title: true
 hide_table_of_contents: true
 ---
 
-import DesktopDownload, {Checksums, Help, MacSignature, ReleaseNotes} from '@site/src/components/DesktopDownload';
+import DesktopDownload, {Checksums, DesktopLicense, Help, MacSignature, ReleaseNotes} from '@site/src/components/DesktopDownload';
 
 <DesktopDownload>
 
@@ -61,11 +61,13 @@ To uninstall, remove the app from Applications on macOS or use **Settings → Ap
 
 </Help>
 
-<Help id="license" title="Can I install Core separately? Which licenses apply?">
+<Help id="license" title="Is Desktop free to use? Which licenses apply?">
 
-For Python or command-line workflows, you can [install OptPilot Core separately](https://minds-thu.github.io/OptPilot/reference/installation/). Core is open source. The Desktop source repository is private. See the license files supplied with your installer.
+**OptPilot Desktop 0.3.0** is closed source. Individuals and organizations can install and use it for free, including for research, teaching and commercial work. Organizations may deploy unmodified copies internally with the license and notices intact.
 
-[Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) covers OptPilot’s own 0.3.0 Desktop binaries distributed with `LICENSE-DESKTOP.txt`. Third-party components and bundled reference material retain their own terms.
+The proprietary license does not grant permission to modify, repackage or redistribute OptPilot’s own Desktop software. You keep your rights to your projects, code and results. Rights under applicable law are unaffected. See the bundled <DesktopLicense /> for the full terms.
+
+**OptPilot Core** is open source under [Apache 2.0](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE). You can [install Core separately](https://minds-thu.github.io/OptPilot/reference/installation/). Third-party components and reference materials retain their own terms.
 
 </Help>
 

@@ -5,7 +5,7 @@ hide_title: true
 hide_table_of_contents: true
 ---
 
-import DesktopDownload, {Checksums, Help, MacSignature, ReleaseNotes} from '@site/src/components/DesktopDownload';
+import DesktopDownload, {Checksums, DesktopLicense, Help, MacSignature, ReleaseNotes} from '@site/src/components/DesktopDownload';
 
 <DesktopDownload>
 
@@ -61,11 +61,13 @@ import DesktopDownload, {Checksums, Help, MacSignature, ReleaseNotes} from '@sit
 
 </Help>
 
-<Help id="license" title="可以单独安装 Core 吗？源码与许可如何区分？">
+<Help id="license" title="Desktop 可以免费商用吗？它和 Core 分别采用什么许可？">
 
-只使用 Python 或命令行时，可以[单独安装 OptPilot Core（英文）](https://minds-thu.github.io/OptPilot/reference/installation/)。Core 的源码公开，桌面客户端的源码仓库为私有。客户端许可请以安装包随附的文件为准。
+**OptPilot Desktop 0.3.0** 是闭源软件。个人和机构均可免费安装和使用，用于科研、教学或商业项目。机构可在内部部署原版客户端，须保留随附的许可和声明。
 
-在随附 `LICENSE-DESKTOP.txt` 的 0.3.0 客户端中，OptPilot 自有二进制代码采用 [Apache 2.0 许可](https://www.apache.org/licenses/LICENSE-2.0)。第三方组件和参考资料适用各自的条款。
+Desktop 采用专有许可。除非另获授权或适用法律允许，否则不得修改、重新打包或再分发 OptPilot 自有的客户端软件。你对自己项目、代码和成果的权利不受影响。完整条款以随附的 <DesktopLicense /> 为准。
+
+**OptPilot Core** 按 [Apache 2.0 许可](https://github.com/MINDS-THU/OptPilot/blob/main/LICENSE) 开源，可以[单独安装（英文）](https://minds-thu.github.io/OptPilot/reference/installation/)。第三方组件和参考资料适用各自的条款。
 
 </Help>
 

@@ -46,6 +46,10 @@ export function ReleaseNotes() {
   return <a href={releaseNotes}>{zh ? '发行说明' : 'Release notes'} ↗</a>;
 }
 
+export function DesktopLicense() {
+  return <a href={`${assets}/LICENSE-DESKTOP.txt`} download="LICENSE-DESKTOP.txt">LICENSE-DESKTOP.txt ↓</a>;
+}
+
 export function MacSignature() {
   const zh = useChinese();
   if (macSigning === 'notarized') {
@@ -106,6 +110,7 @@ function Platforms() {
             year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
           })}
         </time>}
+        <HelpLink id="license">{zh ? '许可条款' : 'License'}</HelpLink>
         <ReleaseNotes />
         <a href={releases}>{zh ? '所有版本' : 'All releases'} ↗</a>
       </div>

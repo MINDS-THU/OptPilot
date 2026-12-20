@@ -43,11 +43,11 @@ uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 | 适用场景 | 脚本、自定义评测程序、可复现的实验及集成 | 在本地工作区中管理项目文件、助手对话和评测结果 |
 | 获取方式 | [PyPI · 0.3.0](https://pypi.org/project/optpilot/0.3.0/) 或本仓库源码 | [下载安装包](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo/) |
 | 平台 | Python 3.10+。部分执行器有额外要求 | macOS Apple 芯片、Windows x64、Linux x64 |
-| 源码与许可 | 源码按 [Apache-2.0](LICENSE) 公开 | 源码仓库保持私有。二进制许可见下文。 |
+| 源码与许可 | 源码按 [Apache-2.0](LICENSE) 公开 | 闭源，按专有许可免费使用。 |
 
 本仓库的技术文档适用于 Core 0.3.0。参见[安装说明（英文）](docs/installation.md)。[版本化定义](docs/definition-contracts.md)和[本地评测](docs/local-evaluation.md)介绍 Desktop 对应的 Core 接口。
 
-随附 `LICENSE-DESKTOP.txt` 的 Desktop 0.3.0 客户端中，OptPilot 自有代码的二进制文件使用 [Apache 2.0 许可](https://www.apache.org/licenses/LICENSE-2.0)。第三方组件和参考资料适用各自的条款。
+个人和机构均可免费安装和使用 Desktop 0.3.0，用于科研、教学或商业项目。机构可在内部部署原版客户端，须保留随附的许可和声明。除非另获授权或适用法律允许，否则不得修改、重新打包或再分发 OptPilot 自有的客户端软件。完整条款以随附的 [`LICENSE-DESKTOP.txt`](https://github.com/MINDS-THU/OptPilot/releases/download/v0.3.0/LICENSE-DESKTOP.txt) 为准。第三方组件和参考资料适用各自的条款。
 
 ## 技术参考与贡献
 
