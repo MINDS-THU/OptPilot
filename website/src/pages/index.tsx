@@ -16,7 +16,7 @@ export default function Home(): ReactNode {
   const method = useBaseUrl('/docs/intro');
   const scenes = useBaseUrl('/docs/scenes');
   const download = useBaseUrl('/docs/demo');
-  const start = useBaseUrl('/docs/start');
+  const start = useBaseUrl('/docs/start#run-a-comparison-with-core');
   const brokenLinks = useBrokenLinks();
   brokenLinks.collectAnchor('walkthrough');
   brokenLinks.collectAnchor('definition-model');

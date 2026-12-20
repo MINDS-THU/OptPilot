@@ -226,8 +226,9 @@ for (const locale of [
     await page.goBack();
     const start = main.getByRole('link', {name: locale.start});
     await start.click();
-    await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}docs/start/?$`));
+    await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}docs/start/?#run-a-comparison-with-core$`));
     const article = page.locator('article');
+    await expect(article.locator('#run-a-comparison-with-core')).toBeInViewport();
     await expect(article.getByRole('heading', {level: 1})).toBeVisible();
     await expect(article).not.toContainText(/BM25/i);
     const walkthrough = article.locator('a[href$="/#walkthrough"]').first();
