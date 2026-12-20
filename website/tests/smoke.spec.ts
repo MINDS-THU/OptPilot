@@ -43,7 +43,13 @@ for (const locale of [
   test(`${locale.lang}: simulation gallery loads and reflows`, async ({page, isMobile}, info) => {
     await page.goto(locale.prefix);
     const gallery = page.getByRole('region', {name: locale.scenes});
-    const images = gallery.getByRole('img');
+    const choices = gallery.getByRole('button');
+    const images = choices.locator('img');
+    const video = gallery.locator('video');
+    const demos = ['wafer-fab', 'automated-lab', 'three-floor-factory'];
+    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+    await expect(video).toHaveAttribute('preload', 'none');
+    await expect(video).toHaveAttribute('controls', '');
     const filenames = ['wafer-fab', 'automated-lab', 'asteria-factory'];
     await expect(images).toHaveCount(filenames.length);
     for (const [index, filename] of filenames.entries()) {
@@ -54,23 +60,39 @@ for (const locale of [
         const picture = element as HTMLImageElement;
         return picture.complete && picture.naturalWidth / picture.naturalHeight === 16 / 9;
       })).toBe(true);
-      await expect(gallery.getByRole('heading', {name: locale.sceneNames[index], exact: true})).toBeVisible();
+      const choice = choices.nth(index);
+      await expect(choice).toContainText(locale.sceneNames[index]);
+      await choice.click();
+      await expect(choice).toHaveAttribute('aria-pressed', 'true');
+      await expect(video).toHaveAccessibleName(locale.sceneNames[index]);
+      const asset = `/OptPilot/${locale.prefix}media/demos/${locale.lang}/${demos[index]}`;
+      await expect(video).toHaveAttribute('src', asset + '.mp4');
+      await expect(video).toHaveAttribute('poster', asset + '.jpg');
+      const track = video.locator('track');
+      await expect(track).toHaveAttribute('src', asset + '.vtt');
+      await expect(track).toHaveAttribute('srclang', locale.lang);
+      await expect(track).not.toHaveAttribute('default', '');
+      const captions = await page.request.get(asset + '.vtt');
+      expect(await captions.text()).toMatch(/^WEBVTT/);
+      await video.evaluate(async el => {
+        const poster = new Image();
+        poster.src = (el as HTMLVideoElement).poster;
+        await poster.decode();
+      });
     }
-    const boxes = await images.evaluateAll(elements => elements.map(element => {
+    const boxes = await choices.evaluateAll(elements => elements.map(element => {
       const {x, y, width, height} = element.getBoundingClientRect();
       return {x, y, width, height};
     }));
     for (const [index, box] of boxes.entries()) {
       if (index === 0) continue;
       const previous = boxes[index - 1];
-      if (isMobile) {
-        expect(box.x).toBeCloseTo(previous.x);
-        expect(box.y).toBeGreaterThan(previous.y + previous.height);
-      } else {
-        expect(box.y).toBeCloseTo(previous.y);
-        expect(box.x).toBeGreaterThan(previous.x + previous.width);
-      }
+      expect(box.x).toBeCloseTo(previous.x);
+      expect(box.y).toBeGreaterThan(previous.y + previous.height);
     }
+    const bounds = await video.boundingBox();
+    if (isMobile) expect(bounds!.y + bounds!.height).toBeLessThan(boxes[0].y);
+    else expect(bounds!.x + bounds!.width).toBeLessThan(boxes[0].x);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth + 1));
     await gallery.getByRole('link', {name: new RegExp(locale.explore)}).click();
     await expect(page).toHaveURL(new RegExp(`/OptPilot/${locale.prefix}docs/scenes/?$`));
@@ -83,12 +105,18 @@ for (const locale of [
       const project = page.getByRole('region', {name: locale.sceneNames[index], exact: true});
       await expect(page.locator(`#${caseIds[index]}`)).toHaveText(locale.sceneNames[index]);
       await expect(project).toContainText(locale.sceneEvidence[index]);
+      await expect(project.locator('a[href*="?demo="]')).toHaveAttribute('href',
+        `/OptPilot/${locale.prefix}?demo=${demos[index]}#example-projects`);
       const fullSize = project.locator(`a[href="${url}"]`);
       await expect(fullSize.getByRole('img')).toHaveCount(1);
       await fullSize.scrollIntoViewIfNeeded();
       await expect.poll(() => fullSize.getByRole('img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(1600);
     }
     const lab = page.getByRole('region', {name: locale.sceneNames[1], exact: true});
+    await lab.locator('a[href*="?demo="]').click();
+    await expect(video).toHaveAccessibleName(locale.sceneNames[1]);
+    await expect(video).toBeInViewport();
+    await page.goBack();
     const labProof = lab.locator('a[href="/OptPilot/reference/evidence/#trace-a-desktop-score-to-a-measurement"]');
     await labProof.click();
     await expect(page).toHaveURL(/\/OptPilot\/reference\/evidence\/#trace-a-desktop-score-to-a-measurement$/);
@@ -126,7 +154,7 @@ for (const locale of [
     expect(figureBounds!.y).toBeLessThan(viewport!.height);
     expect(figureBounds!.x + figureBounds!.width).toBeLessThanOrEqual(viewport!.width + 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth + 1));
-    for (const image of await page.getByRole('region', {name: locale.scenes}).getByRole('img').all()) {
+    for (const image of await page.getByRole('region', {name: locale.scenes}).locator('button img').all()) {
       await image.scrollIntoViewIfNeeded();
       await expect.poll(() => image.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     }
@@ -264,6 +292,18 @@ for (const locale of [
 test('language selection preserves the current guide and the reference stays reachable', async ({page, isMobile}) => {
   await page.goto('docs/start');
   await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  await chooseChinese(page, isMobile);
+  await expect(page).toHaveURL(/\/OptPilot\/zh-CN\/docs\/start\/?$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+  await expect(page.locator('article').getByRole('heading', {level: 1})).toBeVisible();
+  const definition = page.locator('article a[href="/OptPilot/reference/definition-contracts/#starting-a-project"]');
+  await definition.click();
+  await expect(page).toHaveURL(/\/OptPilot\/reference\/definition-contracts\/#starting-a-project$/);
+  await expect(page.locator('#starting-a-project')).toBeVisible();
+  await expect(page.locator('body')).toContainText('optpilot');
+});
+
+async function chooseChinese(page: Page, isMobile: boolean) {
   if (isMobile) {
     await page.getByRole('button', {name: 'Toggle navigation bar'}).click();
     await expect(page.locator('.navbar-sidebar')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
@@ -281,12 +321,19 @@ test('language selection preserves the current guide and the reference stays rea
   const chinese = page.getByRole('link', {name: '中文', exact: true}).filter({visible: true});
   await expect(chinese).toBeInViewport({ratio: 1});
   await chinese.click();
-  await expect(page).toHaveURL(/\/OptPilot\/zh-CN\/docs\/start\/?$/);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
-  await expect(page.locator('article').getByRole('heading', {level: 1})).toBeVisible();
-  const definition = page.locator('article a[href="/OptPilot/reference/definition-contracts/#starting-a-project"]');
-  await definition.click();
-  await expect(page).toHaveURL(/\/OptPilot\/reference\/definition-contracts\/#starting-a-project$/);
-  await expect(page.locator('#starting-a-project')).toBeVisible();
-  await expect(page.locator('body')).toContainText('optpilot');
+}
+
+test('switching site language keeps the selected demo and changes the recording', async ({page, isMobile}) => {
+  await page.goto('./#example-projects');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const gallery = page.locator('#example-projects');
+  await gallery.getByRole('button', {name: /Automated Chemistry Lab/}).click();
+  await expect(gallery.locator('video')).toBeInViewport();
+  const video = gallery.locator('video');
+  await expect(video).toHaveAttribute('src', /demos\/en\/automated-lab\.mp4$/);
+  await chooseChinese(page, isMobile);
+  await expect(video).toHaveAttribute('src', /demos\/zh-CN\/automated-lab\.mp4$/);
+  await expect(video).toHaveAccessibleName('自动化学实验室');
+  await expect(video).toBeInViewport();
+  await expect(video.locator('track')).toHaveAttribute('srclang', 'zh-CN');
 });

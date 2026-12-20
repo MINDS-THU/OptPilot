@@ -42,7 +42,7 @@ export default function Home(): ReactNode {
                 <Link className="button button--primary button--lg" href={method}>
                   <Translate id="home.hero.method">How OptPilot works</Translate> <span aria-hidden="true">→</span>
                 </Link>
-                <Link className={styles.inlineLink} href="#cases">
+                <Link className={styles.inlineLink} href="#example-projects">
                   <Translate id="home.hero.examples">Explore examples</Translate> <span aria-hidden="true">↓</span>
                 </Link>
               </div>
@@ -108,9 +108,9 @@ export default function Home(): ReactNode {
           <div className={styles.container}>
             <header className={styles.scenesHeading}>
               <div className={styles.sectionCopy}>
-                <p className={styles.eyebrow}><Translate id="home.scenes.label">Included in Desktop</Translate></p>
+                <p className={styles.eyebrow}><Translate id="home.scenes.label">Desktop demos</Translate></p>
                 <Heading as="h2" id="scene-title"><Translate id="home.scenes.title">Example projects</Translate></Heading>
-                <p><Translate id="home.scenes.lead">Open each simulation as an editable project. Inspect the task definitions and trace saved evaluations through the results and replay.</Translate></p>
+                <p><Translate id="home.scenes.lead">Watch two runs side by side to see how a change in one part of a system affects the rest.</Translate></p>
               </div>
               <Link className={styles.inlineLink} href={scenes}>
                 <Translate id="home.scenes.link">Browse the project gallery</Translate> <span aria-hidden="true">→</span>

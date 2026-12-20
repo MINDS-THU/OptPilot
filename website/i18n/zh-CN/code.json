@@ -329,6 +329,12 @@
     "message": "标签",
     "description": "The title of the tag list page"
   },
+  "scene.video.watch": {
+    "message": "观看演示"
+  },
+  "scene.video.open": {
+    "message": "打开视频文件"
+  },
   "scene.fab.name": {
     "message": "晶圆厂"
   },
@@ -336,7 +342,7 @@
     "message": "三维洁净厂房中的晶圆加工设备与运输路线"
   },
   "scene.fab.note": {
-    "message": "把批次派工、天车搬运和配批放在一起观察，检查各个决策如何改变排队与机台占用。"
+    "message": "跟着一批晶圆找出延误的原因，再对比两种天车派单方式。"
   },
   "scene.lab.name": {
     "message": "自动化学实验室"
@@ -345,7 +351,7 @@
     "message": "三维实验室中的仪器工位、机械臂和移动载具"
   },
   "scene.lab.note": {
-    "message": "在同一个项目里检查接收站布局、仪器预约和机器人交接。"
+    "message": "看看机械臂交接样品的时机和实验顺序，如何影响当班能完成的样品数。"
   },
   "scene.asteria.name": {
     "message": "三层机加装配厂"
@@ -354,7 +360,7 @@
     "message": "三层机加装配厂剖视图，展示加工与物流楼层"
   },
   "scene.asteria.note": {
-    "message": "沿着跨楼层工单和货梯轨迹，检查车辆运动以及共用交接点的限制。"
+    "message": "跟着一批原料上楼，比较两种货梯调度方式下车队的等待时间。"
   },
   "home.meta.title": {
     "message": "复杂系统优化"
@@ -390,13 +396,13 @@
     "message": "查阅定义规范（英文）"
   },
   "home.scenes.label": {
-    "message": "Desktop 内置"
+    "message": "桌面端演示"
   },
   "home.scenes.title": {
     "message": "示例项目"
   },
   "home.scenes.lead": {
-    "message": "每个仿真都可以打开为可编辑项目。查看任务定义，并从已保存的评测追到结果和回放。"
+    "message": "把两次仿真并排回放，看看一个环节的变化如何影响整个系统。"
   },
   "home.scenes.link": {
     "message": "查看全部示例"

@@ -20,6 +20,7 @@ The default site URL is `http://localhost:3000/OptPilot/`. Use
 
 - `src/pages/index.tsx` introduces coupled decisions with modeling illustrations, then shows the definition graph and a comparison from the evaluated reporting-agent project.
 - `static/media/scenes/` contains the three simulator stills used in the gallery. See [capture credits](SCENE-CAPTURES.md).
+- `static/media/demos/{en,zh-CN}/` holds the Desktop recordings. Each of `wafer-fab`, `automated-lab` and `three-floor-factory` has a full-window MP4, a JPG poster and a matching WebVTT track. The selected site language determines the recording. The player keeps captions off by default because the video already includes the text. Link directly to a scene with `?demo=automated-lab#example-projects`.
 - `content/docs/scenes/` links the reporting-agent comparison and the three Desktop simulation cases to their recorded evidence.
 - `content/docs/intro.mdx` and `src/components/SystemExplainer/` explain the decision model and its definitions.
 - `content/docs/demo/` describes the Desktop client and links to public releases.
