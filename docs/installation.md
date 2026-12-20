@@ -28,9 +28,9 @@ From the checkout, run the [reporting-agent comparison](agent-tool-workflow.md).
 
 ## Desktop installers
 
-The [English](https://minds-thu.github.io/OptPilot/docs/demo/) and [简体中文](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo/) guides cover Desktop 0.2.0 for macOS on Apple silicon, Windows x64 and Linux x64. This version includes Core and an earlier Asteria project.
+The [English](https://minds-thu.github.io/OptPilot/docs/demo/) and [简体中文](https://minds-thu.github.io/OptPilot/zh-CN/docs/demo/) guides show the available Desktop version for macOS on Apple silicon, Windows x64 and Linux x64. Verify the standalone files against the checksum list for that version. The Windows EXE is unsigned. Check the download page for Microsoft Store availability.
 
-The [example packages](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) shown in the walkthroughs require Desktop 0.3.0. Desktop 0.2.0 cannot import them. You can [run the Wafer Fab comparison in Python](https://minds-thu.github.io/OptPilot/docs/start/#install-core) with the source ZIP and the Wafer Fab package while the 0.3.0 installer is pending.
+The [example packages](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) shown in the walkthroughs require Desktop 0.3.0. Desktop 0.2.0 cannot import them. You can [run the Wafer Fab comparison in Python](https://minds-thu.github.io/OptPilot/docs/start/#install-core) with the source ZIP and the Wafer Fab package without installing Desktop.
 
 Core source is public under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Desktop source is private. The Desktop 0.3.0 binaries distributed with `LICENSE-DESKTOP.txt` use Apache 2.0 for OptPilot’s own code. Third-party components and example material retain their own terms.
 

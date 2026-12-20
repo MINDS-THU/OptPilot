@@ -1,4 +1,5 @@
 import {expect, test, type Page, type Locator} from '@playwright/test';
+import {desktopRelease} from '../src/components/DesktopDownload/release';
 
 async function reachWithTab(page: Page, target: Locator) {
   for (let i = 0; i < 35; i += 1) {
@@ -715,9 +716,30 @@ for (const locale of [
     await page.goto(base);
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
     const article = page.locator('article');
-    const version = '0.2.0';
+    const {version, date, bytes, storeId, macSigning} = desktopRelease;
+    await expect(article.locator('time')).toHaveAttribute('datetime', date);
+    await expect(article.locator(`a[href$="/releases/tag/v${version}"]`).first()).toBeVisible();
+    const windows = article.getByRole('region', {name: 'Windows', exact: true});
+    await expect(windows.locator('a[download$=".exe"]')).toContainText(/unsigned|未签名/i);
+    const store = article.locator('a[href^="https://apps.microsoft.com/"]');
+    if (storeId) {
+      await expect(store).toHaveAttribute('href', `https://apps.microsoft.com/detail/${storeId}`);
+      await expect(store).toBeVisible();
+    } else {
+      await expect(store).toHaveCount(0);
+      await expect(windows).toContainText(/Microsoft Store.*(?:Not yet listed|暂未上架)/);
+    }
+    const install = article.locator('#installation');
+    await expect(install).toContainText(/unknown publisher|未知发布者/i);
+    await expect(install).toContainText('SHA-256');
+    await expect(install).toContainText(macSigning === 'notarized'
+      ? /notarized by Apple|通过 Apple 公证/
+      : macSigning === 'developer-id' ? /Notarization is unconfirmed|尚未确认公证状态/ : /not notarized|未经 Apple 公证/);
     const release = `https://github.com/MINDS-THU/OptPilot/releases/download/v${version}/`;
-    const packages = ['macOS-arm64.dmg', 'Windows-x64.exe', 'Linux-x64.AppImage', 'Linux-x64.deb'];
+    const packages = [
+      ['macOS-arm64.dmg', bytes.mac], ['Windows-x64.exe', bytes.win],
+      ['Linux-x64.AppImage', bytes.linux], ['Linux-x64.deb', bytes.deb],
+    ] as const;
     const downloads = article.locator('a[download]');
     await expect(downloads).toHaveCount(packages.length + 1);
     await expect(article.getByText('SHA256SUMS.txt', {exact: false}).first()).toHaveAttribute('href', release + 'SHA256SUMS.txt');
@@ -725,11 +747,12 @@ for (const locale of [
     await expect(verify.locator('pre').first()).toBeHidden();
     await article.locator('a[href="#verify"]').click();
     await expect(verify.locator('summary')).toBeInViewport();
-    for (const suffix of packages) {
+    for (const [suffix, size] of packages) {
       const file = `OptPilot-${version}-${suffix}`;
       const link = article.locator(`a[download="${file}"]`);
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute('href', release + file);
+      await expect(link).toContainText(`${Math.round(size / 1e6)} MB`);
       await expect(verify.locator('pre').filter({hasText: file})).toBeVisible();
     }
     await verify.locator('summary').press('Space');
@@ -740,7 +763,12 @@ for (const locale of [
     await expect(article.locator('#projects p').first()).toBeVisible();
     const projects = article.locator('#projects');
     await expect(projects).toContainText('Desktop 0.3.0');
-    await expect(projects).toContainText('Desktop 0.2.0');
+    if (version === '0.2.0') {
+      await expect(projects).toContainText('Desktop 0.2.0');
+      await expect(article.locator('a[href*="/releases/download/v0.3.0/"]')).toHaveCount(0);
+    } else {
+      await expect(projects).not.toContainText('Desktop 0.2.0');
+    }
     await expect(projects.locator('a[href="https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0"]')).toBeVisible();
     await page.goto(base + '#agent-setup');
     const agent = article.locator('#agent-setup');

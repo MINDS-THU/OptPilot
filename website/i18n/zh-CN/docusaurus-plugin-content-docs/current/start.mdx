@@ -6,6 +6,7 @@ hide_table_of_contents: true
 ---
 
 import GettingStarted, {Command, Path, Results, TrialLink} from '@site/src/components/GettingStarted';
+import {LegacyDesktop} from '@site/src/components/DesktopDownload';
 import FullSource from '@site/src/components/CoreExample/Source';
 
 <GettingStarted>
@@ -105,9 +106,13 @@ on_request
 
 ## 安装 Desktop {/* #desktop-install */}
 
-本教程需要 **Desktop 0.3.0** 和[晶圆厂项目包](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0)。当前[下载页提供的 Desktop 0.2.0](./demo/index.mdx#projects) 只内置 Asteria 三层工厂，无法导入晶圆厂项目包。
+本教程需要 **Desktop 0.3.0** 和[晶圆厂项目包](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0)。 [查看客户端下载页](./demo/index.mdx#projects)。
 
-在 Desktop 0.3.0 发布前，可以先[观看实录](/#walkthrough)，再用[试算数据](#desktop-results)核对结果。
+<LegacyDesktop>
+
+当前可下载的 Desktop 0.2.0 无法导入晶圆厂项目包。在 Desktop 0.3.0 发布前，可以先[观看实录](/#walkthrough)，再用[试算数据](#desktop-results)核对结果。
+
+</LegacyDesktop>
 
 ## 导入一份晶圆厂项目 {/* #desktop-import */}
 

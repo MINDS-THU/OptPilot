@@ -28,7 +28,7 @@ uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 
 ## 仿真场景
 
-[三个示例项目](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0)均提供中英文项目包。在客户端中打开这些项目需要官网演示使用的 Desktop 0.3.0。当前可下载的 Desktop 0.2.0 只内置旧版 Asteria 工厂，无法导入这些项目包。
+[三个示例项目](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0)均提供中英文项目包。在客户端中打开这些项目需要官网演示使用的 Desktop 0.3.0。旧版 Desktop 0.2.0 只内置旧版 Asteria 工厂，无法导入这些项目包。
 
 | 晶圆厂 | 自动化学实验室 | 三层机加装配厂 |
 | :---: | :---: | :---: |

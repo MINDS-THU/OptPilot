@@ -1,11 +1,11 @@
 ---
 title: 下载 OptPilot Desktop
-description: 下载适用于 macOS、Windows 或 Linux 的 OptPilot 桌面客户端，校验安装包并打开随附的三层工厂示例。
+description: 下载 OptPilot Desktop，了解 macOS、Windows 和 Linux 的安装方式、文件校验及演示项目的版本要求。
 hide_title: true
 hide_table_of_contents: true
 ---
 
-import DesktopDownload, {Checksums, Help} from '@site/src/components/DesktopDownload';
+import DesktopDownload, {Checksums, Help, LegacyDesktop, MacSignature, ReleaseNotes} from '@site/src/components/DesktopDownload';
 
 <DesktopDownload>
 
@@ -15,14 +15,14 @@ import DesktopDownload, {Checksums, Help} from '@site/src/components/DesktopDown
 
 <Checksums />
 
-校验值一致说明文件与发布清单相符。发布者签名是另一项检查，详见[发行说明](https://github.com/MINDS-THU/OptPilot/releases/tag/v0.2.0)。
+校验值一致说明文件与发布清单相符。签名信息请参阅 <ReleaseNotes />。
 
 </Help>
 
 <Help id="installation" title="如何安装？系统提示无法打开怎么办？">
 
-- **macOS**　仅适用于 Apple 芯片。打开磁盘映像，将 OptPilot 拖入「应用程序」并从该目录启动。此版本采用临时签名，未经 Apple 公证。如遇安全提示，请对照 [Apple 的说明](https://support.apple.com/zh-cn/102445)查看提示的含义。
-- **Windows**　运行 x64 安装程序。由于安装包未签名，Windows 可能显示「未知发布者」。如提示缺少 Visual C++ 运行库，请安装微软的 [Visual C++ v14 运行库（x64）](https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist/)。
+- **macOS**　仅适用于 Apple 芯片。打开磁盘映像，将 OptPilot 拖入「应用程序」并从该目录启动。<MacSignature />如遇安全提示，请对照 [Apple 的说明](https://support.apple.com/zh-cn/102445)查看提示的含义。
+- **Windows**　独立版 EXE 未签名，系统可能提示「未知发布者」。运行前请核对下载来源和 SHA-256。若来源不明、校验值不符或系统阻止安装，请停止操作。如提示缺少 Visual C++ 运行库，请安装微软的 [Visual C++ v14 运行库（x64）](https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist/)。
 - **Linux**　需要图形桌面。在文件管理器的权限设置中允许 AppImage 作为程序执行，再双击运行。Debian 或 Ubuntu 用户也可下载 DEB，用系统包管理器安装。
 
 如果系统阻止安装，请遵守所在机构的软件安装要求。向[项目团队反馈问题](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md)时，请附上安装包文件名、系统版本、处理器架构和错误信息，隐去日志中的凭据。
@@ -31,9 +31,15 @@ import DesktopDownload, {Checksums, Help} from '@site/src/components/DesktopDown
 
 <Help id="projects" title="如何打开官网演示中的三个示例项目？">
 
-官网演示使用 **Desktop 0.3.0**。[三个示例项目](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0)均提供中英文项目包。上方可下载的 **Desktop 0.2.0** 只内置旧版 Asteria 工厂，无法导入这些项目包。
+官网演示使用 **Desktop 0.3.0**。[三个示例项目](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0)均提供中英文项目包。
+
+<LegacyDesktop>
+
+上方可下载的 **Desktop 0.2.0** 只内置旧版 Asteria 工厂，无法导入这些项目包。
 
 在 0.3.0 客户端发布前，可以先[观看演示](/#example-projects)，或直接在浏览器里[对照晶圆厂的试算结果](../start.mdx#desktop-results)。
+
+</LegacyDesktop>
 
 使用 0.3.0 时，在「首页 → 项目库」里选择语言和项目，点击「下载」或「从缓存导入」。核对清单后，选择保存项目副本的目录。已有可信的 `.optpilot` 文件时，可选择「导入项目包」。
 

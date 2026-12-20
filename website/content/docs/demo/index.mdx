@@ -1,11 +1,11 @@
 ---
 title: Download OptPilot Desktop
-description: Download OptPilot Desktop for macOS, Windows or Linux, verify the installer and open the included Asteria factory example.
+description: Download OptPilot Desktop for macOS, Windows or Linux, verify your installer and check which version opens the demo projects.
 hide_title: true
 hide_table_of_contents: true
 ---
 
-import DesktopDownload, {Checksums, Help} from '@site/src/components/DesktopDownload';
+import DesktopDownload, {Checksums, Help, LegacyDesktop, MacSignature, ReleaseNotes} from '@site/src/components/DesktopDownload';
 
 <DesktopDownload>
 
@@ -15,14 +15,14 @@ import DesktopDownload, {Checksums, Help} from '@site/src/components/DesktopDown
 
 <Checksums />
 
-A matching hash confirms that the file matches the published checksum. For publisher signing, see the [release notes](https://github.com/MINDS-THU/OptPilot/releases/tag/v0.2.0).
+A matching hash confirms that the file matches the published checksum. For publisher signing details, see the <ReleaseNotes />.
 
 </Help>
 
 <Help id="installation" title="How do I install the app or troubleshoot a blocked launch?">
 
-- **macOS** · This installer requires Apple silicon. Open the disk image, drag OptPilot into Applications and start it from there. This build has an ad hoc signature and has not been notarized by Apple. See [Apple’s guide to security alerts](https://support.apple.com/en-us/102445) if macOS blocks the app.
-- **Windows** may display an unknown publisher warning because the x64 installer is unsigned. Run the installer and follow the prompts. If the Visual C++ runtime is missing, install Microsoft’s [Visual C++ v14 Redistributable (x64)](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/).
+- **macOS** · This installer requires Apple silicon. Open the disk image, drag OptPilot into Applications and start it from there. <MacSignature /> See [Apple’s guide to security alerts](https://support.apple.com/en-us/102445) if macOS blocks the app.
+- **Windows** · The standalone x64 EXE is unsigned. Windows may show an unknown publisher warning. Check the download source and SHA-256 before running it. Stop if the source is unclear, the hash differs or Windows blocks installation. If the Visual C++ runtime is missing, install Microsoft’s [Visual C++ v14 Redistributable (x64)](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/).
 - **Linux** requires a graphical desktop. Use the file manager to allow the AppImage to run as a program, then open it. On Debian or Ubuntu, you can also open the DEB with the system package installer.
 
 If your system blocks installation, follow your organization’s software policy. When [reporting an issue](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md), include the installer filename, OS version, processor architecture and error text. Remove credentials from any logs you share.
@@ -31,9 +31,15 @@ If your system blocks installation, follow your organization’s software policy
 
 <Help id="projects" title="How do I open the three projects shown in the walkthroughs?">
 
-The walkthroughs use **Desktop 0.3.0**. The [three example projects](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) are available in English and Simplified Chinese. The **Desktop 0.2.0** installer above includes an earlier Asteria project and cannot import these packages.
+The walkthroughs use **Desktop 0.3.0**. The [three example projects](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) are available in English and Simplified Chinese.
+
+<LegacyDesktop>
+
+The **Desktop 0.2.0** installer above includes an earlier Asteria project and cannot import these packages.
 
 Until the 0.3.0 installer is available, you can [watch the demos](/#example-projects) or [compare the saved wafer fab results](../start.mdx#desktop-results) in your browser.
+
+</LegacyDesktop>
 
 In 0.3.0, choose a language and project in **Home → Project library**, then select **Download** or **Import cached copy**. Review the files and choose a folder for your copy. If you have a trusted `.optpilot` file, use **Import package**.
 

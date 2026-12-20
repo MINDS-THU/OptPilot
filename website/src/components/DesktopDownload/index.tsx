@@ -5,23 +5,11 @@ import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {useHistorySelector} from '@docusaurus/theme-common';
 import CodeBlock from '@theme/CodeBlock';
+import {assets, desktopRelease, file, legacyDesktop, releaseNotes, releases, storeUrl, type Package} from './release';
 import styles from './styles.module.css';
 
-// Pin installers and checksums together. GitHub also hosts separate example releases.
-// Keep these URLs usable without client-side JavaScript or a GitHub API request.
-const releases = 'https://github.com/MINDS-THU/OptPilot/releases';
-const version = '0.2.0';
-const assets = `${releases}/download/v${version}`;
-const installers = {
-  mac: {suffix: 'macOS-arm64.dmg', bytes: 491294503},
-  win: {suffix: 'Windows-x64.exe', bytes: 414151025},
-  linux: {suffix: 'Linux-x64.AppImage', bytes: 699667701},
-  deb: {suffix: 'Linux-x64.deb', bytes: 547209616},
-};
-
-type Package = keyof typeof installers;
 type Platform = Exclude<Package, 'deb'>;
-const file = (id: Package) => `OptPilot-${version}-${installers[id].suffix}`;
+const {version, date, macSigning} = desktopRelease;
 
 function useChinese() {
   return useDocusaurusContext().i18n.currentLocale === 'zh-CN';
@@ -53,16 +41,48 @@ function PlatformIcon({platform}: {platform: Platform}) {
   );
 }
 
+export function LegacyDesktop({children}: {children: ReactNode}) {
+  return legacyDesktop ? <>{children}</> : null;
+}
+
+export function ReleaseNotes() {
+  const zh = useChinese();
+  return <a href={releaseNotes}>{zh ? '发行说明' : 'Release notes'} ↗</a>;
+}
+
+export function MacSignature() {
+  const zh = useChinese();
+  if (macSigning === 'notarized') {
+    return zh ? 'macOS 版已使用 Developer ID 签名并通过 Apple 公证。' : 'The macOS app is signed with Developer ID and notarized by Apple.';
+  }
+  if (macSigning === 'developer-id') {
+    return zh ? 'macOS 版已使用 Developer ID 签名，尚未确认公证状态。' : 'The macOS app is signed with Developer ID. Notarization is unconfirmed.';
+  }
+  return zh ? 'macOS 版采用临时签名，未经 Apple 公证。' : 'The macOS app has an ad hoc signature and is not notarized.';
+}
+
+function WindowsStore() {
+  const zh = useChinese();
+  if (!storeUrl) {
+    return <span>{zh ? 'Microsoft Store 暂未上架' : 'Microsoft Store · Not yet listed'}</span>;
+  }
+  return <a className={styles.alternate} href={storeUrl}>
+    {zh ? '前往 Microsoft Store' : 'Open Microsoft Store'} ↗
+  </a>;
+}
+
 function Installer({id, platform}: {id: Package; platform: string}) {
   const zh = useChinese();
-  const {suffix, bytes} = installers[id];
-  const format = id === 'linux' ? 'AppImage' : suffix.split('.').pop()!.toUpperCase();
+  const bytes = desktopRelease.bytes[id];
+  const format = id === 'linux' ? 'AppImage' : file(id).split('.').pop()!.toUpperCase();
   const size = `${Math.round(bytes / 1e6)} MB`;
-  const label = zh ? `下载 ${format}` : `Download ${format}`;
+  const label = id === 'win'
+    ? (zh ? '下载 EXE（未签名）' : 'EXE (unsigned)')
+    : (zh ? `下载 ${format}` : `Download ${format}`);
   return (
     <a className={id === 'deb' ? styles.alternate : styles.download}
       href={`${assets}/${file(id)}`} download={file(id)}
-      aria-label={`${label}, ${platform}, ${size}`}>
+      aria-label={`${!zh && id === 'win' ? 'Download ' : ''}${label}, ${platform}, ${size}`}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
         strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
@@ -78,15 +98,19 @@ function Platforms() {
     {id: 'mac', name: 'macOS', cpu: zh ? 'Apple 芯片 · arm64' : 'Apple silicon · arm64',
       hint: zh ? '将 OptPilot 拖入「应用程序」。' : 'Drag OptPilot into Applications.'},
     {id: 'win', name: 'Windows', cpu: 'Intel / AMD · x64',
-      hint: zh ? '运行安装程序，按提示完成安装。' : 'Follow the installer prompts.'},
+      hint: <WindowsStore />},
     {id: 'linux', name: 'Linux', cpu: zh ? '图形桌面 · x64' : 'Graphical desktop · x64'},
   ] as const;
   return (
     <div className={styles.sheet}>
       <div className={styles.release}>
         <strong>v{version}</strong>
-        <time dateTime="2026-11-29">{zh ? '2026 年 11 月 29 日' : 'Nov 29, 2026'}</time>
-        <a href={`${releases}/tag/v${version}`}>{zh ? '发行说明' : 'Release notes'} ↗</a>
+        <time dateTime={date}>
+          {new Date(date).toLocaleDateString(zh ? 'zh-CN' : 'en-US', {
+            year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
+          })}
+        </time>
+        <ReleaseNotes />
         <a href={releases}>{zh ? '所有版本' : 'All releases'} ↗</a>
       </div>
       <div className={styles.platforms}>
@@ -110,7 +134,7 @@ function Platforms() {
           strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/>
         </svg>
-        <span>{zh ? 'macOS 版未公证，Windows 版未签名。' : 'The macOS app is not notarized. The Windows installer is unsigned.'}</span>
+        <span><MacSignature />{' '}{zh ? 'Windows 独立版 EXE 未签名。' : 'The standalone Windows EXE is unsigned.'}</span>
         <HelpLink id="verify">{zh ? '如何校验' : 'How to verify'}</HelpLink>
         <a href={`${assets}/SHA256SUMS.txt`} download="SHA256SUMS.txt">SHA256SUMS.txt ↓</a>
       </div>
@@ -158,8 +182,14 @@ export default function DesktopDownload({children}: {children: ReactNode}) {
       <header className={styles.header}>
         <h1>{zh ? '下载 OptPilot Desktop' : 'Download OptPilot Desktop'}</h1>
         <p>
-          {zh ? '本版内置 Python 和 Asteria 三层工厂示例。' : 'This release includes Python and the Asteria factory example. '}
-          <HelpLink id="projects">{zh ? '官网演示使用 Desktop 0.3.0' : 'The demos use Desktop 0.3.0'} ↓</HelpLink>
+          {legacyDesktop
+            ? (zh ? '当前可下载的 Desktop 0.2.0 内置 Python 和 Asteria 三层工厂。' : 'Desktop 0.2.0 includes Python and the Asteria factory example. ')
+            : (zh ? '客户端内置 Python，可从项目库下载中英文示例。' : 'Desktop includes Python. Download examples in English or Chinese from the project library. ')}
+          <HelpLink id="projects">
+            {legacyDesktop
+              ? (zh ? '官网演示使用 Desktop 0.3.0' : 'The demos use Desktop 0.3.0')
+              : (zh ? '打开演示项目' : 'Open the demo projects')} ↓
+          </HelpLink>
         </p>
       </header>
       <Platforms />
@@ -167,11 +197,19 @@ export default function DesktopDownload({children}: {children: ReactNode}) {
         <img src={useBaseUrl('/media/scenes/asteria-factory.webp')} alt="" width="1600" height="900" />
         <div>
           <h2>{zh ? '首次启动' : 'Your first launch'}</h2>
-          <p>{zh ? 'OptPilot 会自动打开 Asteria 三层工厂。对比三种派车规则，看看发运量最高的方案是否也有最高的准时率。'
-            : 'On a fresh install, OptPilot opens the Asteria factory. Compare three dispatch policies to see which ships the most orders and which delivers the highest on-time rate.'}</p>
-          <p>{zh
-            ? <>以后可以从项目菜单选择 <strong>Open example project…</strong> 重新打开示例。</>
-            : <>To revisit the example, choose <strong>Open example project…</strong> from the project menu.</>}</p>
+          {legacyDesktop ? (
+            <>
+              <p>{zh ? 'OptPilot 会自动打开 Asteria 三层工厂。对比三种派车规则，看看发运量最高的方案是否也有最高的准时率。'
+                : 'On a fresh install, OptPilot opens the Asteria factory. Compare three dispatch policies to see which ships the most orders and which delivers the highest on-time rate.'}</p>
+              <p>{zh
+                ? <>以后可以从项目菜单选择 <strong>Open example project…</strong> 重新打开示例。</>
+                : <>To revisit the example, choose <strong>Open example project…</strong> from the project menu.</>}</p>
+            </>
+          ) : (
+            <p>{zh
+              ? <>在<strong>首页 → 项目库</strong>选择语言和示例项目，下载并导入一份副本。打开项目结构，在关系图里双击评测，查看报告和回放。</>
+              : <>Choose a language and an example under <strong>Home → Project library</strong>. Download and import a copy, then double-click an evaluation in the project graph to explore its report and replay.</>}</p>
+          )}
         </div>
       </section>
       {children}

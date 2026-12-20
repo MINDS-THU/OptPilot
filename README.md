@@ -28,7 +28,7 @@ Open `report.html` for the comparison or follow the [technical guide](https://mi
 
 ## Simulation scenes
 
-The [example projects](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) are available in English and Simplified Chinese. Opening them in Desktop requires the 0.3.0 client used in the walkthroughs. The current Desktop 0.2.0 installer includes an earlier Asteria project and cannot import these packages.
+The [example projects](https://github.com/MINDS-THU/OptPilot/releases/tag/examples-v0.3.0) are available in English and Simplified Chinese. Opening them in Desktop requires the 0.3.0 client used in the walkthroughs. The older Desktop 0.2.0 installer includes an earlier Asteria project and cannot import these packages.
 
 | Wafer Fab | Automated Chemistry Lab | Three-floor Machining & Assembly Plant |
 | :---: | :---: | :---: |
