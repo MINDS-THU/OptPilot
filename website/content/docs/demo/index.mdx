@@ -16,11 +16,23 @@ This guide covers **OptPilot Desktop 0.3.0**. [Check GitHub Releases](https://gi
 
 Download `SHA256SUMS.txt` from the same release. Open a terminal in the download directory and replace `FILENAME` with the installer filename.
 
-| Platform | Command |
-| --- | --- |
-| macOS | `shasum -a 256 "FILENAME"` |
-| Windows PowerShell | `Get-FileHash -Algorithm SHA256 -LiteralPath "FILENAME"` |
-| Linux | `sha256sum "FILENAME"` |
+**macOS**
+
+```sh
+shasum -a 256 "FILENAME"
+```
+
+**Windows PowerShell**
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath "FILENAME"
+```
+
+**Linux**
+
+```sh
+sha256sum "FILENAME"
+```
 
 Compare the entire hash with the line for that exact filename. If it differs, stop and download the file again from the release page. A matching hash verifies the download against the published checksum. Check the release notes separately for publisher signing. An ad hoc macOS signature carries no Developer ID or Apple notarization. A Windows build without Authenticode may show an unknown-publisher warning. If your system blocks the installer, follow your organization’s software policy.
 

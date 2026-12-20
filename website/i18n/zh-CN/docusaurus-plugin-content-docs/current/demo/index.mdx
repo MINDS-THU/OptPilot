@@ -16,11 +16,23 @@ description: 选择并校验 OptPilot Desktop 0.3.0 安装包，打开一条已�
 
 从同一个发行页下载 `SHA256SUMS.txt`。在下载目录打开终端，将下面命令中的 `FILENAME` 换成安装包的实际文件名。
 
-| 平台 | 命令 |
-| --- | --- |
-| macOS | `shasum -a 256 "FILENAME"` |
-| Windows PowerShell | `Get-FileHash -Algorithm SHA256 -LiteralPath "FILENAME"` |
-| Linux | `sha256sum "FILENAME"` |
+**macOS**
+
+```sh
+shasum -a 256 "FILENAME"
+```
+
+**Windows PowerShell**
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath "FILENAME"
+```
+
+**Linux**
+
+```sh
+sha256sum "FILENAME"
+```
 
 把完整的哈希值和清单中的同名文件核对。若不一致，先停止安装，再从发行页重新下载。哈希一致说明文件与发布的校验值相符。发布者签名另见发行说明。macOS 的 ad hoc 签名没有 Developer ID，也未经过 Apple 公证。没有 Authenticode 签名的 Windows 安装包可能触发未知发布者提示。若系统阻止安装，请遵守所在机构的软件安装要求。
 
