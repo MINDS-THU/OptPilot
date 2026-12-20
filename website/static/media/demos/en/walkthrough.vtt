@@ -1,0 +1,81 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.583
+A fab wants fewer empty trips without longer queues at the load ports.
+
+2
+00:00:05.583 --> 00:00:11.083
+Open the project in OptPilot and connect an agent to work with the model.
+
+3
+00:00:11.083 --> 00:00:16.250
+The agent registers an existing SimCraft model as the project environment.
+
+4
+00:00:16.250 --> 00:00:22.292
+The environment models the fab. Its interface specifies which decisions can change.
+
+5
+00:00:22.292 --> 00:00:27.333
+The same fab supports four tasks, each with a different goal.
+
+6
+00:00:27.333 --> 00:00:33.042
+Follow a task across the graph to find its two alternatives and their evaluations.
+
+7
+00:00:33.042 --> 00:00:38.667
+Test dispatch first. Both rules get the same release plan and the same fleet.
+
+8
+00:00:38.667 --> 00:00:45.417
+Both runs finished all 360 lots. Earlier pickups cut empty travel and port waits.
+
+9
+00:00:45.417 --> 00:00:52.292
+The saved fab replays show how the same lot moves under each dispatch rule.
+
+10
+00:00:52.292 --> 00:00:58.458
+In the lab, can the arm still place a vial after the receiving fixture moves?
+
+11
+00:00:58.458 --> 00:01:05.125
+The fixture task shows why the old placement failed the contact check.
+
+12
+00:01:05.125 --> 00:01:10.875
+The same lab can compare schedules by how many results arrive before shift change.
+
+13
+00:01:10.875 --> 00:01:16.667
+With both runs in sync, one arm waits for a handoff while the other heads to pickup.
+
+14
+00:01:16.667 --> 00:01:22.167
+In the three-floor plant, incoming material and finished goods share three lifts.
+
+15
+00:01:22.167 --> 00:01:28.500
+Change only the lift priorities and count how many shipments leave on time.
+
+16
+00:01:28.500 --> 00:01:34.542
+Select both runs and follow the same lot on the machining floor.
+
+17
+00:01:34.542 --> 00:01:41.083
+Both shipped 22 lots. The new lift rule delivered two fewer on time.
+
+18
+00:01:41.083 --> 00:01:46.667
+Back at the fab, share the model, tasks and comparison with a colleague.
+
+19
+00:01:46.667 --> 00:01:52.458
+Include the conversation so your colleague can see why you tested these rules.
+
+20
+00:01:52.458 --> 00:01:57.333
+Review the contents and save the project as a single .optpilot file.

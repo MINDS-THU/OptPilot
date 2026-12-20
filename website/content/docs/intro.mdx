@@ -1,37 +1,32 @@
 ---
 title: How OptPilot works
-description: Define decisions, study their interactions and trace the results to a recorded evaluation.
+description: Turn a decision in a complex system into an experiment, compare alternatives and share the project.
 ---
 
 import {DefinitionModel} from '@site/src/components/SystemExplainer';
+import ReferenceLink from '@site/src/components/ReferenceLink';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import Link from '@docusaurus/Link';
 
-The structure of a system determines which actions are possible. Scheduling decides when those actions can use shared resources. What happens during execution changes the state the next decision inherits. Those dependencies matter whenever a change that helps one part of a system can create a problem somewhere else.
+OptPilot helps you **optimize decisions in complex systems**. In a power grid, discharging a battery now leaves less energy for the evening peak. Rerouting traffic around a busy network link can overload another link. In a lab, moving a single instrument can change which transfers a robot can make.
 
-OptPilot gives teams and agents a way to describe these decisions and assess their effects under specified conditions.
+In each system, several parts interact. They may share a resource, depend on the same sequence of events or react to one another. A useful experiment follows the effects of a decision far enough to measure what matters to the people using the system.
 
-| Where the decision occurs | Reporting-agent example | What it changes |
-| --- | --- | --- |
-| Design | Use separate lookup and aggregation tools or one combined tool | Dependencies and which worker pools each request uses |
-| Operations | Admit requests by arrival time or earliest deadline | Which request uses the next available slot |
-| Execution | Decide whether to retry a transient failure | Time spent on recovery and capacity available for other work |
+## Choose a result that matters
 
-The same pattern can describe a power system's topology, dispatch and control, or a network's topology, traffic allocation and recovery. The project supplies the model or connector, cases and criteria.
+A factory wants to ship more orders on time. It could change which truck gets the next assignment, how lifts respond to calls or when orders enter production. In the [three-floor plant](./scenes/index.mdx#machining-plant), two lift policies shipped the same total number of lots. The difference was in how many met their deadlines.
 
-## Choose one decision boundary
+To measure the effect of lift dispatch, use the same arrivals and fleet for both policies. If you also want to change how much work enters production, test that separately and then try both changes together.
 
-Name the decision, the point at which it is made and the information available at that point. Specify which actions are allowed. Identify the parts of the system that stay fixed, the case inputs that can vary, and the measurements that would make a change worth keeping.
-
-Start with a decision you can measure. Keep shared conditions fixed when estimating the effect of one change. Evaluate combinations when one decision alters the options available to another. For example, choosing a tool layout changes which queues the admission rule can work with. Changing both at once evaluates the combination. Separate comparisons can help isolate the contribution of each change.
-
-## Connect the decision to evidence
+## Build the experiment
 
 <DefinitionModel />
 
-- The **Environment Interface** declares the operations and events at the boundary. An **Environment** supplies the implementation, such as an executable simulator or a tool service.
-- The **Task** describes the allowed decisions, available information and evaluation criteria. A **Task Instance** supplies one case with concrete inputs and conditions.
-- A **Candidate** supplies values or programs for the Task’s decisions. A design parameter and a policy that responds during execution can both be evaluated.
-- An **Evaluation** selects exact versions of the cases, Candidates and Environment. Its procedure determines how they run and what evidence the Task can score.
+- **Environment** runs the system model. Its **Environment Interface** specifies what a policy can observe and which decisions it can make.
+- **Task** defines what can change and how to judge the outcome. A **Task Instance** sets the conditions for one case, such as an hour of peak arrivals.
+- **Candidate** supplies a proposed setting or a policy that makes decisions during the run.
+- **Evaluation** runs the selected versions together and links each score to its measurements.
 
-A saved report links scores to the measurements and versions used in the run. That record lets an agent inspect a trade-off, propose a next change and compare the result on the selected cases. Results apply to the conditions and evidence captured in the project.
+You can keep the same environment as you move from one task to another. Open a saved evaluation to see which inputs and policies produced the result. When a run includes a recording, replay it to see where the two policies first made different choices.
 
-[Choose a first step](./start.mdx) · [Explore measured examples](./scenes/index.mdx) · [Read the definition reference](https://minds-thu.github.io/OptPilot/reference/definition-contracts/)
+<Link to={useBaseUrl('/#walkthrough')}>Watch a project from setup to export</Link> · [Get started](./start.mdx) · <ReferenceLink relativePath="definition-contracts/">Read the definition reference</ReferenceLink>

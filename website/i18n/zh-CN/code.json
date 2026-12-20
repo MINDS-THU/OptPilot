@@ -342,7 +342,7 @@
     "message": "三维洁净厂房中的晶圆加工设备与运输路线"
   },
   "scene.fab.note": {
-    "message": "跟着一批晶圆找出延误的原因，再对比两种天车派单方式。"
+    "message": "跟着晶圆从一台机到下一台机，看派车和凑批怎样影响等待时间。"
   },
   "scene.lab.name": {
     "message": "自动化学实验室"
@@ -351,7 +351,7 @@
     "message": "三维实验室中的仪器工位、机械臂和移动载具"
   },
   "scene.lab.note": {
-    "message": "看看机械臂交接样品的时机和实验顺序，如何影响当班能完成的样品数。"
+    "message": "改变机械臂交接样品的时机和实验顺序，比较交班前能完成多少份样品。"
   },
   "scene.asteria.name": {
     "message": "三层机加装配厂"
@@ -360,19 +360,19 @@
     "message": "三层机加装配厂剖视图，展示加工与物流楼层"
   },
   "scene.asteria.note": {
-    "message": "跟着一批原料上楼，比较两种货梯调度方式下车队的等待时间。"
+    "message": "跟着原料上楼，看它和下楼发货的成品怎样共用货梯。"
   },
   "home.meta.title": {
-    "message": "复杂系统优化"
+    "message": "优化复杂系统中的决策"
   },
   "home.meta.description": {
-    "message": "OptPilot 是面向复杂系统优化的工作台。将决策定义为任务，评测候选方案，并追溯每项结果。"
+    "message": "在 OptPilot 里用同一套模型试验不同方案，比较排队时间、成本和交付情况。"
   },
   "home.hero.title": {
     "message": "优化复杂系统中的决策"
   },
   "home.hero.lead": {
-    "message": "结构、调度和控制中的一处改动，可能改变系统其他环节面对的约束。OptPilot 把决策明确定义在项目中，让智能体能提出方案，并用运行记录核对影响。"
+    "message": "城市交通、电网、云服务都有一个共同点。各个环节相互影响，一处的决定会改变别处的选择，也会影响之后的结果。这样的系统就是我们说的复杂系统。"
   },
   "home.hero.method": {
     "message": "了解工作原理"
@@ -381,16 +381,16 @@
     "message": "浏览示例项目"
   },
   "home.model.label": {
-    "message": "工作原理"
+    "message": "OptPilot 能做什么"
   },
   "home.model.title": {
-    "message": "把决策定义成可验证的任务"
+    "message": "在同一个模型里试验多种决策"
   },
   "home.model.problem": {
-    "message": "环境接口界定可观测的信息和可执行的操作。任务定义要做的决策和评测标准。候选方案可以是一组设计参数、一条运行规则，也可以是在执行中作出响应的程序。"
+    "message": "在晶圆厂里，下一批晶圆送到哪台机、派哪辆天车去取、炉管要等多久才开炉，都可以单独设成任务，共用同一座工厂的模型。"
   },
   "home.model.method": {
-    "message": "评测固定使用的输入和执行流程。保存的运行记录把结果与约束检查关联到实际运行的版本。团队和智能体可以先核对收益与代价，再决定下一步。"
+    "message": "告诉智能体想改善什么、哪些条件必须满足。用同一张生产计划试跑各个方案。OptPilot 把每次运行的版本和结果一起保存，方便回放延误发生的过程。"
   },
   "home.model.link": {
     "message": "查阅定义规范（英文）"
@@ -402,7 +402,7 @@
     "message": "示例项目"
   },
   "home.scenes.lead": {
-    "message": "把两次仿真并排回放，看看一个环节的变化如何影响整个系统。"
+    "message": "跟着一批晶圆、一份样品或一张工单走一遍。把两次仿真并排回放，就能看到从哪一步开始有了差别。"
   },
   "home.scenes.link": {
     "message": "查看全部示例"
@@ -411,13 +411,13 @@
     "message": "从自己的系统开始"
   },
   "home.start.desktop": {
-    "message": "打开或新建项目，在一个工作区与助手协作、查看定义和检查结果。"
+    "message": "可以让智能体改造现有代码仓库，把你正在用的仿真程序接入 OptPilot 做实验。"
   },
   "home.start.download": {
     "message": "下载桌面客户端"
   },
   "home.start.core": {
-    "message": "用 CLI 或 Python 提供自己的环境和评测方法，也可以接入现有的工作流程。"
+    "message": "用 Python 或命令行定义任务、运行评测、读取保存的结果。"
   },
   "home.start.guide": {
     "message": "开始使用 Core"
@@ -471,193 +471,7 @@
     "message": "任务引用环境接口。"
   },
   "home.hero.scope": {
-    "message": "可以从一个决策开始，也可以联合评测共享资源或相互影响的决策。环境和评测方法由项目提供。"
-  },
-  "home.workflow.kicker": {
-    "message": "已评测项目示例"
-  },
-  "home.workflow.title": {
-    "message": "报表智能体"
-  },
-  "home.workflow.control": {
-    "message": "工具工作流"
-  },
-  "home.workflow.separate": {
-    "message": "拆分工具"
-  },
-  "home.workflow.combined": {
-    "message": "合并工具"
-  },
-  "home.workflow.queue": {
-    "message": "请求队列"
-  },
-  "home.workflow.lookup": {
-    "message": "识别账户"
-  },
-  "home.workflow.aggregate": {
-    "message": "汇总用量"
-  },
-  "home.workflow.query": {
-    "message": "合并查询"
-  },
-  "home.workflow.verify": {
-    "message": "核验结果"
-  },
-  "home.workflow.separatePath": {
-    "message": "队列中的请求先识别账户，再汇总用量，最后核验结果。"
-  },
-  "home.workflow.combinedPath": {
-    "message": "队列中的请求运行一次合并查询，随后核验结果。"
-  },
-  "home.workflow.attempts": {
-    "message": "工具调用次数"
-  },
-  "home.workflow.onTime": {
-    "message": "按时完成"
-  },
-  "home.workflow.valid": {
-    "message": "结果正确"
-  },
-  "home.workflow.conditions": {
-    "message": "同一组突发负载 · {count} 个请求"
-  },
-  "home.workflow.evidence": {
-    "message": "查看调用记录"
-  },
-  "decisionMap.agent.design": {
-    "message": "工具划分"
-  },
-  "decisionMap.agent.designEffect": {
-    "message": "工具的拆分方式决定哪些调用可以使用独立的工作池。"
-  },
-  "decisionMap.agent.effects": {
-    "message": "队列长度、完成时限、结果正确率"
-  },
-  "decisionMap.agent.execution": {
-    "message": "重试策略"
-  },
-  "decisionMap.agent.executionEffect": {
-    "message": "重试可能挽回失败的调用，也可能延长队列中其他请求的等待时间。"
-  },
-  "decisionMap.agent.label": {
-    "message": "智能体工作流"
-  },
-  "decisionMap.agent.operations": {
-    "message": "请求准入"
-  },
-  "decisionMap.agent.operationsEffect": {
-    "message": "准入规则决定哪些调用可以执行，以及还有多少容量留给重试。"
-  },
-  "decisionMap.design": {
-    "message": "系统设计"
-  },
-  "decisionMap.execution": {
-    "message": "控制与执行"
-  },
-  "decisionMap.feedback": {
-    "message": "观察指标"
-  },
-  "decisionMap.grid.design": {
-    "message": "馈线与储能布局"
-  },
-  "decisionMap.grid.designEffect": {
-    "message": "网络布局和储能位置决定哪些节点有可用容量。"
-  },
-  "decisionMap.grid.effects": {
-    "message": "电压约束、运行成本、备用容量"
-  },
-  "decisionMap.grid.execution": {
-    "message": "就地电压控制"
-  },
-  "decisionMap.grid.executionEffect": {
-    "message": "逆变器的控制设定会影响电压和剩余的响应能力。"
-  },
-  "decisionMap.grid.label": {
-    "message": "电力系统"
-  },
-  "decisionMap.grid.operations": {
-    "message": "功率调度与备用"
-  },
-  "decisionMap.grid.operationsEffect": {
-    "message": "功率调度决定哪些逆变器还有余量用于就地调压。"
-  },
-  "decisionMap.kicker": {
-    "message": "建模示意"
-  },
-  "decisionMap.lab.design": {
-    "message": "接收夹具布局"
-  },
-  "decisionMap.lab.designEffect": {
-    "message": "接收座移位后，可能需要先试机，再恢复作业。"
-  },
-  "decisionMap.lab.effects": {
-    "message": "调试时间、设备占用、验证结果"
-  },
-  "decisionMap.lab.execution": {
-    "message": "机械臂轨迹"
-  },
-  "decisionMap.lab.executionEffect": {
-    "message": "进给路径会影响安全间隙以及交接能否通过验证。"
-  },
-  "decisionMap.lab.label": {
-    "message": "化学实验室"
-  },
-  "decisionMap.lab.operations": {
-    "message": "设备预约"
-  },
-  "decisionMap.lab.operationsEffect": {
-    "message": "共用设备的可预约时段限制了能试验哪些交接路径。"
-  },
-  "decisionMap.network.design": {
-    "message": "链路与边缘容量"
-  },
-  "decisionMap.network.designEffect": {
-    "message": "链路容量和服务部署位置决定哪些路径可以承载流量。"
-  },
-  "decisionMap.network.effects": {
-    "message": "时延、丢包、带宽分配"
-  },
-  "decisionMap.network.execution": {
-    "message": "拥塞控制"
-  },
-  "decisionMap.network.executionEffect": {
-    "message": "调整发送速率会影响其他流量的时延、丢包率和吞吐量。"
-  },
-  "decisionMap.network.label": {
-    "message": "通信网络"
-  },
-  "decisionMap.network.operations": {
-    "message": "路由与准入"
-  },
-  "decisionMap.network.operationsEffect": {
-    "message": "多路流量共用一条路径时，队列积压可能触发拥塞控制。"
-  },
-  "decisionMap.operations": {
-    "message": "运行调度"
-  },
-  "decisionMap.revision": {
-    "message": "为下一轮调整提供依据"
-  },
-  "decisionMap.system": {
-    "message": "示例系统"
-  },
-  "decisionMap.title": {
-    "message": "决策如何相互影响"
-  },
-  "home.evidence.cases": {
-    "message": "查看已评测的项目"
-  },
-  "home.evidence.conditions": {
-    "message": "该项目对合成数据执行真实的 SQLite 查询，请求到达和服务用时由模型设定。"
-  },
-  "home.evidence.label": {
-    "message": "已记录的评测"
-  },
-  "home.evidence.lead": {
-    "message": "两套报表工作流处理同一批请求。工具的拆分方式和工作池容量决定哪些调用可以并行。运行记录能看出时间花在哪里，哪些请求没有按时完成。"
-  },
-  "home.evidence.title": {
-    "message": "工具设计如何改变请求队列"
+    "message": "用 OptPilot 比较不同方案，看看哪些环节省了时间，哪些环节多了成本。"
   },
   "systemModel.type.interface": {
     "message": "环境接口"
@@ -676,5 +490,101 @@
   },
   "systemModel.type.evaluation": {
     "message": "评测"
+  },
+  "home.hero.walkthrough": {
+    "message": "观看完整演示"
+  },
+  "home.walkthrough.label": {
+    "message": "完整流程演示"
+  },
+  "home.walkthrough.title": {
+    "message": "从接入模型到分享项目"
+  },
+  "home.walkthrough.steps": {
+    "message": "连接智能体，注册 SimCraft 模型，比较晶圆厂的两种派车规则。再用同一套方法检查实验室的设备改动和工厂的货梯调度，最后导出项目。"
+  },
+  "home.walkthrough.video": {
+    "message": "OptPilot 完整流程演示，涵盖三个示例项目"
+  },
+  "home.walkthrough.note": {
+    "message": "本地演示助手按预设对话运行晶圆厂试算。实验室和三层工厂使用项目中保存的实验记录。"
+  },
+  "decisionMap.title": {
+    "message": "一个决定会影响哪些环节"
+  },
+  "decisionMap.system": {
+    "message": "行业示例"
+  },
+  "decisionMap.transit.label": {
+    "message": "城市交通"
+  },
+  "decisionMap.transit.change": {
+    "message": "给快到路口的公交车多留几秒绿灯"
+  },
+  "decisionMap.transit.resource": {
+    "message": "两个方向共用一个信号周期。"
+  },
+  "decisionMap.transit.bus": {
+    "message": "公交车赶得上这次绿灯，全车乘客都少等一轮。"
+  },
+  "decisionMap.transit.cross": {
+    "message": "横向道路的绿灯时间缩短，能通过路口的车也少了。"
+  },
+  "decisionMap.transit.compare": {
+    "message": "把两个方向所有人的等待时间加起来，看看延长几秒合适。"
+  },
+  "decisionMap.grid.label": {
+    "message": "电力系统"
+  },
+  "decisionMap.grid.change": {
+    "message": "早高峰多用一部分电池里的电"
+  },
+  "decisionMap.grid.resource": {
+    "message": "碰上阴天，白天的光伏发电量可能不够把电池充满。"
+  },
+  "decisionMap.grid.morning": {
+    "message": "早上用电最紧张的时候，可以少从电网买电。"
+  },
+  "decisionMap.grid.evening": {
+    "message": "太阳下山后又到用电高峰，电池能供的电却少了。"
+  },
+  "decisionMap.grid.compare": {
+    "message": "试几种放电安排，比较全天电费和从电网取电的最高功率。"
+  },
+  "decisionMap.warehouse.label": {
+    "message": "仓储物流"
+  },
+  "decisionMap.warehouse.change": {
+    "message": "让送货进仓的车优先靠台卸货"
+  },
+  "decisionMap.warehouse.resource": {
+    "message": "进货和出货用的是同一批装卸工。"
+  },
+  "decisionMap.warehouse.inbound": {
+    "message": "新到的货能更早补上货架，拣货员少等一会儿。"
+  },
+  "decisionMap.warehouse.outbound": {
+    "message": "已经打包的订单可能赶不上当天最后一班车。"
+  },
+  "decisionMap.warehouse.compare": {
+    "message": "给出货预留不同的装车时间，比较当天有多少订单能按时发走。"
+  },
+  "decisionMap.cloud.label": {
+    "message": "云服务"
+  },
+  "decisionMap.cloud.change": {
+    "message": "同时启动更多模型训练任务"
+  },
+  "decisionMap.cloud.resource": {
+    "message": "训练任务和在线服务共用一批 GPU。"
+  },
+  "decisionMap.cloud.training": {
+    "message": "排队等 GPU 的训练任务少了。"
+  },
+  "decisionMap.cloud.requests": {
+    "message": "访问量突然上升时，用户可能要等更久才能收到回复。"
+  },
+  "decisionMap.cloud.compare": {
+    "message": "给在线服务预留不同数量的 GPU，比较用户等多久、训练能否按期完成。"
   }
 }

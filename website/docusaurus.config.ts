@@ -20,7 +20,7 @@ function referenceLink(relativePath = '') {
 const config: Config = {
   title: 'OptPilot',
   tagline:
-    'Optimize decisions across system design, operations, and execution.',
+    'Optimize decisions in complex systems.',
   favicon: 'img/optpilot-mark.svg',
 
   future: {

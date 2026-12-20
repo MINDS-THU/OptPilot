@@ -1,30 +1,41 @@
 ---
 title: 上手 OptPilot
-description: 查看已保存的评测，用 Core 在本地运行对照试验，或定义自己系统中的一项决策。
+description: 连接智能体，接入模型，比较两种方案，再把项目分享给同事。
 ---
 
 import ReferenceLink from '@site/src/components/ReferenceLink';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import Link from '@docusaurus/Link';
 
-## 在客户端查看已保存的评测
+[安装桌面客户端](./demo/index.mdx)后，可以先打开一个[示例项目](./scenes/index.mdx#recorded-runs)，查看已有的实验。要从头做一个项目，可以<Link to={useBaseUrl('/#walkthrough')}>观看完整演示</Link>，也可以按下面的步骤操作。
 
-从[客户端项目库](./scenes/index.mdx#recorded-runs)打开一个项目。在「项目结构 → 关系图」中选中一个任务，先核对它的决策和约束，再打开关联的评测。从评分追到对应测量与运行版本。如果测量包含可播放的仿真记录，选择「三维回放」即可在工作区查看。浏览和回放无需助手账号。
+## 接入自己的系统
 
-[选择安装包并核对平台要求](./demo/index.mdx)
+1. **连接编程智能体。** 在「智能体」里选择要用的助手，按需完成登录，在项目中开始对话。
+2. **准备模型。** 已经有仿真程序时，可以从 GitHub 克隆一份可信的代码，用「打开项目」选择本地目录，让智能体改造程序，使它能接收决策、记录结果。如果手头只有流程说明，就把输入数据、约束和运行规则交给智能体，请它用 SimCraft 建模。
+3. **注册环境。** 先让智能体用一个已知结果的小案例核对模型，再注册环境和环境接口。在「项目结构」里查看模型提供了哪些决策。
+
+## 比较两种做法
+
+以晶圆厂为例，车间想减少天车空驶，又担心装卸口排队更久。可以把投料表交给智能体，说明要比较什么。
+
+> 一种方案先派空闲最久的车，另一种先派能最快到达取货点的车。用同一张投料表和同一支车队各跑一次，比较空驶里程和等装卸口的时间。
+
+在关系图里核对任务和两种方案，用同一个任务实例运行评测。打开报告，比较两项指标，再回放一次取货过程。接下来想试炉管要等多久再开炉，可以在同一个环境上新建任务。
+
+## 分享项目
+
+点击「导出」，选择要附带的对话和附件。核对内容后保存为 `.optpilot` 文件，发给同事。对方可以通过「导入项目包」打开自己的副本，查看实验结果。
 
 ## 用 Core 跑一组对照试验 {/* #run-a-comparison-with-core */}
 
-从[报表智能体案例](./scenes/index.mdx#reporting-agent)开始。它在固定的请求负载上比较工具结构、请求准入和重试策略。工具对合成数据执行只读 SQLite 查询，请求时序和容量由模型设定。
-
-安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，然后在 Core 源码目录运行以下命令。每次使用新的输出目录。
+[库存示例](https://github.com/MINDS-THU/OptPilot/tree/main/catalog/optuna_inventory)用模拟需求比较不同的补货时机和订货量。安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，在 Core 源码根目录运行下列命令。每次运行请使用新的输出目录。
 
 ```sh
-uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
+uv run --extra optuna optpilot validate catalog/optuna_inventory/optpilot.experiment.yaml
+uv run --extra optuna python catalog/optuna_inventory/run.py --output ./inventory-results
 ```
 
-用 `report.html` 比较结果，用 `run.json` 核对单次工具调用。保存的评审记录本次使用的方案、案例和评分程序版本。这个本地对照试验无需 Docker 或模型账号。也可以按<ReferenceLink relativePath="agent-tool-workflow/#run-the-managed-evaluation-and-verify-the-saved-report">受管评测指南（英文）</ReferenceLink>在受支持的主机重跑，随后在客户端打开有运行记录的项目。
+在输出目录中打开 `training.html` 比较成本，再打开 `holdout.html`，查看选出的方案在另一组需求下表现如何。
 
-## 定义自己系统中的一项决策
-
-1. 了解[决策模型](./intro.mdx)，选定一项想评估的改动。
-2. 明确可选动作、可观测信息、案例输入和判断标准。初次比较时保持其他条件一致。
-3. 准备可以执行的环境，并选择受支持的运行方式。[定义参考（英文）](https://minds-thu.github.io/OptPilot/reference/definition-contracts/#starting-a-project)列出所需契约，[交互式评测](./interactive-evaluation.mdx)展示如何运行会在过程中请求决策的仿真。
+接入自己的模型时，可参考<ReferenceLink relativePath="definition-contracts/#starting-a-project">创建项目（英文）</ReferenceLink>和[运行交互式评测](./interactive-evaluation.mdx)。

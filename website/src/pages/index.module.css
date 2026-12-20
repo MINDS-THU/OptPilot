@@ -24,12 +24,8 @@
 }
 
 .heroScope {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding-top: 0.95rem;
-  border-top: 1px solid var(--optpilot-border);
-  color: var(--optpilot-ink-soft);
-  font-size: 0.81rem;
+  margin: 0.8rem 0 0;
+  color: var(--optpilot-ink);
   line-height: 1.6;
 }
 
@@ -77,8 +73,7 @@
 
 .heroFigure,
 .modelSection,
-.evidenceSection,
-.evidenceFigure,
+.walkthrough,
 .scenesSection {
   scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);
 }
@@ -105,35 +100,46 @@
 }
 
 .modelSection,
-.evidenceSection,
+.walkthrough,
 .scenesSection,
 .startSection {
   padding: clamp(2.6rem, 6vw, 5.5rem) 0;
 }
 
 .modelSection,
-.evidenceSection,
+.walkthrough,
 .scenesSection {
   border-bottom: 1px solid var(--optpilot-border);
 }
 
-.modelSection,
 .scenesSection,
 .startSection {
   background: var(--optpilot-surface-soft);
 }
 
-.evidenceLayout {
+.walkthroughHeading {
   display: grid;
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
-  align-items: center;
-  gap: clamp(1.45rem, 5.1vw, 5rem);
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 1rem 2rem;
+  margin-bottom: 1.5rem;
 }
 
-.evidenceLayout .evidenceContext {
-  padding-inline-start: 0.75rem;
-  border-inline-start: 2px solid var(--optpilot-border-strong);
-  font-size: 0.87rem;
+.walkthroughHeading > p {
+  max-width: 36rem;
+  margin: 0;
+  line-height: 1.6;
+  color: var(--optpilot-ink-soft);
+}
+
+.recording {
+  margin: 0;
+}
+
+.recording figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--optpilot-ink-soft);
 }
 
 .sectionCopy h2,
@@ -196,7 +202,7 @@
 @media (max-width: 900px) {
   .heroLayout,
   .modelLayout,
-  .evidenceLayout,
+  .walkthroughHeading,
   .startLayout {
     grid-template-columns: 1fr;
   }

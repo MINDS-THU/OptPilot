@@ -1,30 +1,41 @@
 ---
 title: Get started with OptPilot
-description: Inspect an existing evaluation, run a local comparison, or define a decision in your own system.
+description: Connect an agent, adapt a model, run a comparison and share the project with a colleague.
 ---
 
 import ReferenceLink from '@site/src/components/ReferenceLink';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import Link from '@docusaurus/Link';
 
-## Inspect a saved evaluation in Desktop
+[Install Desktop](./demo/index.mdx) and open an [example project](./scenes/index.mdx#recorded-runs) to explore a saved experiment. To build your own, <Link to={useBaseUrl('/#walkthrough')}>follow the full walkthrough</Link> or use the steps below.
 
-Open a project from the [Desktop project library](./scenes/index.mdx#recorded-runs). Choose a Task in **Project structure → Relationship graph**. Check its decisions and constraints, then open a linked Evaluation. Follow a score to its measurement and run versions. Choose **Replay in 3D** when the measurement includes a compatible simulation recording. Browsing and playback require no assistant account.
+## Bring a system into Desktop
 
-[Find an installer and check your platform](./demo/index.mdx)
+1. **Connect a coding agent.** Choose an agent under **Agents**, complete its sign-in if needed and start a conversation in your project.
+2. **Prepare a model.** If you have a simulator on GitHub, clone a trusted copy and choose **Open project** to open its folder. Ask the agent to adapt the simulator so it can accept decisions and record outcomes. If you are starting from a process description, give the agent the inputs, constraints and operating rules to build a SimCraft model.
+3. **Register the environment.** Ask the agent to check a small case against a known result, then register the environment and its interface. Check the model and the decisions it exposes in **Project structure**.
+
+## Compare two choices
+
+For a fab, start with a question such as how to cut empty travel without making vehicles queue longer. Give the agent a release plan and a concrete request.
+
+> Compare sending the vehicle that has been idle longest with sending the one that can get to pickup first. Use the same lots and the same fleet. Show me empty distance and time spent waiting at load ports.
+
+Review the task and both candidates in the relationship graph. Run the evaluations on the same task instance, then open the reports and compare both measures. Use the replay to inspect a particular pickup. To study furnace batching next, add another task to the same environment.
+
+## Share the project
+
+Choose **Export** and select the conversations and attachments you want to include. Review the contents, save the `.optpilot` file and share it with your colleague. They can use **Import package** to open their own copy and inspect the results.
 
 ## Run a comparison with Core {/* #run-a-comparison-with-core */}
 
-Start with the [reporting-agent case](./scenes/index.mdx#reporting-agent). It compares tool structure, admission and retry policies across fixed request workloads. Its tools execute read-only SQLite queries on synthetic data. Request timings and capacity are model inputs.
-
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/). From the Core source checkout, run the following command with a fresh output directory.
+The [inventory example](https://github.com/MINDS-THU/OptPilot/tree/main/catalog/optuna_inventory) tests when to reorder stock and how much to buy. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the Core source checkout. Choose a new output directory for each run.
 
 ```sh
-uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
+uv run --extra optuna optpilot validate catalog/optuna_inventory/optpilot.experiment.yaml
+uv run --extra optuna python catalog/optuna_inventory/run.py --output ./inventory-results
 ```
 
-Open `report.html` to compare results and `run.json` to inspect tool attempts. The saved review identifies the candidate, case and grader versions. The native Study needs no Docker or model account. A separate <ReferenceLink relativePath="agent-tool-workflow/#run-the-managed-evaluation-and-verify-the-saved-report">managed Evaluation guide</ReferenceLink> runs the workload on a supported host and opens its recorded measurements in Desktop.
+Open `training.html` in the output directory to compare costs. In `holdout.html`, check how the selected policy performed on fresh simulated demand.
 
-## Define a decision in your own system
-
-1. Read the [decision model](./intro.mdx) and choose one change you want to assess.
-2. Specify the allowed actions, observations, case inputs and success criteria. Keep the other conditions fixed for an initial comparison.
-3. Prepare an executable environment and choose a supported evaluation path. The [definition reference](https://minds-thu.github.io/OptPilot/reference/definition-contracts/#starting-a-project) covers the contracts. The [interactive evaluation guide](./interactive-evaluation.mdx) follows a simulator that requests decisions during a run.
+For your own model, see <ReferenceLink relativePath="definition-contracts/#starting-a-project">Starting a project</ReferenceLink> and [Run an interactive Evaluation](./interactive-evaluation.mdx).

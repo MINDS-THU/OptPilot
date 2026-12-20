@@ -39,10 +39,6 @@ function Content({metadata, items, sidebar}: Props): ReactNode {
   const methodPage = useBaseUrl('/docs/intro');
   const casesPage = useBaseUrl('/docs/scenes');
   const isIndex = metadata.permalink.replace(/\/$/, '') === notesIndex.replace(/\/$/, '');
-  const featured = isIndex ? items.find(
-    ({content}) => /\/agent-workflow-evidence\/?$/.test(content.metadata.permalink),
-  ) : undefined;
-  const archive = featured ? items.filter(item => item !== featured) : items;
   return (
     <BlogLayout sidebar={sidebar}>
       <header className="blogIndexHeader">
@@ -58,15 +54,9 @@ function Content({metadata, items, sidebar}: Props): ReactNode {
           </> : metadata.blogDescription}
         </div>
       </header>
-      {featured && (
-        <section aria-labelledby="featured-note-title" className="margin-top--lg">
-          <h2 id="featured-note-title">{zh ? '方法与实例' : 'Featured method'}</h2>
-          <BlogPostItems items={[featured]} />
-        </section>
-      )}
       <section aria-labelledby="notes-archive-title" className="margin-top--lg">
         <h2 id="notes-archive-title">{zh ? '技术笔记与版本记录' : 'Technical notes and release history'}</h2>
-        <BlogPostItems items={archive} />
+        <BlogPostItems items={items} />
       </section>
       <BlogListPaginator metadata={metadata} />
     </BlogLayout>

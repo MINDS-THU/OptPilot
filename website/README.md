@@ -18,10 +18,10 @@ The default site URL is `http://localhost:3000/OptPilot/`. Use
 
 ## Content
 
-- `src/pages/index.tsx` introduces coupled decisions with modeling illustrations, then shows the definition graph and a comparison from the evaluated reporting-agent project.
+- `src/pages/index.tsx` introduces decisions in complex systems, three examples, the definition graph and a walkthrough from connecting an agent to exporting a project.
 - `static/media/scenes/` contains the three simulator stills used in the gallery. See [capture credits](SCENE-CAPTURES.md).
-- `static/media/demos/{en,zh-CN}/` holds the Desktop recordings. Each of `wafer-fab`, `automated-lab` and `three-floor-factory` has a full-window MP4, a JPG poster and a matching WebVTT track. The selected site language determines the recording. The player keeps captions off by default because the video already includes the text. Link directly to a scene with `?demo=automated-lab#example-projects`.
-- `content/docs/scenes/` links the reporting-agent comparison and the three Desktop simulation cases to their recorded evidence.
+- `static/media/demos/{en,zh-CN}/` holds the Desktop recordings. Each of `wafer-fab`, `automated-lab`, `three-floor-factory` and `walkthrough` has a full-window MP4, a JPG poster and a matching WebVTT track. The selected site language determines the recording. The player keeps captions off by default because the video already includes the text. Link directly to a scene with `?demo=automated-lab#example-projects`.
+- `content/docs/scenes/` links each Desktop example to the corresponding recording and explains the tradeoffs.
 - `content/docs/intro.mdx` and `src/components/SystemExplainer/` explain the decision model and its definitions.
 - `content/docs/demo/` describes the Desktop client and links to public releases.
 - `content/docs/start.mdx` provides first-run paths for Desktop and Core; its Chinese counterpart lives under `i18n/zh-CN/docusaurus-plugin-content-docs/current/`.
