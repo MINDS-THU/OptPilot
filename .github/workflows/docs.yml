@@ -9,6 +9,7 @@ on:
       - "mkdocs.yml"
       - "pyproject.toml"
       - "website/**"
+      - "catalog/wafer_fab/define.py"
       - ".github/workflows/docs.yml"
       - "scripts/check_site_links.py"
   pull_request:
@@ -17,6 +18,7 @@ on:
       - "mkdocs.yml"
       - "pyproject.toml"
       - "website/**"
+      - "catalog/wafer_fab/define.py"
       - ".github/workflows/docs.yml"
       - "scripts/check_site_links.py"
   workflow_dispatch:

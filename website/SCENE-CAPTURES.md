@@ -9,6 +9,14 @@ These 1600 × 900 WebP images show the OptPilot simulation viewers with their in
 | [asteria-factory.webp](static/media/scenes/asteria-factory.webp) | Three floors in an exploded view | Initial state, demand multiplier 1.0, seed 17 |
 | [asteria-machining.webp](qa-media/scenes/asteria-machining.webp) | CNC centers and roller conveyors | The same plant state, viewed from the manufacturing floor. Kept as acceptance evidence. |
 
+## Gallery previews
+
+The three silent `*-preview.mp4` files under `static/media/scenes/` play for 4.75 seconds when a pointer hovers over a project. Both languages share the same previews. The full recordings and captions use the selected language.
+
+The fab and lab previews use the simulation area of the corresponding English Desktop recording, starting at 12.08 seconds. The fab uses a 720 × 404 crop at (778, 416). The lab uses a 736 × 414 crop at (760, 456). Both encode at 608 × 342 and 20 fps.
+
+The three-floor plant preview follows LOT-0001 through the receiving area. It uses the v4 environment’s recorded baseline from simulation second 165.5 to 177.5. The viewer rendered the scene directly at three device pixels per CSS pixel, retaining the yellow tracking ring. A 1440 × 900 capture was downsampled to 1152 × 720 at 24 fps to match the 16∶10 gallery frame. The camera moves independently of the full Desktop recording.
+
 ## Receiving-area clip
 
 The [WebM](qa-media/scenes/forklifts-receiving.webm) and [MP4](qa-media/scenes/forklifts-receiving.mp4) are acceptance captures of the receiving floor from a fixed overhead camera in the packaged OptPilot Desktop 0.3.0 macOS arm64 candidate. The viewer uses Environment v3 and the default balanced dispatch run with seed 42. We sampled the saved preview every quarter-second from 9 to 19 simulated seconds and encoded the same sequence at 24 frames per second, without audio. The [poster](qa-media/scenes/forklifts-receiving.webp) shows simulated second 13.

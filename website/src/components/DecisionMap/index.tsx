@@ -1,104 +1,101 @@
-import {useId, useRef, useState, type KeyboardEvent} from 'react';
-import Translate, {translate} from '@docusaurus/Translate';
+import {translate} from '@docusaurus/Translate';
+import IndustrySketch from './IndustrySketch';
 import styles from './styles.module.css';
+import ModelSystem from './ModelSystem';
+import AgentArchitecture from './AgentArchitecture';
+import DiscoveryCycle from './DiscoveryCycle';
 
-function systemCases() {
+function systems() {
   return [
     {
-      id: 'transit',
-      label: translate({id: 'decisionMap.transit.label', message: 'Transit'}),
-      change: translate({id: 'decisionMap.transit.change', message: 'Keep the light green for an approaching bus'}),
-      resource: translate({id: 'decisionMap.transit.resource', message: 'Both streets share the same signal cycle.'}),
-      outcomes: [
-        translate({id: 'decisionMap.transit.bus', message: 'Bus passengers avoid waiting through another red light.'}),
-        translate({id: 'decisionMap.transit.cross', message: 'People on the cross street get less time to get through.'}),
-      ],
-      compare: translate({id: 'decisionMap.transit.compare', message: 'Compare total time spent waiting across both streets, counting everyone on each bus.'}),
+      image: 'models',
+      Diagram: ModelSystem,
+      name: translate({id: 'systems.models', message: 'LLM training and inference'}),
+      tasks: translate({id: 'systems.models.tasks', message: 'Allocate GPUs across training and inference. Choose model size, training data mix, token budget and parallelism. Evaluate checkpoints, deploy a model and scale its replicas. Route requests and schedule prefill and decoding within memory and latency limits.'}),
     },
     {
-      id: 'grid',
-      label: translate({id: 'decisionMap.grid.label', message: 'Power grids'}),
-      change: translate({id: 'decisionMap.grid.change', message: 'Discharge the battery during the morning peak'}),
-      resource: translate({id: 'decisionMap.grid.resource', message: 'Cloudy weather limits how much solar power can recharge it by evening.'}),
-      outcomes: [
-        translate({id: 'decisionMap.grid.morning', message: 'The site buys less electricity at the morning peak.'}),
-        translate({id: 'decisionMap.grid.evening', message: 'Less stored energy is available when demand rises again after sunset.'}),
-      ],
-      compare: translate({id: 'decisionMap.grid.compare', message: 'Try different discharge times and compare the daily bill and the highest draw from the grid.'}),
+      image: 'agents',
+      Diagram: AgentArchitecture,
+      name: translate({id: 'systems.agents', message: 'Agentic AI systems'}),
+      tasks: translate({id: 'systems.agents.tasks', message: 'Design the agent loop and how agents share state and combine results. Decide which agent processes run in parallel and allocate time, tokens and compute. Log raw outputs from models and tools, then select excerpts or summaries from the full record for each context window. Improve Agent Skills, tool interfaces and memory retrieval.'}),
     },
     {
-      id: 'warehouse',
-      label: translate({id: 'decisionMap.warehouse.label', message: 'Warehousing'}),
-      change: translate({id: 'decisionMap.warehouse.change', message: 'Give incoming trucks priority at the dock'}),
-      resource: translate({id: 'decisionMap.warehouse.resource', message: 'The same crew handles incoming stock and outgoing orders.'}),
-      outcomes: [
-        translate({id: 'decisionMap.warehouse.inbound', message: 'Pickers get fresh stock sooner.'}),
-        translate({id: 'decisionMap.warehouse.outbound', message: 'Packed orders may miss the last truck of the day.'}),
-      ],
-      compare: translate({id: 'decisionMap.warehouse.compare', message: 'Vary the time reserved for loading and count how many orders ship on time.'}),
+      image: 'discovery',
+      Diagram: DiscoveryCycle,
+      name: translate({id: 'systems.discovery', message: 'Automated scientific discovery'}),
+      tasks: translate({id: 'systems.discovery.tasks', message: 'Choose hypotheses to test or properties to optimize. Set controls and quality criteria. Plan when to branch or repeat a test, schedule shared instruments and verify sample transfers. Use measurements to update the model and choose the next set of experimental conditions.'}),
     },
     {
-      id: 'cloud',
-      label: translate({id: 'decisionMap.cloud.label', message: 'Cloud services'}),
-      change: translate({id: 'decisionMap.cloud.change', message: 'Start more training jobs at once'}),
-      resource: translate({id: 'decisionMap.cloud.resource', message: 'Training jobs and live requests share the same GPUs.'}),
-      outcomes: [
-        translate({id: 'decisionMap.cloud.training', message: 'Fewer training jobs wait for a free GPU.'}),
-        translate({id: 'decisionMap.cloud.requests', message: 'During a traffic spike, users may wait longer for a reply.'}),
-      ],
-      compare: translate({id: 'decisionMap.cloud.compare', message: 'Try reserving GPUs for live requests and compare response times and training deadlines.'}),
+      image: 'power',
+      name: translate({id: 'systems.power', message: 'Power systems'}),
+      tasks: translate({id: 'systems.power.tasks', message: 'Site power plants and storage, plan grid upgrades and schedule maintenance. Choose which generators to run and how much reserve to keep. Balance output, battery use and flexible demand.'}),
+    },
+    {
+      image: 'care',
+      name: translate({id: 'systems.care', message: 'Hospital operations'}),
+      tasks: translate({id: 'systems.care.tasks', message: 'Allocate beds and equipment across departments. Coordinate staffing, appointments, surgery and recovery beds. Balance planned admissions with emergency demand and coordinate transfers and discharge.'}),
+    },
+    {
+      image: 'transit',
+      name: translate({id: 'systems.transit', message: 'Urban rail'}),
+      tasks: translate({id: 'systems.transit.tasks', message: 'Plan lines and interchanges. Set service patterns and headways to match demand. Coordinate timetables, trains, crews and maintenance. Add service for demand surges and adjust schedules during disruptions.'}),
+    },
+    {
+      image: 'supply',
+      name: translate({id: 'systems.supply', message: 'Supply chains'}),
+      tasks: translate({id: 'systems.supply.tasks', message: 'Locate plants and warehouses. Select suppliers and plan production. Set safety stock and replenishment rules based on demand and lead times. Assign orders to warehouses, route deliveries and manage returns.'}),
     },
   ] as const;
 }
 
 export default function DecisionMap() {
-  const [selected, setSelected] = useState(0);
-  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
-  const id = useId();
-  const systems = systemCases();
-
-  function onTabKey(event: KeyboardEvent<HTMLButtonElement>) {
-    let index = selected;
-    switch (event.key) {
-      case 'Home': index = 0; break;
-      case 'End': index = systems.length - 1; break;
-      case 'ArrowLeft': index = (selected - 1 + systems.length) % systems.length; break;
-      case 'ArrowRight': index = (selected + 1) % systems.length; break;
-      default: return;
-    }
-    event.preventDefault();
-    setSelected(index);
-    tabs.current[index]?.focus();
-  }
-
   return (
-    <figure className={styles.figure} aria-labelledby={id + '-title'}>
-      <figcaption className={styles.caption}>
-        <strong id={id + '-title'}><Translate id="decisionMap.title">How one decision affects the rest of a system</Translate></strong>
-      </figcaption>
-      <div className={styles.tabs} role="tablist"
-        aria-label={translate({id: 'decisionMap.system', message: 'Example systems'})}>
-        {systems.map((system, index) => (
-          <button key={system.id} ref={button => {tabs.current[index] = button;}}
-            className={styles.tab} type="button" role="tab"
-            id={id + '-tab-' + system.id} aria-controls={id + '-panel-' + system.id}
-            aria-selected={selected === index} tabIndex={selected === index ? 0 : -1}
-            onClick={() => setSelected(index)} onKeyDown={onTabKey}>
-            {system.label}
-          </button>
+    <figure className={styles.landscape} aria-label={translate({id: 'systems.title', message: 'Decision tasks in complex systems'})}>
+      <svg width="0" height="0" aria-hidden="true" focusable="false" className={styles.palette}>
+        <defs>
+          {/* The detail drawings have opaque white paper. Keep graphite strokes
+              neutral and map saturated marks to lavender, preserving shading. */}
+          <filter id="optpilot-sketch-palette" colorInterpolationFilters="sRGB">
+            <feColorMatrix type="matrix" values="
+               0.17  1.11 -0.28 0 0
+               0.38  0.77 -0.15 0 0
+              -0.08  1.53 -0.45 0 0
+               0     0     0    1 0" />
+          </filter>
+          <filter id="optpilot-sketch-palette-dark" colorInterpolationFilters="sRGB">
+            <feColorMatrix type="matrix" values="
+              -0.46 -0.05 -0.49 0 1
+              -0.25 -0.45 -0.30 0 1
+              -0.77  0.46 -0.69 0 1
+               0     0     0    1 0" />
+          </filter>
+          {/* The transparent scenes use two inks. Their green channel separates
+              the linework from the broad blue washes replaced in IndustrySketch. */}
+          <filter id="optpilot-linework" colorInterpolationFilters="sRGB">
+            <feComponentTransfer>
+              <feFuncG type="table" tableValues="0 0 0 .19 .34 .34 .34 .34 .34" />
+            </feComponentTransfer>
+            <feColorMatrix type="matrix" values="
+              0  0 0 0 .19
+              0  0 0 0 .18
+              0  0 0 0 .205
+              0 -1 0 1 0" />
+          </filter>
+        </defs>
+      </svg>
+      <ul className={styles.examples}>
+        {systems().map(item => (
+          <li key={item.image} className={'Diagram' in item ? styles.system : styles.industry}>
+            <span className={styles.drawing}>
+              {'Diagram' in item ? <item.Diagram /> : <IndustrySketch name={item.image} />}
+            </span>
+            <div className={styles.caption}>
+              <strong>{item.name}</strong>
+              <p>{item.tasks}</p>
+            </div>
+          </li>
         ))}
-      </div>
-      {systems.map((system, index) => (
-        <div key={system.id} className={styles.panel} id={id + '-panel-' + system.id}
-          role="tabpanel" tabIndex={0} aria-labelledby={id + '-tab-' + system.id} hidden={selected !== index}>
-          <strong className={styles.change}>{system.change}</strong>
-          <p className={styles.resource}>{system.resource}</p>
-          <ul className={styles.outcomes}>
-            {system.outcomes.map(outcome => <li key={outcome}>{outcome}</li>)}
-          </ul>
-          <p className={styles.compare}>{system.compare}</p>
-        </div>
-      ))}
+      </ul>
     </figure>
   );
 }

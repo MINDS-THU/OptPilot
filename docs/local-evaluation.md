@@ -60,7 +60,7 @@ Generator budgets may be empty or contain only `trial_count` limits, with
 charges each admitted trial identity once in the same transaction that checks
 the limit; exact retries do not charge again, and cancellation does not refund
 an accepted trial. These limits do not bound Generator program count or elapsed
-time. Execution-count and wall-time budgets are unsupported on this local path.
+time. Local Generator trials do not support execution-count or wall-time budgets.
 
 ## Shared Callback systems in Desktop
 

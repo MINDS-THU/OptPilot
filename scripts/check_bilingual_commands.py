@@ -15,9 +15,12 @@ PAIRS = (
     (Path("README.md"), Path("README.zh-CN.md")),
     (EN_DOCS / "start.mdx", ZH_DOCS / "start.mdx"),
     (EN_DOCS / "demo/index.mdx", ZH_DOCS / "demo/index.mdx"),
+    (EN_DOCS / "interactive-evaluation.mdx", ZH_DOCS / "interactive-evaluation.mdx"),
 )
 SHELL_LANGUAGES = {"sh", "shell", "bash", "zsh", "bat", "cmd", "powershell", "pwsh"}
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})\s*(.*)$")
+# MDX guides can render a shared command by name instead of duplicating a fence.
+COMMAND = re.compile(r"""^\s*<Command\s+name=(["'])([\w-]+)\1\s*/>\s*$""")
 
 
 def command_blocks(path: Path) -> list[tuple[int, str, list[str]]]:
@@ -26,6 +29,16 @@ def command_blocks(path: Path) -> list[tuple[int, str, list[str]]]:
     for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         match = FENCE.fullmatch(line)
         if not fence:
+            # Both download guides render the same installer commands.
+            if path.suffix == ".mdx" and re.fullmatch(r"\s*<Checksums\s*/>\s*", line):
+                blocks.append((line_number, "Checksums", []))
+                continue
+            if path.suffix == ".mdx" and re.search(r"<Command\b", line):
+                command = COMMAND.fullmatch(line)
+                if not command:
+                    raise ValueError(f"{path}:{line_number}: expected a named Command component")
+                blocks.append((line_number, "Command", [command[2]]))
+                continue
             if match is None:
                 continue
             fence, info = match.groups()

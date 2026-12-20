@@ -1,4 +1,7 @@
 {
+  "link.item.label.Where it fits": {
+    "message": "项目定位"
+  },
   "link.title.Product": {
     "message": "产品",
     "description": "The title of the footer links column with title=Product"
@@ -16,7 +19,7 @@
     "description": "The label of footer link with label=OptPilot Desktop"
   },
   "link.item.label.Getting Started": {
-    "message": "开始使用",
+    "message": "快速上手",
     "description": "The label of footer link with label=Getting Started"
   },
   "link.item.label.GitHub": {
@@ -41,13 +44,13 @@
     "message": "Core 许可（Apache-2.0）",
     "description": "The label of the Core source license link"
   },
-  "link.item.label.How it works": {
-    "message": "工作原理"
-  },
   "link.item.label.Examples": {
     "message": "示例项目"
   },
-  "link.item.label.Engineering Notes": {
-    "message": "工程笔记"
+  "link.item.label.Articles": {
+    "message": "文章"
+  },
+  "link.item.label.Documentation": {
+    "message": "文档（英文）"
   }
 }

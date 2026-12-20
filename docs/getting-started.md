@@ -10,7 +10,7 @@ Browsing saved reports needs no assistant account. The [Desktop guide](https://m
 
 ## Run a local comparison
 
-The [reporting-agent workflow](agent-tool-workflow.md#run-the-native-study) uses the Python Study path to compare five configurations across three fixed workloads. Tool calls use read-only SQLite with synthetic inputs and modeled timing. The Study can run from the Core checkout without a model account or Docker.
+The [reporting-agent workflow](agent-tool-workflow.md#run-the-native-study) uses the Python Study path to compare five configurations across three fixed workloads. Tool calls use read-only SQLite with synthetic inputs and modeled timing. Run the Study from the [Core source checkout](installation.md#core-from-source) without a model account or Docker.
 
 Open the HTML summary and check an individual trial in the saved run. The review identifies the exact case, grader and Candidate versions used by the trial.
 

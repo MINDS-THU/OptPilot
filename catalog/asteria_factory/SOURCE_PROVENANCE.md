@@ -1,5 +1,20 @@
 # Source provenance
 
+## Original scenario
+
+The Asteria factory is a synthetic scenario. The original design brief specified
+three 80 m × 55 m floors, their production stages, two freight elevators and a
+central goods lift. The simulator treats all three as single-carrier lifts.
+The project authors set the arrival, processing, failure and rework parameters.
+The original modeling records identify no reference plant, published dataset or
+paper as the basis for those values.
+
+The original 3D scene used [MuJoCo Menagerie's UR5e](https://github.com/google-deepmind/mujoco_menagerie/tree/8161bba264d7fa7c99ca301e91e7fb44737676ad/universal_robots_ur5e)
+for assembly arms and [Kenney Factory Kit](https://kenney.nl/assets/factory-kit)
+for some machinery and conveyors. These assets supplied visual geometry only.
+
+## OptPilot adaptation
+
 The source project is the generated Asteria directory
 `des_robotics_social_sim/projects/asteria-multi-floor-smart-factory-ceff0a09d40c`,
 which has no VCS revision. The user explicitly authorized public redistribution

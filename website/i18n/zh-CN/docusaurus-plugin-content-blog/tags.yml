@@ -1,3 +1,24 @@
+environment:
+  label: 环境
+  permalink: /environment
+  description: 系统怎样运行？通过环境接口能观察什么、执行哪些操作？
+task:
+  label: 任务
+  permalink: /task
+  description: 要优化什么决策？用哪些任务实例或任务集来检验？
+candidate:
+  label: 候选方案
+  permalink: /candidate
+  description: 具体要测试哪条规则、哪段程序或哪份设计？
+generator:
+  label: 方案生成器
+  permalink: /generator
+  description: 怎样提出新方案，或根据已有结果改进方案？
+evaluation:
+  label: 评测
+  permalink: /evaluation
+  description: 在什么条件下测量、比较和复核方案的表现？
 architecture:
-  label: 架构
+  label: 平台工程
   permalink: /architecture
+  description: OptPilot 如何管理版本、运行实验和保存证据？

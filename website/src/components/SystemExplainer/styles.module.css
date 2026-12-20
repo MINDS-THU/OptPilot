@@ -5,8 +5,8 @@
   border: 1px solid var(--optpilot-border-strong);
   border-radius: 0.75rem;
   background:
-    linear-gradient(90deg, transparent 0 0.96rem, rgba(73, 105, 105, 0.075) 0.96rem 1rem, transparent 1rem),
-    linear-gradient(0deg, transparent 0 0.96rem, rgba(73, 105, 105, 0.075) 0.96rem 1rem, transparent 1rem),
+    linear-gradient(90deg, transparent 0 0.96rem, var(--optpilot-grid) 0.96rem 1rem, transparent 1rem),
+    linear-gradient(0deg, transparent 0 0.96rem, var(--optpilot-grid) 0.96rem 1rem, transparent 1rem),
     var(--optpilot-surface);
   background-size: 1rem 1rem;
 }

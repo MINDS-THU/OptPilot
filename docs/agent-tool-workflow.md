@@ -7,12 +7,12 @@ This example uses real, read-only SQLite queries over synthetic usage records. R
 | Decision | What the project varies | Evidence |
 | --- | --- | --- |
 | Workflow design | Separate account resolution and aggregation or one combined tool | Tool calls and pool usage for each request |
-| Operations | Admit by arrival time or by earliest deadline | Start and completion tick, deadline met |
+| Scheduling | Admit by arrival time or by earliest deadline | Start and completion tick, deadline met |
 | Execution | Allow no retries or one retry for transient errors | Failed attempts, retries and verified results |
 
 ## Run the native Study
 
-From the Core source checkout, use a new output directory.
+From the [Core 0.3.0 source checkout](installation.md#core-from-source), use a new output directory.
 
 ```sh
 uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
@@ -20,11 +20,18 @@ uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 
 Open `report.html` for the comparisons. Use `run.json` to inspect tool calls and `review.json` to identify the frozen case, grader and Candidate versions. The current workload shows how fewer tool calls can coexist with more missed deadlines when combined requests compete for one worker pool. Check the inputs and per-request records before transferring that observation to another service.
 
-[Source, workload and verification details](https://github.com/MINDS-THU/OptPilot/tree/main/catalog/agent_tool_workflow/)
+See `catalog/agent_tool_workflow/README.md` for the workload and verification details.
 
 ## Inspect the definitions in Desktop
 
-Run the catalog's [registration command](https://github.com/MINDS-THU/OptPilot/tree/main/catalog/agent_tool_workflow/#run-the-same-workload-as-a-definition-v1-evaluation) with `--register-only` and the immutable ID of the Python image you plan to use. Docker can stay offline during registration. Open the generated folder with **Open project**. The relationship graph connects the Task, three Task Instances and five Candidates to the Evaluation. **Expand all** shows the versions inside the folded groups.
+Use a fresh folder and replace `IMAGE_ID` with the immutable ID of the Python image you plan to use. Docker can stay offline during registration.
+
+```sh
+uv run python catalog/agent_tool_workflow/run_definition.py \
+  ./reporting-workflow-inspection --image IMAGE_ID --register-only
+```
+
+Open the generated folder with **Open project**. The relationship graph connects the Task, three Task Instances and five Candidates to the Evaluation. **Expand all** shows the versions inside the folded groups.
 
 Registration writes definitions and version references. The native results remain in the Study output directory.
 

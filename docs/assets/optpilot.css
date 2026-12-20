@@ -1,0 +1,146 @@
+/* Material serves the reference separately from the bilingual product site. */
+:root {
+  --md-text-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --md-code-font: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+body[data-md-color-scheme] {
+  --optpilot-heading: #29282e;
+  --md-default-fg-color: #45414c;
+  --md-default-fg-color--light: #625e69;
+  --md-default-fg-color--lighter: #928a9d;
+  --md-default-fg-color--lightest: #d7d4e0;
+  --md-default-bg-color: #f9f8fc;
+  --md-primary-fg-color: #654879;
+  --md-primary-fg-color--light: #79648f;
+  --md-primary-fg-color--dark: #503660;
+  --md-primary-bg-color: #fff;
+  --md-accent-fg-color: var(--md-primary-fg-color--dark);
+  --md-accent-fg-color--transparent: #f1eaf4;
+  --md-accent-bg-color: var(--md-primary-bg-color);
+  --md-typeset-a-color: var(--md-primary-fg-color);
+  --md-typeset-table-color: var(--md-default-fg-color--lightest);
+  --md-typeset-table-color--light: var(--md-accent-fg-color--transparent);
+  --md-typeset-mark-color: #e1d2ef;
+  --md-code-bg-color: #efedf4;
+  --md-code-fg-color: var(--optpilot-heading);
+  --md-code-hl-color: var(--md-primary-fg-color);
+  --md-code-hl-color--light: var(--md-typeset-mark-color);
+  --md-code-hl-comment-color: var(--md-default-fg-color--light);
+  --md-code-hl-operator-color: var(--md-primary-fg-color);
+  --md-code-hl-punctuation-color: var(--md-default-fg-color--light);
+  --md-code-hl-keyword-color: var(--md-primary-fg-color);
+  --md-code-hl-function-color: #74438c;
+  --md-code-hl-constant-color: #59469b;
+  --md-code-hl-string-color: #805067;
+  --md-code-hl-number-color: var(--md-code-hl-constant-color);
+  --md-footer-bg-color: #25232b;
+  --md-footer-bg-color--dark: var(--md-footer-bg-color);
+  --md-footer-fg-color: #ceafe7;
+  --md-footer-fg-color--light: #d7d4e0;
+  --md-footer-fg-color--lighter: #c6c1ce;
+}
+
+@media screen {
+  body[data-md-color-scheme='slate'] {
+    --optpilot-heading: #f3f0f6;
+    --md-default-fg-color: #e0dce6;
+    --md-default-fg-color--light: #c6c1ce;
+    --md-default-fg-color--lighter: #9b93a6;
+    --md-default-fg-color--lightest: #504b5b;
+    --md-default-bg-color: #1c1b21;
+    --md-primary-fg-color: #ceafe7;
+    --md-primary-fg-color--light: #ba98d7;
+    --md-primary-fg-color--dark: #e6d0f6;
+    --md-primary-bg-color: var(--md-default-bg-color);
+    --md-accent-fg-color--transparent: #322a3e;
+    --md-typeset-mark-color: #544066;
+    --md-code-bg-color: #2e2a37;
+    --md-code-hl-function-color: #e2b1ff;
+    --md-code-hl-constant-color: #c6b8ff;
+    --md-code-hl-string-color: #e9b9cf;
+  }
+}
+
+::selection {
+  background: var(--md-typeset-mark-color);
+  color: var(--optpilot-heading);
+}
+
+.md-header {
+  --md-primary-fg-color: var(--md-default-bg-color);
+  --md-primary-bg-color: var(--optpilot-heading);
+  --md-primary-bg-color--light: var(--md-default-fg-color--light);
+  box-shadow: 0 1px var(--md-default-fg-color--lightest);
+}
+
+.md-header__title {
+  font-size: 1rem;
+}
+
+.md-header .md-search__input::placeholder {
+  color: var(--md-default-fg-color--light);
+  opacity: 1;
+}
+
+.md-header__button:hover,
+.md-source:hover {
+  color: var(--md-accent-fg-color);
+  opacity: 1;
+}
+
+@media screen and (min-width: 60em) {
+  .md-search__form {
+    background: var(--md-code-bg-color);
+    border-radius: .3rem;
+  }
+
+  .md-search__form:hover {
+    background: var(--md-accent-fg-color--transparent);
+  }
+}
+
+.md-nav, .md-nav__link .md-typeset, .md-source, .md-tabs__link {
+  font-size: .8rem;
+  line-height: 1.4;
+}
+
+.md-nav__source, .md-nav__link--active {
+  background-color: var(--md-accent-fg-color--transparent);
+  color: var(--md-primary-fg-color);
+}
+
+.md-nav__link--active {
+  font-weight: 600;
+}
+
+/* Keep Material's larger touch targets in the mobile drawer. */
+@media screen and (min-width: 76.25em) {
+  .md-nav__link[href] {
+    border-radius: .26rem;
+    margin-block-start: .12rem;
+    margin-inline-start: -.32rem;
+    padding: .2rem .32rem;
+  }
+
+  .md-nav__link[href]:is(:hover, :focus-visible) {
+    background: var(--md-accent-fg-color--transparent);
+  }
+}
+
+.md-content .md-typeset :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--optpilot-heading);
+}
+
+.md-content .md-typeset :is(p, li, td) a:not(.md-button, .headerlink) {
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+
+.md-clipboard, .md-code__button {
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .tabbed-labels {
+  --md-default-fg-color: var(--md-primary-fg-color);
+}

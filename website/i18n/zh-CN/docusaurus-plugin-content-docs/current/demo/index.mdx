@@ -1,69 +1,72 @@
 ---
-title: 下载 OptPilot 桌面客户端
-description: 选择并校验 OptPilot Desktop 0.3.0 安装包，打开一条已保存的评测。
+title: 下载 OptPilot Desktop
+description: 下载适用于 macOS、Windows 或 Linux 的 OptPilot 桌面客户端，校验安装包并打开随附的三层工厂示例。
+hide_title: true
+hide_table_of_contents: true
 ---
 
-本指南适用于 **OptPilot Desktop 0.3.0**。可下载的安装包见 [GitHub 发行页](https://github.com/MINDS-THU/OptPilot/releases/latest)。下载前请核对页面上的版本号。
+import DesktopDownload, {Checksums, Help} from '@site/src/components/DesktopDownload';
 
-## 选择并校验安装包
+<DesktopDownload>
 
-| 平台 | 下载文件 | 校验后安装 |
-| --- | --- | --- |
-| macOS，Apple 芯片 | arm64 `.dmg` | 打开磁盘映像，将 OptPilot 拖入「应用程序」，再从该目录启动。 |
-| Windows x64 | x64 `.exe` 安装程序 | 运行安装程序，按提示操作。 |
-| Linux x64 | `.AppImage` | 在文件管理器中允许该文件作为程序执行，然后打开。 |
-| Debian 或 Ubuntu x64 | `.deb` | 用系统包管理器打开。也可以在下载目录里运行 `sudo apt install ./FILENAME.deb`，将 `FILENAME.deb` 换成实际文件名。 |
+## 安装与使用
 
-从同一个发行页下载 `SHA256SUMS.txt`。在下载目录打开终端，将下面命令中的 `FILENAME` 换成安装包的实际文件名。
+<Help id="verify" title="如何校验安装包？">
 
-**macOS**
+<Checksums />
 
-```sh
-shasum -a 256 "FILENAME"
-```
+校验值一致说明文件与发布清单相符。发布者签名是另一项检查，详见[发行说明](https://github.com/MINDS-THU/OptPilot/releases/tag/v0.2.0)。
 
-**Windows PowerShell**
+</Help>
 
-```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath "FILENAME"
-```
+<Help id="installation" title="如何安装？系统提示无法打开怎么办？">
 
-**Linux**
+- **macOS**　仅适用于 Apple 芯片。打开磁盘映像，将 OptPilot 拖入「应用程序」并从该目录启动。此版本采用临时签名，未经 Apple 公证。如遇安全提示，请对照 [Apple 的说明](https://support.apple.com/zh-cn/102445)查看提示的含义。
+- **Windows**　运行 x64 安装程序。由于安装包未签名，Windows 可能显示「未知发布者」。如提示缺少 Visual C++ 运行库，请安装微软的 [Visual C++ v14 运行库（x64）](https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist/)。
+- **Linux**　需要图形桌面。在文件管理器的权限设置中允许 AppImage 作为程序执行，再双击运行。Debian 或 Ubuntu 用户也可下载 DEB，用系统包管理器安装。
 
-```sh
-sha256sum "FILENAME"
-```
+如果系统阻止安装，请遵守所在机构的软件安装要求。向[项目团队反馈问题](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md)时，请附上安装包文件名、系统版本、处理器架构和错误信息，隐去日志中的凭据。
 
-把完整的哈希值和清单中的同名文件核对。若不一致，先停止安装，再从发行页重新下载。哈希一致说明文件与发布的校验值相符。发布者签名另见发行说明。macOS 的 ad hoc 签名没有 Developer ID，也未经过 Apple 公证。没有 Authenticode 签名的 Windows 安装包可能触发未知发布者提示。若系统阻止安装，请遵守所在机构的软件安装要求。
+</Help>
 
-客户端需要图形桌面。Windows 如果提示缺少 Visual C++ 运行库，请安装微软的 [Visual C++ v14 Redistributable（x64）](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)后重试。AppImage 的支持情况取决于 Linux 发行版。若无法启动，在兼容的 Debian 或 Ubuntu 上可以改用 DEB。
+<Help id="projects" title="如何打开官网演示中的三个示例项目？">
 
-## 打开项目，查看一条评测
+官网演示使用 **Desktop 0.3.0** 和配套项目包，目前尚未公开发布。上方的 **0.2.0** 只内置 Asteria 工厂，实验任务与新版不同。你可以先[观看三个示例的演示](/#example-projects)，或直接[对照晶圆厂的试算结果](../start.mdx#desktop-results)。
 
-1. 从首页打开一个[示例项目](../scenes/index.mdx)，或用「打开项目」选择自己的文件夹。
-2. 在「项目结构」中选「关系图」，可以查看任务、方案和评测之间的关系。
-3. 双击评测打开报告。点击「三维回放」后，仿真测量保存的轨迹会在工作区内播放。
+使用 0.3.0 时，在「首页 → 项目库」里选择语言和项目，点击「下载」或「从缓存导入」。核对清单后，选择保存项目副本的目录。已有可信的 `.optpilot` 文件时，可选择「导入项目包」。
 
-示例使用普通项目工作区。浏览报告和回放无需另装 Python、启动 Docker 或连接助手。发起新的本地仿真评测需要受支持的 macOS 或 Linux 配置。
+在「项目结构 → 关系图」中双击已有报告的评测。如果记录中包含轨迹，可选择「三维回放」。查看报告和回放无需另装 Python、启动 Docker 或登录智能体。由 Core [在本机管理评测（英文）](https://minds-thu.github.io/OptPilot/reference/local-evaluation/)需要受支持的 macOS 或 Linux 主机。使用 Docker 的评测还需启动 Linux 守护进程并准备所需镜像。
 
-客户端支持简体中文和英文，可在「设置」中切换。安装后的 macOS 客户端还提供 CC Switch 管理面板。在 Windows 和 Linux 上，使用助手自己的工具配置账号和服务。
+</Help>
 
-## 保留项目和对话
+<Help id="agent-setup" title="如何在 Desktop 0.3.0 中连接编程智能体？">
 
-桌面配置目录保存设置、对话和附件。各项目文件夹保存项目文件和试验记录。卸载客户端会保留用户数据。
+在「智能体 → 安装与连接」中配置支持 [Agent Client Protocol](https://agentclientprotocol.com/get-started/introduction)（ACP）的本地编程智能体。按提示登录后，回到项目中点击「新建会话」。[快速上手](../start.mdx#desktop-agent)展示了如何让智能体修改派车规则并比较结果。
 
-| 平台 | 客户端默认配置目录 |
-| --- | --- |
-| macOS | `~/Library/Application Support/@optpilot/desktop` |
-| Windows | `%APPDATA%\@optpilot\desktop` |
-| Linux | `$XDG_CONFIG_HOME/@optpilot/desktop`，通常是 `~/.config/@optpilot/desktop` |
+[CC Switch](https://github.com/farion1231/cc-switch) 是可选工具。如果本机已有用量记录，Desktop 可以据此显示 Token 用量和预估费用。账号管理和日志同步功能取决于所用的安装包。
 
-备份前请保存修改、停止运行，并退出客户端和正在使用同一份数据的 Core 进程。复制整个配置目录及各项目文件夹，包括隐藏的 `.optpilot` 目录。如有单独配置的账本目录或[共享资源登记库（英文）](https://minds-thu.github.io/OptPilot/reference/operations/)，也一并备份。备份可能含有对话和源码，请妥善保管。恢复数据库前，先阅读[存储恢复说明（英文）](https://minds-thu.github.io/OptPilot/reference/architecture/#active-storage-and-migration-recovery)。
+</Help>
 
-卸载时，macOS 可以从「应用程序」删除客户端，Windows 使用「设置 → 应用」，AppImage 直接删除文件。通过 DEB 安装时，运行 `sudo apt remove optpilot-desktop`。如日后还要使用这些项目，请保留项目和配置备份。
+<Help id="backup" title="如何备份项目、保留对话或卸载客户端？">
 
-## 源码与许可
+保存修改、停止运行，退出 Desktop 及使用相同数据的 Core 进程。请备份项目文件夹（包括隐藏的 `.optpilot` 目录）和客户端配置目录。后者包含设置、对话和附件。
 
-[Python Core（英文安装指南）](https://minds-thu.github.io/OptPilot/reference/installation/)可单独安装，源码公开。桌面客户端的源码仓库为私有。随附 `LICENSE-DESKTOP.txt` 的 0.3.0 客户端中，OptPilot 自有二进制代码采用 [Apache 2.0 许可](https://www.apache.org/licenses/LICENSE-2.0)。第三方组件和随附参考资料适用各自的条款。
+- **macOS**　`~/Library/Application Support/@optpilot/desktop`
+- **Windows**　`%APPDATA%\@optpilot\desktop`
+- **Linux**　`$XDG_CONFIG_HOME/@optpilot/desktop`，通常为 `~/.config/@optpilot/desktop`
 
-安装遇到问题时，参见[支持指南](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md)。请附上安装包文件名、操作系统、架构及相关错误。分享日志前请移除凭据。
+如有单独配置的账本目录或[共享资源登记库（英文）](https://minds-thu.github.io/OptPilot/reference/operations/)，请一并备份。备份可能含有对话和源码，请妥善保管。恢复数据库前，先阅读[存储恢复说明（英文）](https://minds-thu.github.io/OptPilot/reference/architecture/#active-storage-and-migration-recovery)。
+
+卸载时，macOS 从「应用程序」删除客户端，Windows 使用「设置 → 应用」。AppImage 可直接删除，通过 DEB 安装时运行 `sudo apt remove optpilot-desktop`。
+
+</Help>
+
+<Help id="license" title="可以单独安装 Core 吗？源码与许可如何区分？">
+
+只使用 Python 或命令行时，可以[单独安装 OptPilot Core（英文）](https://minds-thu.github.io/OptPilot/reference/installation/)。Core 的源码公开，桌面客户端的源码仓库为私有。客户端许可请以安装包随附的文件为准。
+
+在随附 `LICENSE-DESKTOP.txt` 的 0.3.0 客户端中，OptPilot 自有二进制代码采用 [Apache 2.0 许可](https://www.apache.org/licenses/LICENSE-2.0)。第三方组件和参考资料适用各自的条款。
+
+</Help>
+
+</DesktopDownload>

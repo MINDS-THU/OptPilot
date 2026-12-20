@@ -1,4 +1,5 @@
 // Serve the combined Docusaurus/MkDocs artifact with the real Pages prefix.
+import {createReadStream} from 'node:fs';
 import {createServer} from 'node:http';
 import {readFile, stat} from 'node:fs/promises';
 import {resolve, sep, extname} from 'node:path';
@@ -29,11 +30,33 @@ createServer(async (request, response) => {
     } else if (!info && !extname(path)) {
       file = path + '.html';
     }
+    const type = types[extname(file)] ?? 'application/octet-stream';
+    if (type.startsWith('video/')) {
+      // Browser seeking needs byte ranges, including the initial bytes=0- request.
+      const {size} = await stat(file);
+      const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '');
+      const start = range ? Number(range[1]) : 0;
+      const end = range?.[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      if (start > end) {
+        response.writeHead(416, {'Content-Range': `bytes */${size}`});
+        response.end();
+        return;
+      }
+      if (range) response.setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
+      response.writeHead(range ? 206 : 200, {
+        'Accept-Ranges': 'bytes', 'Content-Type': type, 'Content-Length': end - start + 1,
+      });
+      if (request.method === 'HEAD') return response.end();
+      const stream = createReadStream(file, {start, end});
+      response.once('close', () => stream.destroy());
+      stream.on('error', err => response.destroy(err)).pipe(response);
+      return;
+    }
     const body = await readFile(file);
-    response.writeHead(200, {'Content-Type': types[extname(file)] ?? 'application/octet-stream'});
+    response.writeHead(200, {'Content-Type': type});
     response.end(body);
   } catch {
     response.writeHead(404);
     response.end('Not found');
   }
-}).listen(4173, '127.0.0.1');
+}).listen(Number(process.env.SITE_SMOKE_PORT ?? 4173), '127.0.0.1');

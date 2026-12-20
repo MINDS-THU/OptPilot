@@ -1,6 +1,6 @@
 # Contribute to OptPilot Core
 
-The public repository contains the experiment runtime, CLI, schemas, project files and documentation sites. Run the checks from its root with Python 3.10+ and uv. Start with the [contribution guide](https://github.com/MINDS-THU/OptPilot/blob/main/CONTRIBUTING.md) for issue and pull-request expectations.
+The public repository contains the experiment runtime, CLI, schemas, project files and documentation sites. The instructions below apply to the [0.3.0 source tree](installation.md#core-from-source). Run the checks from its root with Python 3.10+ and uv. Start with the [contribution guide](https://github.com/MINDS-THU/OptPilot/blob/main/CONTRIBUTING.md) for issue and pull-request expectations.
 
 Desktop source is maintained in a separate private repository. Core contributors can work on this repository without access to Desktop. If a Core change affects the Desktop integration, describe that contract change and any integration validation you could not run.
 

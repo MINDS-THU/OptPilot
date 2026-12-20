@@ -1,0 +1,46 @@
+{
+  "en": [
+    {
+      "user": "Four of our overhead vehicles will be down for maintenance next shift. I’m worried the tools will sit idle waiting for wafers. What dispatch options can we compare in this fab project?",
+      "agent": "The project already has a maintenance scenario with 20 of 24 overhead vehicles available, matching your situation.\n\nEarliest predicted arrival  ·  Sends the vehicle expected to reach pickup first, accounting for rail congestion.\nLongest idle first  ·  Sends the vehicle that has been idle longest.\n\nWould you like to prioritize reducing scanner starvation or maximizing shift output?"
+    },
+    {
+      "user": "Shift output comes first. If the two rules tie, I’d like to know when the last lot leaves the fab. Can you run both with the same release schedule and those 20 vehicles, and save the trial results in comparison.json?",
+      "agent": "Earliest predicted arrival wins the tiebreaker. Both rules completed 95 lots during the 12-hour shift, but earliest arrival finished the last lot almost 55 minutes sooner."
+    },
+    {
+      "user": "So we’d finish the shift tied but clear the last lot almost an hour sooner. Does that mean the scanners spent an hour less waiting for wafers? Could you check what the simulation measures and give me a short recommendation for the shift handoff?",
+      "agent": "No. The 55-minute gain is how much sooner the last lot left the fab.\n\nI checked the simulation results. Across all 24 scanners over the full run, earliest-arrival dispatch reduced:\n\n• Time between processing lots by 15.7 cumulative scanner-hours (5.0%).\n• Time waiting for vehicle assignment within those gaps by 28.2 cumulative minutes (0.9%).\n\nThese are combined equipment times across the full run, not savings during the 12-hour shift alone.\n\nShift handoff recommendation: Use earliest predicted arrival with the 20 available vehicles. Both rules delivered 95 lots during the shift, but earliest arrival cleared the backlog nearly 55 minutes sooner. Monitor scanner starvation during maintenance without promising an hour of reduced waiting."
+    },
+    {
+      "user": "Both dispatch rules finished 95 lots by handover. What if we give the longest-idle vehicle the job whenever it can reach pickup within five seconds of the fastest one? Add that as a third candidate called “Five-second window” under the same task. Keep the storage rule and the two original candidates.",
+      "agent": "Added Five-second window as the third candidate under the same task. It picks the longest-idle vehicle within five seconds of the fastest pickup.\n\nThe storage rule and both original candidates remain unchanged. All 30 controller checks passed, and the project graph confirms all three candidates.\n\nThe new candidate hasn’t been evaluated yet."
+    },
+    {
+      "user": "Let’s give this candidate its own evaluation. Reuse the same 20 vehicles, release schedule and scoring rules. Run a local trial and save it as five-second.json. Compared with earliest pickup, how many lots do we finish by handover, and when does the last one leave?",
+      "agent": "Five-second window finished 95 lots by handover, matching earliest pickup. The last lot left 2 minutes 25 seconds later."
+    }
+  ],
+  "zh-CN": [
+    {
+      "user": "下个班有 4 辆天车要检修，我担心片盒等车会拖慢生产。咱们这个晶圆厂项目里，有哪些派车方案可以拿来比一比？",
+      "agent": "项目里已有两套派车方案，正好对应你的检修场景：24 辆天车停 4 辆，剩 20 辆运行。\n\n按空闲时长派车  ·  优先派空闲时间最长的天车，均衡车辆使用\n按预计到达时间派车  ·  考虑轨道拥堵和预约等待，优先派能最快到达取盒点的天车\n\n两套方案都已配置好，还没运行对比。要不要直接跑一轮，看看哪种更能保住检修期间的班产量？"
+    },
+    {
+      "user": "好，按原来的投料计划跑一轮吧。两边都用 20 辆车，入库规则也别改。我最关心交班时各能做完多少批，以及剩下的活儿要到什么时候才能做完。结果帮我存成 comparison.json。",
+      "agent": "建议采用预计到达时间派车。 本轮仿真中，两者班产量持平，但该方案能提前约 55 分钟完成全部 360 批。"
+    },
+    {
+      "user": "交班时都是 95 批，最后却差了快一小时。那我能跟同事说，片盒少等了 55 分钟吗？帮我核对一下刚才提到的等待时间是怎么算的，再用两三句话说说这次该怎么选。",
+      "agent": "不能说片盒少等了 55 分钟，准确地说是全部 360 批提前了 54 分 52 秒完工。\n\n模型只累计曝光机两批加工之间，下一批片盒等待分配天车的时间，两方案实际相差约 28 分 11 秒，这是多台设备的累计值。\n\n本次建议选按预计到达时间派车，交班时同样完成 95 批，后续收尾却快了近一小时。"
+    },
+    {
+      "user": "刚才那两种派法，交班时都做完了 95 批。我想试个折中的办法。只要比最快的车晚到取货点不超过 5 秒，就从这些车里挑空闲最久的那辆。能在这个任务下加个「5 秒内优先空闲车」的候选方案吗？入库规则不变，原来的两个方案也留着。",
+      "agent": "已在「提高天车检修期间的班产量」任务下新增候选方案 「5 秒内优先空闲车」。\n\n- 从预计比最快车晚到不超过 5 秒（含）的车中，选择空闲最久的。\n- 空闲时长相同时，优先选预计更早到达的车，再按车号排序。\n- 入库规则不变，原有两个方案均已保留。"
+    },
+    {
+      "user": "那就给这个新方案单独建一项评测，还是用原来的 20 辆车、同一份投料计划和评分标准。跑一次本地试算，结果存到 five-second.json。和之前预计最早到的派法比，交班时能多做几批？最后一批又是什么时候出站？",
+      "agent": "交班时没有多做，两个方案都是 95 批。\n\n新方案最后一批比原方案晚了约 2 分 25 秒。"
+    }
+  ]
+}

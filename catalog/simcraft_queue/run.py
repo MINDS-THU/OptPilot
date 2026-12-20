@@ -12,13 +12,21 @@ from optpilot._batch_runner import BatchEvaluationRunner
 from optpilot.batch_adapter_runtime import freeze_batch_adapter_program
 from optpilot.callback_adapter_runtime import resolve_callback_host
 from optpilot.definition_resources import freeze_directory, materialize_resource
-from optpilot.definition_store import register_definition
+from optpilot.definition_store import read_definition, register_definition
 from optpilot.definition_validation import DEFINITION_SCHEMA
 from optpilot.docker_execution_backend import DockerExecutionBackend
 from optpilot.procedure_runtime import LocalProcedureBackend
 
 
 TEMPLATE = Path(__file__).resolve().parent
+if __package__:
+    from .define import register_plans, register_system
+else:
+    # The scaffold CLI and qualification scripts also load run.py by file path.
+    import runpy
+    recipe = runpy.run_path(str(TEMPLATE / "define.py"))
+    register_plans, register_system = recipe["register_plans"], recipe["register_system"]
+
 INITIAL = {"arrivals": 6, "ticks": 4}
 FILES = {"simulation": ("model.py", "worker.py", "workbench.json", "playback.html"),
          "evaluation": ("functions.py", "procedure.py")}
@@ -96,93 +104,42 @@ def register_interactive(root, *, store=None):
     finally:
         sys.path.pop(0)
     store = root / "ledger" if store is None else store
-    with tempfile.TemporaryDirectory(prefix="optpilot-simcraft-interactive-") as directory:
-        staged = Path(directory)
-        for filename in ("model.py", "worker.py", "interactive.py"):
-            shutil.copyfile(source / filename, staged / filename)
-        program = {"source": freeze_directory(store, staged), "command": ["python", "interactive.py"],
-                   "options_schema": {"type": "null"}}
-    interface = register_definition(store, document("EnvironmentInterface", bridge["INTERFACE"]),
-                                    artifact_id="simcraft-interactive:interface")["ref"]
-    environment = register_definition(store, document("Environment", {
-        "environment_interface": interface, "implementation": program, "mode": "create", "config": {}, "backends": {},
-    }), artifact_id="simcraft-interactive:environment")["ref"]
+    interface, environment = register_system(store, root)
+    if read_definition(store, interface)["document"]["spec"] != bridge["INTERFACE"]:
+        raise ValueError("The authored interface must match the SimCraft queue.")
     resolution = resolve_callback_host(store, environment, deployment={"standalone_simcraft": sdk["sdk_sha256"]},
                                        initialization_schema=bridge["INITIAL_SCHEMA"])
     return {"environment": environment, "interface": interface, "resolution": resolution}
 
 
-def setup_interactive(root, image_id, docker_command):
-    from optpilot.candidate_runtime import CandidateDockerBackend
-    from optpilot.definition_store import read_definition
-
-    registration = register_interactive(root)
-    store = root / "ledger"
+def define_interactive(root, store, capacities, *, label=None):
+    """Save the queue definitions independently of the Docker deployment."""
+    registration = register_interactive(root, store=store)
+    if not (root / "interactive").exists():
+        copy_interactive_programs(root / "interactive")
+    refs = register_plans(store, root, registration["interface"], registration["environment"],
+                          {label: capacities})[label]
+    registration.update(refs)
     definitions = root / "interactive-definitions"
     definitions.mkdir(exist_ok=True)
-    authored = root / "interactive"
-    if not authored.exists():
-        copy_interactive_programs(authored)  # Upgrade a scaffold that included only the Callback Adapter.
-    with tempfile.TemporaryDirectory(prefix="optpilot-queue-programs-") as temporary:
-        source = Path(temporary)
-        for filename in INTERACTIVE_FILES:
-            shutil.copyfile(authored / filename, source / filename)
-        programs = freeze_directory(store, source)
+    for name, ref in refs.items():
+        write_json(definitions / f"{name}.json", read_definition(store, ref)["document"])
+    write_json(root / "interactive-registration.json", registration)
+    return registration
 
-    def save(name, kind, spec):
-        value = document(kind, spec)
-        ref = register_definition(store, value, artifact_id="simcraft-interactive:" + name)["ref"]
-        write_json(definitions / f"{name}.json", value)
-        registration[name] = ref
-        return ref
 
-    def function(name):
-        return {"source": programs, "command": ["python3", "functions.py", name]}
+def setup_interactive(root, image_id, docker_command, *, store=None, registration=None):
+    from optpilot.candidate_runtime import CandidateDockerBackend
 
-    for name in ("interface", "environment"):
-        write_json(definitions / f"{name}.json", read_definition(store, registration[name])["document"])
+    store = root / "ledger" if store is None else store
+    if registration is None:
+        registration = define_interactive(root, store, CAPACITIES)
     initialization = registration["resolution"]["initialization_schema"]
-    interface = read_definition(store, registration["interface"])["document"]["spec"]
-    operation = interface["operations"]["choose_capacity"]
-    observation = operation["request_data_schema"]
-    parameters = {"kind": "parameters"}
-    task = save("task", "Task", {
-        "environment_interface": registration["interface"], "parameters": initialization,
-        "context": {"sources": {"parameters": parameters}, "project": function("context"), "schema": initialization},
-        "decisions": {"capacity": {"operations": ["choose_capacity"], "arguments_scope": function("scope"),
-            "value_schema": operation["arguments_schema"], "call_mode": "on_request",
-            "observe": {"sources": {"request": {"kind": "request"}}, "project": function("observe"),
-                        "schema": observation, "delivery": "on_request"}}},
-        "stop": {"sources": {"seconds": {**parameters, "pointer": "/ticks"}},
-                 "compute": {"kind": "elapsed_system_time_at_least", "version": 1},
-                 "schedule": {"every": {"clock": "system", "seconds": 1}}},
-        "score": {"sources": {"parameters": parameters, "latest": {"kind": "events", "name": "queue_tick",
-                    "take": "latest", "window": "measurement", "missing": "error"}},
-                  "compute": function("score"), "schema": observation,
-                  "interpretation": {"objectives": {"/completed": "maximize", "/waiting": "minimize"}, "constraints": []}},
-    })
-    instance = save("instance", "TaskInstance", {"task": task, "parameters": INITIAL,
-                    "background": {"prepare": [], "programs": {}, "checks": []}})
-    candidate = save("candidate", "Candidate", {"implementations": [{"task": task, "bindings": {"controller": {
-        "kind": "program", "decisions": ["capacity"], "program": {"source": programs,
-            "command": ["python3", "controller.py"], "options_schema": record_schema({"capacities": {"const": CAPACITIES}})},
-        "options": {"capacities": CAPACITIES}}}}]})
-    options = {"initial": INITIAL, "task": task, "instance": instance}
-    save("evaluation", "Evaluation", {
-        "instances": [instance], "participants": {"controller": candidate},
-        "assignments": [{"participant": "controller", "instances": [instance]}],
-        "environments": {"queue": registration["environment"]},
-        "procedure": {"source": programs, "command": [sys.executable, "procedure.py"],
-                      "options_schema": record_schema({key: {"const": value} for key, value in options.items()})},
-        "procedure_options": options, "permissions": function("permissions"),
-        "trials": {}, "budget": {"limits": []}, "report": {},
-    })
     backend = CandidateDockerBackend(root / "interactive-candidate", resource_store=store,
                                      image_id=image_id, docker_command=docker_command, timeout_seconds=600)
     runtime = document("RuntimeSettings", {"backends": {"candidate": backend.binding(store)},
                        "participants": {"controller": {"candidate": "candidate"}}})
-    write_json(definitions / "runtime.json", runtime)
-    write_json(root / "interactive-registration.json", registration)
+    write_json(root / "interactive-definitions" / "runtime.json", runtime)
     deployment = {"initializationSchema": initialization,
         "functions": {"imageId": image_id, "dockerCommand": backend.executable,
                       "timeoutSeconds": 30, "maxOutputBytes": 65536, "nativeEngineReads": True},
@@ -194,7 +151,7 @@ def setup_interactive(root, image_id, docker_command):
             "runtime": runtime, "profile": "interaction", "environment": "queue", "deployment": deployment}
 
 
-def verify_interactive(root):
+def verify_interactive(root, *, store=None, run_id=INTERACTIVE_RUN, expected_capacities=CAPACITIES):
     from optpilot._evaluation_store import read_json
     from optpilot._experiment_store import read_database
     from optpilot.evaluation_queries import evaluation_report
@@ -204,16 +161,16 @@ def verify_interactive(root):
         if not condition:
             raise RuntimeError(f"Interactive queue verification failed. {message}")
 
-    store = root / "ledger"
-    status = local_evaluation_status(state_dir=root / "interactive-controller", run_id=INTERACTIVE_RUN)
+    store = root / "ledger" if store is None else store
+    status = local_evaluation_status(state_dir=root / "interactive-controller", run_id=run_id)
     run = status["evaluation"]
     expect(run is not None and run["sealed_at"] is not None and not status["controller"]["active"]
            and status["procedure"] == {"status": "succeeded", "uncertainty": False}, "The Evaluation has not sealed successfully.")
-    report = evaluation_report(store, status["evaluation_version"], INTERACTIVE_RUN, revision=run["report_revision"])["report"]
+    report = evaluation_report(store, status["evaluation_version"], run_id, revision=run["report_revision"])["report"]
     with read_database(store) as db:
         measurements = db.execute("""SELECT m.*, c.system_id, c.termination_confirmed_at, p.closed_at AS candidate_closed_at
             FROM evaluation_measurements AS m JOIN evaluation_connections AS c ON c.connection_id=m.connection_id
-            JOIN evaluation_candidate_runs AS p ON p.id=m.candidate_run_id WHERE m.evaluation_run_id=?""", (INTERACTIVE_RUN,)).fetchall()
+            JOIN evaluation_candidate_runs AS p ON p.id=m.candidate_run_id WHERE m.evaluation_run_id=?""", (run_id,)).fetchall()
         expect(len(measurements) == 1, "Expected one measurement.")
         measurement = measurements[0]
         start, end = [json.loads(measurement[name] or "null") for name in ("start_json", "end_json")]
@@ -236,11 +193,15 @@ def verify_interactive(root):
     capacities = [state.get("result") for _, _, state in calls]
     expect([(request_id, operation) for request_id, operation, _ in calls] == list(zip(request_ids, ["choose_capacity"] * 4))
            and all(state["status"] == "succeeded" and state["uncertainty"] is False for _, _, state in calls)
-           and capacities == [1, 2, 1, 2], "The Candidate did not submit the four expected capacities.")
+           and capacities == expected_capacities, "The Candidate did not submit the four expected capacities.")
     events = [item for item in messages if item["payload"]["type"] == "event"]
     # Six arrivals at tick one, subtract each accepted capacity, then accumulate the backlog over four ticks.
-    expected = [{"completed": 1, "backlog": 5, "waiting": 5}, {"completed": 3, "backlog": 3, "waiting": 8},
-                {"completed": 4, "backlog": 2, "waiting": 10}, {"completed": 6, "backlog": 0, "waiting": 10}]
+    expected, completed, waiting = [], 0, 0
+    for capacity in expected_capacities:
+        completed = min(INITIAL["arrivals"], completed + capacity)
+        backlog = INITIAL["arrivals"] - completed
+        waiting += backlog
+        expected.append({"completed": completed, "backlog": backlog, "waiting": waiting})
     expect([(item["system_time"], item["payload"]["event"], item["payload"]["data"]) for item in events]
            == list(zip(range(1, 5), ["queue_tick"] * 4, expected)), "The original tick events differ from the expected queue trace.")
     rows = report["rows"]
@@ -248,23 +209,24 @@ def verify_interactive(root):
     score = rows[0]["scores"][0]
     expect(score["status"] == "complete" and score["measurement_ids"] == [measurement["measurement_id"]]
            and score["value"] == expected[-1], "The sealed score differs from the expected result.")
-    return {"status": "passed", "evaluation": status["evaluation_version"], "run_id": INTERACTIVE_RUN,
+    return {"status": "passed", "evaluation": status["evaluation_version"], "run_id": run_id,
             "capacities": capacities, "events": events, "report": report}
 
 
-def run_interactive(root, image_id, docker_command, *, review_only=False):
+def run_interactive(root, image_id, docker_command, *, review_only=False, store=None, registration=None,
+                    run_id=INTERACTIVE_RUN, expected_capacities=CAPACITIES):
     from optpilot.local_evaluation import inspect_local_deployment, launch_local_evaluation
 
-    args = setup_interactive(root, image_id, docker_command)
-    store = root / "ledger"
+    args = setup_interactive(root, image_id, docker_command, store=store, registration=registration)
+    store = root / "ledger" if store is None else store
     review = inspect_local_deployment(store, **args)
     write_json(root / "interactive-deployment.json", review)
     if review_only:
         return review
     if not review["ready"]:
         raise RuntimeError(f"Inspect the deployment issues in {root / 'interactive-deployment.json'}.")
-    launch_local_evaluation(store, **args, run_id=INTERACTIVE_RUN, expected_deployment_id=review["deployment_id"])
-    result = verify_interactive(root)
+    launch_local_evaluation(store, **args, run_id=run_id, expected_deployment_id=review["deployment_id"])
+    result = verify_interactive(root, store=store, run_id=run_id, expected_capacities=expected_capacities)
     write_json(root / "interactive-report.json", result)
     return result
 

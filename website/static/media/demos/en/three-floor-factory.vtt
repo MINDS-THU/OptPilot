@@ -50,7 +50,7 @@ OptPilot records transfers and the time the fleet spends waiting for lifts.
 
 13
 00:01:08.125 --> 00:01:14.958
-On the right, lifts take the nearest call unless a vehicle waits over 30 seconds.
+Every 5 min, lifts on the right favor the longest wait if it exceeds 30 s, otherwise the nearest call.
 
 14
 00:01:14.958 --> 00:01:20.042

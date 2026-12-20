@@ -130,8 +130,5 @@ The package also defines a high-demand saturation case. It was not rerun for
 this case study; the normal-demand evidence above must not be presented as a
 fresh verification of that case. The [recorded Desktop evaluations](https://minds-thu.github.io/OptPilot/docs/scenes/#machining-plant) use separate models and inputs. The table here comes from the public headless model, which requires no 3D physics or Desktop assets.
 
-See the package's
-[source provenance](https://github.com/MINDS-THU/OptPilot/blob/main/catalog/asteria_factory/SOURCE_PROVENANCE.md)
-and [model scope](https://github.com/MINDS-THU/OptPilot/blob/main/catalog/asteria_factory/README.md).
-The simulator was redistributed with permission and attribution; this does not
-make the separate Desktop application's source public.
+In the [Core 0.3.0 source](installation.md#core-from-source), see `catalog/asteria_factory/SOURCE_PROVENANCE.md` for provenance and `catalog/asteria_factory/README.md` for the model scope.
+The simulator was redistributed with permission and attribution. Desktop has a separate, private source repository.

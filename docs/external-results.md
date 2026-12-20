@@ -21,7 +21,7 @@ For a previously completed managed job, `uv run optpilot experiment refresh-resu
 
 ## Import a completed job
 
-Importing needs a completed report and a matching Study review. It runs locally without Harbor, Docker or provider credentials. Create the matching Study review, inspect the report, bind its candidate and instance names to the reviewed versions, then import the results with the CLI commands below.
+Importing needs a completed report and a matching Study review. It runs locally without Harbor, Docker or provider credentials. If only some trial records are available, [check the reported total](#import-missing-trials) before the first import.
 
 For a CLI example, use the bundled job folder `tests/fixtures/harbor/results`. It contains an earlier `nop` run with one measured zero. From the Core checkout, create a review for the single candidate and case in this job. Use a temporary directory for the preview and mappings.
 
@@ -65,7 +65,7 @@ uv run optpilot experiment import-results "$JOB" --project "$PROJECT" \
   --review "$REVIEW_ID" --bindings "$WORK/bindings.json" --digest "$DIGEST"
 ```
 
-Copy the returned `runId` into `uv run optpilot experiment detail RUN_ID --project "$PROJECT"`. Check `executionOrigin` (`import`), `external.coverage` (`trials`), the trial's original ID, and `metrics.reward` (`0`). The digest checks that the report still matches the preview. Importing the same records again returns the same Run. An import can add trials for the same source and job ID while preserving earlier evidence and bindings.
+Copy the returned `runId` into `uv run optpilot experiment detail RUN_ID --project "$PROJECT"`. Check `executionOrigin` (`import`), `external.coverage` (`trials`), the trial's original ID, and `metrics.reward` (`0`). The digest checks that the report still matches the preview. Importing the same records again returns the same Run.
 
 ## Export results from another runner
 
@@ -92,4 +92,10 @@ Use `optpilot.results.v1` for a runner-specific JSON export. This example uses t
 
 A job, trial or attempt has a terminal `state` of `succeeded`, `failed` or `cancelled`. Supply finite numeric metrics with names declared by the selected Task. Omit an unmeasured metric. Include attempt records in execution order when the runner retained them. A known `seed`, `repetition`, error, or ISO `startedAt` and `finishedAt` timestamps can add context to the trial.
 
-A summary-only export can contain a `summary` object, `reportedTrials` and an empty `trials` list. Importing just Harbor's top-level `result.json` may likewise provide only a summary. OptPilot labels coverage `summary`, `partial` or `trials` according to the records received and the runner's reported total. If more records become available, preview and import the full folder with the additional bindings. [Evidence and provenance](evidence.md)
+## Import missing trials
+
+For a summary-only export, set `reportedTrials` to the job's final trial count. You can include a `summary` object and leave `trials` empty. For a partial export, provide the final count **on the first import**. If you omit it, Core uses the number of distinct trials in the file and cannot accept additional trials for that job.
+
+Harbor's top-level `result.json` may also contain only a summary. OptPilot labels coverage `summary`, `partial` or `trials` according to the records received and the reported total.
+
+When more trials become available, preview the updated report or job folder and use its new digest. Keep the same source, job ID, review, terminal state, summary and reported total. Bind every candidate and instance name in the new preview to its reviewed version, including any names you submitted earlier. Existing bindings and trial evidence must stay unchanged. [Evidence and provenance](evidence.md)

@@ -1,10 +1,13 @@
 {
+  "item.label.Where it fits": {
+    "message": "项目定位"
+  },
   "title": {
     "message": "OptPilot",
     "description": "The title in the navbar"
   },
   "logo.alt": {
-    "message": "MINDS-THU",
+    "message": "OptPilot",
     "description": "The alt text of navbar logo"
   },
   "item.label.Documentation": {
@@ -14,13 +17,16 @@
     "message": "GitHub",
     "description": "Navbar item with label GitHub"
   },
-  "item.label.How it works": {
-    "message": "工作原理"
-  },
   "item.label.Examples": {
     "message": "示例项目"
   },
   "item.label.Download": {
     "message": "下载"
+  },
+  "item.label.Getting Started": {
+    "message": "快速上手"
+  },
+  "item.label.Articles": {
+    "message": "文章"
   }
 }

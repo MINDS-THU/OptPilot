@@ -1,0 +1,290 @@
+.container {
+  width: min(74rem, 90%);
+  margin-inline: auto;
+  --gap: clamp(1.25rem, 3.5vw, 3rem);
+}
+
+.container h3 {
+  color: var(--heading);
+  margin: 0;
+  font-weight: 660;
+  font-size: clamp(1.2rem, 2.15vw, 1.45rem);
+  line-height: 1.3;
+}
+
+.container a, .container summary {
+  color: var(--accent);
+  font-size: .96rem;
+  font-weight: 600;
+}
+
+.kicker {
+  color: var(--accent);
+  font-size: 1.03rem;
+  font-weight: 660;
+  margin: 0 0 .45rem;
+}
+
+.introduction { margin-bottom: 1.8rem; }
+.lead {
+  max-width: 58rem;
+  margin: .85rem 0 0;
+  font-size: 1.07rem;
+  text-wrap: pretty;
+}
+
+.heading {
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 1.25rem);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .55rem 1.25rem;
+}
+
+.heading p { margin: 0; font-size: .91rem; }
+.structure { margin: .55rem 0 0; font-size: .98rem; text-wrap: pretty; }
+.canvas {
+  margin: 1rem 0 1.65rem;
+  padding: clamp(1rem, 2vw, 1.55rem);
+  border: 1px solid var(--optpilot-border);
+  border-radius: .95rem;
+  background:
+    radial-gradient(color-mix(in srgb, var(--optpilot-marker) 28%, transparent) .85px, transparent 1px) center / 15px 15px,
+    linear-gradient(110deg, var(--paper), color-mix(in srgb, var(--accent-soft) 64%, var(--paper)));
+}
+
+.graph {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 170fr) 40fr) minmax(0, 170fr);
+  grid-template-rows: 62fr 17fr 62fr 17fr 62fr;
+  height: clamp(16.2rem, 20vw, 17rem);
+}
+.graph > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  color: var(--optpilot-connector);
+  pointer-events: none;
+}
+.narrow { display: none; }
+.graph > svg > path { opacity: .62; stroke-width: 1.6; }
+.graph > svg > path[data-active='true'] { opacity: 1; stroke-width: 2.2; }
+
+.graph [data-kind='EnvironmentInterface'] { grid-area: 3 / 1; }
+.graph [data-kind='Environment'] { grid-area: 1 / 3; }
+.graph [data-kind='Task'] { grid-area: 5 / 3; }
+.graph [data-kind='TaskInstance'] { grid-area: 3 / 5; }
+.graph [data-kind='Candidate'] { grid-area: 5 / 5; }
+.graph [data-kind='Evaluation'] { grid-area: 3 / 7; }
+
+.graph button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .32rem;
+  padding: .29rem;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--optpilot-marker);
+  border-radius: .68rem;
+  font: inherit;
+  color: var(--heading);
+  background: var(--optpilot-surface);
+  line-height: 1.25;
+  text-wrap: balance;
+  box-shadow: 0 2px 4px #37264d08;
+}
+.graph strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .42rem;
+  font-size: clamp(.9rem, 1.3vw, 1.03rem);
+  font-weight: 640;
+}
+.graph button svg { color: var(--accent); flex-shrink: 0; }
+.graph button span { font-size: .88rem; color: var(--writing); }
+.graph small {
+  color: var(--accent);
+  font: 650 .76rem/1.2 var(--ifm-font-family-monospace);
+  padding: .1rem .25rem;
+  background: var(--accent-soft);
+  border-radius: .28rem;
+}
+.graph button:hover { border-color: var(--accent); }
+.graph button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent), 0 3px 9px #4c296510;
+}
+.graph button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+  column-gap: var(--gap);
+  align-items: start;
+}
+.description { font-size: .985rem; }
+.description h3 { display: inline; margin-right: .6rem; }
+.description code {
+  color: var(--accent);
+  font-size: .93em;
+  background: none;
+  padding: 0;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+.description p { margin: .65rem 0 0; text-wrap: pretty; }
+.description p:first-of-type { color: var(--heading); }
+.exampleHeading {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: 1.15rem 0 0;
+  font-size: .92rem;
+  font-weight: 650;
+  color: var(--accent);
+}
+.exampleHeading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.description dt { font-weight: 640; color: var(--heading); }
+.description dd { margin: 0; }
+.facts { margin: .65rem 0; font-size: .95rem; line-height: 1.6; }
+.facts > div + div { margin-top: .8rem; }
+.facts dt { margin-bottom: .12rem; }
+.snippet {
+  container-type: inline-size;
+  min-width: 0;
+  border-radius: .65rem;
+  background: var(--ifm-code-background);
+  border: 1px solid var(--optpilot-border);
+  overflow: hidden;
+}
+.path {
+  font: 500 .86rem/1.5 var(--ifm-font-family-monospace);
+  color: var(--writing);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem 1rem;
+  justify-content: space-between;
+  padding: .65rem 1rem;
+  border-bottom: 1px solid var(--optpilot-border);
+  background: var(--paper);
+}
+.path > span + span { font-family: var(--ifm-font-family-base); }
+.codeNote {
+  margin: 0;
+  padding: .7rem 1rem;
+  font-size: .85rem;
+  line-height: 1.55;
+  background: var(--paper);
+  border-top: 1px solid var(--optpilot-border);
+}
+.snippet :global(.theme-code-block), .snippet pre { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.container pre { font-size: .855rem; line-height: 1.53; }
+.snippet pre code {
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* A hanging indent distinguishes a soft wrap from a new Python line. */
+.snippet pre code > div {
+  padding-inline-start: 2ch;
+  text-indent: -2ch;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  border-top: 1px solid var(--line);
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+}
+/* Keep both actions in place while the script opens across the full width. */
+.actions details { grid-area: 1 / 1 / auto / -1; min-width: 0; }
+.actions summary { cursor: pointer; width: fit-content; max-width: 60%; padding-block: .58rem; }
+.actions details[open] summary { margin-bottom: .8rem; }
+.actions pre { max-height: 65vh; }
+.actions pre code { white-space: pre; overflow-wrap: normal; }
+.actions > a {
+  grid-area: 1 / 2;
+  padding: .58rem 1rem;
+  background: var(--accent);
+  color: var(--optpilot-on-primary);
+  border-radius: .45rem;
+  text-align: center;
+}
+.actions > a:hover { text-decoration: none; background: var(--optpilot-hover); color: var(--optpilot-on-primary); }
+
+@container (max-width: 32rem) {
+  .path { gap: .2rem .5rem; }
+}
+
+@media (max-width: 980px) {
+  .graph { height: 20rem; }
+  .graph button span { font-size: .81rem; }
+  .description h3 { display: block; }
+  .canvas { padding: 1rem; }
+  .container pre { font-size: .8rem; }
+}
+
+@media (max-width: 800px) {
+  .detail { grid-template-columns: 100%; }
+  .description h3 { display: inline; }
+  .graph strong { font-size: .87rem; gap: .3rem; }
+  .graph button svg { width: 16px; }
+  .graph button span { font-size: .77rem; }
+  .canvas { margin-bottom: 1.25rem; }
+}
+
+/* A vertical version of the same seven references on narrow screens. */
+@media (max-width: 730px) {
+  .wide { display: none; }
+  .narrow { display: block; }
+  .canvas { padding: .95rem .3rem; }
+  .graph {
+    grid-template-columns: 14fr 88fr 68fr 20fr 68fr 88fr 14fr;
+    grid-template-rows: repeat(3, 66fr 34fr) 66fr;
+    height: 25.5rem;
+  }
+  .graph [data-kind='EnvironmentInterface'] { grid-area: 1 / 3 / 2 / 6; }
+  .graph [data-kind='Environment'] { grid-area: 3 / 2 / 4 / 4; }
+  .graph [data-kind='Task'] { grid-area: 3 / 5 / 4 / 7; }
+  .graph [data-kind='TaskInstance'] { grid-area: 5 / 2 / 6 / 4; }
+  .graph [data-kind='Candidate'] { grid-area: 5 / 5 / 6 / 7; }
+  .graph [data-kind='Evaluation'] { grid-area: 7 / 3 / 8 / 6; }
+  .graph button { gap: .2rem; }
+  .lead { font-size: 1rem; }
+  .description dl { margin-top: .85rem; }
+  .graph small { font-size: .68rem; }
+  .path { padding: .54rem .7rem; font-size: .79rem; }
+  .structure { font-size: .92rem; }
+  .facts { font-size: .92rem; }
+  .actions { grid-template-columns: 100%; gap: .65rem; padding-top: .6rem; }
+  .actions summary { max-width: 100%; }
+  .actions > a { grid-area: auto; }
+  .container pre { --ifm-pre-padding: .75rem; font-size: .785rem; }
+}
+
+@media (max-width: 480px) {
+  .description h3 { display: block; }
+}
+
+@media (max-width: 395px) {
+  .graph { height: 27.5rem; }
+  .graph strong { font-size: .82rem; }
+  .graph button span { font-size: .74rem; }
+  .graph button { padding: .15rem; }
+  .graph small { padding: .08rem .12rem; }
+}

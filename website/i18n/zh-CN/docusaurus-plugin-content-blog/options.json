@@ -1,14 +1,14 @@
 {
   "title": {
-    "message": "工程笔记",
+    "message": "文章",
     "description": "The title for the blog used in SEO"
   },
   "description": {
-    "message": "了解 OptPilot 的工作方式和版本演进。",
+    "message": "按主题浏览系统建模、优化任务、候选方案生成与评测等文章。",
     "description": "The description for the blog used in SEO"
   },
   "sidebar.title": {
-    "message": "全部工程笔记",
+    "message": "全部文章",
     "description": "The label for the left sidebar"
   }
 }

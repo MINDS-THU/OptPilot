@@ -1,29 +1,62 @@
 ---
 title: Run an interactive Evaluation
-description: Follow four SimCraft decisions from candidate replies to the score in a definition-v1 report.
+description: Run a four-step queue simulation with Core and trace the score back to the candidate’s decisions and the recorded events.
 ---
 
-The SimCraft queue requests decisions during a run. The saved evaluation connects each reply to the resulting simulator event and final score.
+import ReferenceLink from '@site/src/components/ReferenceLink';
 
-The queue starts with six jobs. At each simulated second, it asks the candidate how many to serve. The example candidate replies with `1, 2, 1, 2`. After the fourth tick, the evaluation scores the final state and seals the report.
+A local trial gives you the result of a simulation. In a managed Evaluation, OptPilot Core also records the candidate’s replies and the events used to calculate the score. This tutorial uses a small queue so you can check the entire run by hand.
+
+The queue sends a `choose_capacity` request before each simulated second. The candidate can serve one or two jobs. It replies `1, 2, 1, 2`. All six jobs arrive on the first tick. After each tick, the simulator emits a `queue_tick` event with the completed count, backlog and accumulated wait.
 
 ## Prepare and run the queue {/* #run-queue */}
 
-Use a Core 0.3.0 source checkout, a POSIX host with Python 3.11 or newer, and a Linux Docker daemon. The host uses the pinned SimCraft `0.2.0a1` SDK. The Candidate and Functions run in one locally available Linux image with Python, a shell and standard Linux utilities. The SDK stays on the host. No assistant account is needed.
+Use a trusted Core 0.3.0 checkout. To get the source, look for **Source code (zip)** under `v0.3.0` in [GitHub Releases](https://github.com/MINDS-THU/OptPilot/releases). If the tag is unavailable, you can still [check the expected result below](#verify-score).
 
-From the checkout, follow the catalog's [host setup](https://github.com/MINDS-THU/OptPilot/blob/main/catalog/simcraft_queue/README.md#generate-and-run-the-simulation) and then [run the interactive Evaluation](https://github.com/MINDS-THU/OptPilot/blob/main/catalog/simcraft_queue/README.md#run-the-interactive-evaluation). Use a new interactive scaffold. Run the provider check with `--review-only` first. It writes the registered definition versions and provider choices to `interactive-registration.json` and `interactive-deployment.json`. Proceed once the review says `ready: true`.
+On macOS or Linux, install [uv](https://docs.astral.sh/uv/getting-started/installation/) and start a local Linux Docker daemon. Keep the same terminal open at the root of the checkout. The commands create a new project and install Core from the current directory (`.`) alongside the [SimCraft simulation SDK](https://pypi.org/project/simcraft-worlds/0.2.0a1/) in a separate Python 3.11 environment.
+
+```sh
+work=$(mktemp -d "$PWD/queue-study.XXXXXXXX")
+project="$work/project"
+runner=catalog/simcraft_queue/run.py
+py="$work/host/bin/python"
+
+uv venv --python 3.11 "$work/host"
+uv pip install --python "$py" --only-binary simcraft-worlds \
+  . 'simcraft-worlds==0.2.0a1'
+"$py" "$runner" scaffold "$project" --interactive
+```
+
+The candidate and scoring functions run in Docker. The commands use a local `python:3.12-slim` image. If you need to [pull it first](https://docs.docker.com/reference/cli/docker/image/pull/), run `docker pull python:3.12-slim`. Register the definitions and check the deployment against that exact image ID.
+
+```sh
+image=$(docker image inspect --format '{{.Id}}' python:3.12-slim)
+"$py" "$runner" run-interactive "$project" --image "$image" --review-only
+```
+
+The review saves version references in `interactive-registration.json` and provider checks in `interactive-deployment.json` under `$project`. Continue only if the review shows `"ready": true` and you trust the code. The next command runs the simulator adapter and evaluation procedure on the host with your account’s permissions.
+
+```sh
+"$py" "$runner" run-interactive "$project" --image "$image"
+```
 
 ## Follow a score to the last tick {/* #verify-score */}
 
-After the run, use `verify-interactive` from the catalog instructions. This step reads saved records without launching Docker or the model again. Open `interactive-report.json` in the interactive project directory.
+A successful run writes `$project/interactive-report.json`. To check the sealed report against the recorded decisions and events, run the verifier. It reads saved records without restarting Docker containers or the simulation.
 
-| Find in the report | What the verification should show |
+```sh
+"$py" "$runner" verify-interactive "$project"
+```
+
+Look for `"status": "passed"` in the verifier output. In the saved file, check the following fields.
+
+| Field | Expected result |
 | --- | --- |
-| `capacities` | Four replies in order, `[1, 2, 1, 2]`. |
-| `events` | Four `queue_tick` events, one at each simulated second from 1 to 4. |
-| `report.rows[0].scores[0].value` | Six completed jobs, zero backlog and ten waiting job-ticks. |
-| `report.rows[0].scores[0].measurement_ids` | The measurement behind that score. |
+| `capacities` | The four accepted replies, `[1, 2, 1, 2]`. |
+| `events` | Four `queue_tick` events at seconds 1 through 4. |
+| `report.rows[0].scores[0].value` | `completed: 6`, `backlog: 0`, `waiting: 10`. |
+| `report.rows[0].scores[0].measurement_ids` | The ID of the single measurement used to compute the score. |
 
-Total waiting adds the backlog after each tick. The four backlogs are `5, 3, 2, 0`, so the waiting total is `10`. The declared Task Stop closes the measurement at simulated second 4. Core saves the score and its measurement reference in a sealed report revision.
+Five jobs are still waiting after the first tick, then three, two and zero. Each tick lasts one simulated second, so total waiting time is **5 + 3 + 2 + 0 = 10 job-seconds**. At second 4, the task’s stop condition ends the measurement. The score comes from the final event.
 
-This example runs one scripted candidate on one case. To compare policies, run multiple candidates on shared cases. Follow a [saved laboratory evaluation](https://minds-thu.github.io/OptPilot/reference/evidence/#trace-a-desktop-score-to-a-measurement) to see the same measurement-to-score connection with a 3D replay.
+This run tests one candidate on one case. To compare policies, evaluate them on the same set of cases. For an example with a 3D replay, <ReferenceLink relativePath="evidence/#trace-a-desktop-score-to-a-measurement">trace a lab result to its measurement</ReferenceLink>.

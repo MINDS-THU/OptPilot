@@ -1,69 +1,72 @@
 ---
 title: Download OptPilot Desktop
-description: Choose an installer for OptPilot Desktop 0.3.0, verify the download and open a saved experiment.
+description: Download OptPilot Desktop for macOS, Windows or Linux, verify the installer and open the included Asteria factory example.
+hide_title: true
+hide_table_of_contents: true
 ---
 
-This guide covers **OptPilot Desktop 0.3.0**. [Check GitHub Releases](https://github.com/MINDS-THU/OptPilot/releases/latest) for available installers. Check the version on the release page before you download.
+import DesktopDownload, {Checksums, Help} from '@site/src/components/DesktopDownload';
 
-## Choose and verify your installer
+<DesktopDownload>
 
-| Platform | File to download | Install after verifying |
-| --- | --- | --- |
-| macOS with Apple silicon | arm64 `.dmg` | Open the disk image and drag OptPilot to Applications. Launch the installed copy. |
-| Windows x64 | x64 `.exe` installer | Run the installer and follow its prompts. |
-| Linux x64 | `.AppImage` | In the file manager, allow the file to run as a program. Then open it. |
-| Debian or Ubuntu x64 | `.deb` | Open it with the system package installer. From the download directory, you can also run `sudo apt install ./FILENAME.deb` with the actual filename. |
+## Installation and support
 
-Download `SHA256SUMS.txt` from the same release. Open a terminal in the download directory and replace `FILENAME` with the installer filename.
+<Help id="verify" title="How do I verify my download?">
 
-**macOS**
+<Checksums />
 
-```sh
-shasum -a 256 "FILENAME"
-```
+A matching hash confirms that the file matches the published checksum. For publisher signing, see the [release notes](https://github.com/MINDS-THU/OptPilot/releases/tag/v0.2.0).
 
-**Windows PowerShell**
+</Help>
 
-```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath "FILENAME"
-```
+<Help id="installation" title="How do I install the app or troubleshoot a blocked launch?">
 
-**Linux**
+- **macOS** · This installer requires Apple silicon. Open the disk image, drag OptPilot into Applications and start it from there. This build has an ad hoc signature and has not been notarized by Apple. See [Apple’s guide to security alerts](https://support.apple.com/en-us/102445) if macOS blocks the app.
+- **Windows** may display an unknown publisher warning because the x64 installer is unsigned. Run the installer and follow the prompts. If the Visual C++ runtime is missing, install Microsoft’s [Visual C++ v14 Redistributable (x64)](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/).
+- **Linux** requires a graphical desktop. Use the file manager to allow the AppImage to run as a program, then open it. On Debian or Ubuntu, you can also open the DEB with the system package installer.
 
-```sh
-sha256sum "FILENAME"
-```
+If your system blocks installation, follow your organization’s software policy. When [reporting an issue](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md), include the installer filename, OS version, processor architecture and error text. Remove credentials from any logs you share.
 
-Compare the entire hash with the line for that exact filename. If it differs, stop and download the file again from the release page. A matching hash verifies the download against the published checksum. Check the release notes separately for publisher signing. An ad hoc macOS signature carries no Developer ID or Apple notarization. A Windows build without Authenticode may show an unknown-publisher warning. If your system blocks the installer, follow your organization’s software policy.
+</Help>
 
-Desktop requires a graphical session. If Windows reports that the Visual C++ runtime is missing, install Microsoft’s [Visual C++ v14 Redistributable (x64)](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/) and try again. AppImage support depends on the Linux distribution. Use the DEB on a compatible Debian or Ubuntu system if the AppImage cannot start there.
+<Help id="projects" title="How do I open the three projects shown in the walkthroughs?">
 
-## Open a project and inspect an evaluation
+The walkthroughs use **Desktop 0.3.0** and its matching example packages. Neither is publicly available yet. The **0.2.0** release above includes only Asteria, with different tasks. You can [watch the three demos](/#example-projects) or [compare the saved wafer fab results](../start.mdx#desktop-results) in your browser.
 
-1. From **Home**, open an [example project](../scenes/index.mdx) or choose **Open project** to use your own folder.
-2. In **Project structure**, select **Relationship graph** to inspect the Tasks, Candidates and Evaluations in the project.
-3. Double-click an Evaluation to open its report. Select **Replay in 3D** to see the trajectory saved with a simulation measurement.
+In 0.3.0, choose a language and project in **Home → Project library**, then select **Download** or **Import cached copy**. Review the files and choose a folder for your copy. If you have a trusted `.optpilot` file, use **Import package**.
 
-The example projects run in the standard workspace. Browse reports and playback without installing Python separately, starting Docker or connecting an assistant. Starting a new local simulation evaluation requires a supported macOS or Linux setup.
+In **Project structure → Relationship graph**, double-click an evaluation with a saved report. Select **Replay in 3D** if a trace is available. Viewing saved reports and replays requires no separate Python installation, Docker or agent account. Starting a [managed local evaluation](https://minds-thu.github.io/OptPilot/reference/local-evaluation/) requires a supported macOS or Linux host. For Docker evaluations, start the Linux daemon and make sure the required images are available.
 
-The application supports English and Simplified Chinese. Change the language in **Settings**. The installed macOS app also provides the CC Switch management panel. On Windows or Linux, configure your assistant using its own tools.
+</Help>
 
-## Keep your projects and conversations
+<Help id="agent-setup" title="How do I connect a coding agent in Desktop 0.3.0?">
 
-The desktop profile holds settings, conversations and attachments. Project directories hold project files and experiment records. Desktop keeps user data when you remove the application.
+In **Agents → Installation and connections**, configure a local coding agent that supports the [Agent Client Protocol](https://agentclientprotocol.com/get-started/introduction) (ACP). Sign in as required, then select **New session** in your project. The [getting started guide](../start.mdx#desktop-agent) shows how to ask an agent to revise a dispatch rule and compare results.
 
-| Platform | Default Desktop profile |
-| --- | --- |
-| macOS | `~/Library/Application Support/@optpilot/desktop` |
-| Windows | `%APPDATA%\@optpilot\desktop` |
-| Linux | `$XDG_CONFIG_HOME/@optpilot/desktop`, usually `~/.config/@optpilot/desktop` |
+[CC Switch](https://github.com/farion1231/cc-switch) is optional. Desktop can display token usage and cost estimates from existing local usage records. Account management and log syncing depend on the build.
 
-Before backing up, save changes, stop active runs and quit Desktop and any Core processes using the same data. Copy the entire profile and your project folders, including their hidden `.optpilot` directories. Include any separate ledger path or [shared resource registry](https://minds-thu.github.io/OptPilot/reference/operations/) configured for those projects. Keep the backup private because it can contain conversation text and source files. Read [storage recovery](https://minds-thu.github.io/OptPilot/reference/architecture/#active-storage-and-migration-recovery) before restoring a database.
+</Help>
 
-To uninstall, remove the app from Applications on macOS, use **Settings → Apps** on Windows, or delete the AppImage. For a DEB installation, run `sudo apt remove optpilot-desktop`. Keep your project and profile backups if you may need them later.
+<Help id="backup" title="How do I back up projects and conversations or uninstall Desktop?">
 
-## Source and license
+Save your changes, stop active runs and quit Desktop and any Core processes using the same data. Copy your project folders, including their hidden `.optpilot` directories. Back up the Desktop profile as well to keep settings, conversations and attachments.
 
-[Python Core](https://minds-thu.github.io/OptPilot/reference/installation/) is available separately and its source is public. The Desktop source repository is private. [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) covers OptPilot’s own 0.3.0 Desktop binaries distributed with `LICENSE-DESKTOP.txt`. Third-party components and bundled reference material retain their own terms.
+- **macOS** · `~/Library/Application Support/@optpilot/desktop`
+- **Windows** · `%APPDATA%\@optpilot\desktop`
+- **Linux** · `$XDG_CONFIG_HOME/@optpilot/desktop`, usually `~/.config/@optpilot/desktop`
 
-If installation fails, see the [support guide](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md). Include the installer filename, operating system, architecture and relevant error text. Remove any credentials before sharing logs.
+Include any separate ledger directory or [shared resource registry](https://minds-thu.github.io/OptPilot/reference/operations/). Keep the backup private because it may contain conversations and source code. Read [storage recovery](https://minds-thu.github.io/OptPilot/reference/architecture/#active-storage-and-migration-recovery) before restoring a database.
+
+To uninstall, remove the app from Applications on macOS or use **Settings → Apps** on Windows. On Linux, delete the AppImage or run `sudo apt remove optpilot-desktop` for the DEB package.
+
+</Help>
+
+<Help id="license" title="Can I install Core separately? Which licenses apply?">
+
+For Python or command-line workflows, you can [install OptPilot Core separately](https://minds-thu.github.io/OptPilot/reference/installation/). Core is open source. The Desktop source repository is private. See the license files supplied with your installer.
+
+[Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) covers OptPilot’s own 0.3.0 Desktop binaries distributed with `LICENSE-DESKTOP.txt`. Third-party components and bundled reference material retain their own terms.
+
+</Help>
+
+</DesktopDownload>

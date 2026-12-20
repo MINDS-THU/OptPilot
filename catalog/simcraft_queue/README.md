@@ -4,17 +4,48 @@ For project-scoped Codex authoring, ask Codex to read the
 [`optpilot-simcraft` skill](skills/optpilot-simcraft/SKILL.md) from this checkout.
 It covers preparation, review, execution, and diagnosis using the catalog commands.
 
-This optional example generates a small SimCraft project and runs two OptPilot
-Evaluations against one fixed Environment version. The model admits six jobs at
-the first tick and runs for four ticks. Two fixed Candidates choose a service
-capacity of one or two jobs per tick. The first Task maximizes completed jobs.
-The second minimizes total waiting, measured in job-ticks. Both Tasks score the
-same model through their declared `calls` Sources.
+Six jobs enter a queue together. The service can normally finish one job
+per second. It can double capacity for two of the next four seconds.
+Should it scale up immediately or wait until the last two seconds?
 
-| Capacity | Completed jobs | Backlog | Waiting job-ticks |
-| --- | ---: | ---: | ---: |
-| 1 | 4 | 2 | 14 |
-| 2 | 6 | 0 | 6 |
+## Register the definitions with Core
+
+From the repository root, run these commands with [uv](https://docs.astral.sh/uv/).
+This step needs only Core. It saves definitions without installing the
+SimCraft SDK, starting Docker or running the simulation.
+
+```sh
+uv run python -m catalog.simcraft_queue.define queue-definitions
+uv run optpilot definition graph --store queue-definitions
+```
+
+In [define.py](define.py), `register_system` and `register_plans` use
+`register_definition` to save eight versions. Each call returns a fixed
+reference for the next definitions to use. The two plans share the first four.
+
+| Definition | What the example specifies |
+| --- | --- |
+| Environment Interface | `choose_capacity` requests a reply of 1 or 2. Each `queue_tick` reports the number completed, the backlog and the accumulated wait. |
+| Environment | A fresh simulation implements the interface. Core freezes the model, worker and adapter with `freeze_directory`. |
+| Task | Choose the capacity each second. Maximize completed jobs and minimize waiting, using the last `queue_tick` for the score. |
+| Task Instance | Start with six arrivals and run for four seconds. |
+| Two Candidates | The same controller follows either `early` with `[2, 2, 1, 1]` or `late` with `[1, 1, 2, 2]`. |
+| Two Evaluations | Each pairs one candidate with the shared environment and instance. |
+
+For a closer look, copy the `task` reference printed by the first command
+and use `uv run optpilot definition show VERSION --store queue-definitions`,
+replacing `VERSION` with that reference. Try changing the `late` schedule
+in `schedules()` to `[1, 2, 1, 2]` and registering again with the same
+interpreter. Only the late Candidate and its Evaluation get new versions.
+Restore the original schedule to reproduce the results below.
+
+## Compare two capacity schedules
+
+[compare.py](compare.py) uses the same definitions and schedules. It registers
+them in a new output directory under `ledger/`, leaving `queue-definitions`
+untouched. Each invocation needs a fresh output directory. The Evaluation
+records the Python executable used to run its procedure, so changing the
+interpreter path can change the Evaluation reference.
 
 The reference pins the [SimCraft 0.2.0a1 pre-release](https://pypi.org/project/simcraft-worlds/0.2.0a1/)
 and imports `simcraft_worlds`. The [provenance file](provenance.json) records
@@ -22,6 +53,46 @@ both the wheel SHA-256 and the digest of its installed package files. The
 worker checks the package contents and import location before loading the SDK.
 Use a fresh scaffold for this version. Older ledgers keep their original
 interpreter, adapter, wheel and image identities.
+
+Preview both schedules in Python without Docker. This writes simulated
+results with `mode` set to `preview` and creates no Evaluation runs.
+
+```sh
+uv run --with simcraft-worlds==0.2.0a1 python -m catalog.simcraft_queue.compare queue-preview
+uv run optpilot definition graph --store queue-preview/ledger
+```
+
+For scored Evaluations, review the trusted example code first. On a POSIX host
+with a local Linux Docker engine and the Python image already installed, run
+
+```sh
+image=$(docker image inspect --format '{{.Id}}' python:3.12-slim)
+uv run --with simcraft-worlds==0.2.0a1 python -m catalog.simcraft_queue.compare queue-results --execute --image "$image"
+```
+
+Both schedules use the same Environment, Environment Interface, Task and
+Task Instance. Each Candidate answers four `choose_capacity` requests in
+a fresh queue. Both finish all six jobs. Serving `[2, 2, 1, 1]` leaves
+4, 2, 1 and 0 jobs waiting at successive ticks, for 7 job-seconds of waiting.
+Serving `[1, 1, 2, 2]` leaves 5, 4, 2 and 0 jobs waiting, for 11 job-seconds.
+
+Open `comparison.json` in the output folder. Only the `evaluation` mode
+creates sealed runs with reports under `plans/early/` and `plans/late/`.
+The [interactive Evaluation](#run-the-interactive-evaluation) below describes
+the Docker providers, task and controller in more detail.
+
+## Batch comparison with fixed capacity
+
+In the batch example, one Candidate always serves one job per tick and
+the other serves up to two. Six jobs arrive at the first of four ticks.
+One Task maximizes completed jobs. A second Task minimizes total waiting
+time, measured in job-ticks. Both score the same Environment version
+through their declared `calls` sources.
+
+| Capacity | Completed jobs | Backlog | Waiting job-ticks |
+| --- | ---: | ---: | ---: |
+| 1 | 4 | 2 | 14 |
+| 2 | 6 | 0 | 6 |
 
 ## Generate and run the simulation
 

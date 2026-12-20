@@ -9,19 +9,22 @@ edit_uri: edit/main/docs/
 
 theme:
   name: material
+  font: false
+  logo: assets/optpilot-mark.svg
+  favicon: assets/optpilot-mark.svg
   language: en
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: blue grey
-      accent: teal
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: blue grey
-      accent: teal
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
@@ -34,6 +37,9 @@ theme:
     - search.suggest
     - content.code.copy
     - content.code.annotate
+
+extra_css:
+  - assets/optpilot.css
 
 plugins:
   - search

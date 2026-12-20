@@ -1,0 +1,85 @@
+---
+title: OptPilot 在复杂系统中的作用
+description: 了解智能体、自动科学发现、生产制造等复杂系统中的决策如何相互影响，以及怎样用 OptPilot 定义优化任务、比较方案和评测系统表现。
+pagination_prev: null
+pagination_next: null
+---
+
+import ReferenceLink from '@site/src/components/ReferenceLink';
+import EcosystemMap from '@site/src/components/EcosystemMap';
+
+智能体系统、自动科学发现系统、工厂和电网都有一类共同的优化问题。各环节共享资源、交换信息，一处决策会改变其他环节的可选方案。OptPilot 帮助你把这些相互影响的决策定义成任务，比较各项决策单独或组合起来对**整个系统**的影响。
+
+<EcosystemMap />
+
+这三个层次关注不同的问题。**系统设计**考虑系统由哪些部分组成、各部分如何协作。**计划与调度**决定做哪些任务、何时做、怎样分配资源。**执行与控制**关注每个环节如何完成任务、如何根据反馈调整。
+
+这三个层次也适用于分析交通、医疗和供应链系统。比较方案时，先明确哪些决策可以改变，再固定其余条件，用同一套指标衡量结果。
+
+## 不同领域的系统与工具 {/* #domains */}
+
+以下工具是各领域的部分代表，功能可能重叠。哪些工具可由 Core 直接调用，哪些需要自行适配，详见[接入方式](#connections)。
+
+### 智能体系统 {/* #agents */}
+
+智能体的[运行框架（harness）](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md)把模型推理、工具调用和代码执行组织成一个循环。设计[控制循环与状态管理机制](https://www.perplexity.ai/en-GB/hub/blog/intelligence-architecture)时，要决定哪些操作可以由程序连续完成、何时把控制权交回模型。完整的执行记录可以保存在上下文窗口之外，每次推理只传入需要的结果。
+
+多个智能体并行探索时，[协作架构](https://openai.com/index/navier-stokes-solution/)决定哪些智能体可以直接通信、哪些状态可以共享，以及各组如何汇总中间结果，供其他组继续探索。调度策略则决定本轮启动哪些分支、怎样分配时间、Token 和算力。
+
+在执行层，团队可以改写 [Skills](https://agentskills.io/what-are-skills) 中的指令和脚本，调整[工具的接口和返回内容](https://www.anthropic.com/engineering/writing-tools-for-agents)，或改变[记忆模块](https://docs.langchain.com/oss/python/concepts/memory)写入和检索信息的方式。
+
+[LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) 支持构建有状态的智能体工作流。评测时，[Harbor](https://docs.harborframework.com/core-concepts) 将任务说明、运行环境和验证程序组织在一起，[Inspect AI](https://inspect.aisi.org.uk/) 允许团队组合数据集、智能体和评分器。
+
+<span id="agent-workflows" />
+
+用 OptPilot 比较架构、调度策略和执行组件的组合时，固定测试任务、资源预算和评分规则。对结果有随机性的任务，[重复运行](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)，比较成功率、端到端时延和成本。记录运行异常，区分执行失败与验证程序给出的零分。
+
+### 自动科学发现系统 {/* #lab */}
+
+自动科学发现系统根据已有证据选择下一轮实验，再用测量结果检验假设或更新模型。[实验室中间件](https://www.anl.gov/article/from-robots-to-reactors-madsci-is-the-engine-powering-tomorrows-autonomous-labs)协调设备、样品与数据。[EOS](https://unc-robotics.github.io/eos/index.html) 等平台还支持编排实验、调度共享资源和优化实验条件。
+
+用 OptPilot 可以把实验选择策略和仪器排程组合起来评测。固定初始数据、实验预算及质量判据，比较达到目标所需的时间、成本和结果重复性。
+
+### 生产制造系统 {/* #industry */}
+
+[产线仿真软件](https://www.siemens.com/en-us/products/tecnomatix/plant-simulation-software/)模拟设备加工和物料流动。[制造执行系统（MES）](https://www.siemens.com/en-us/products/opcenter/execution/)支持车间派工、在制品跟踪和质量管理。用 OptPilot 可以在订单和设备可用时段相同的条件下比较派工规则，再检验产线布局变化后，准时交付率和生产周期是否仍有改善。
+
+### 电力系统 {/* #power */}
+
+[PyPSA](https://docs.pypsa.org/stable/home/features/) 支持容量规划、机组组合与经济调度。用 OptPilot 可以在负荷、风速和光照条件相同的场景下，比较不同的电源和储能容量配置及其调度策略。若要评测[调频响应](https://ferc.gov/ancillary-services)，还需要能描述相应时间尺度上系统动态的模型。
+
+## 跨领域的方法与工具 {/* #shared-tools */}
+
+不同领域可以共享建模、求解、执行和评测工具。它们在项目中承担什么角色，取决于团队要研究哪一项决策。
+
+### 仿真与系统建模 {/* #simulation */}
+
+仿真模型描述系统如何随时间演化、如何响应决策。OptPilot 的**环境接口**声明系统开放的操作和可观测事件。每项任务从中选出允许方案使用的部分。
+
+团队可以基于同一接口定义多项任务，也能在实现该接口的不同环境中复用同一任务。每次评测再选定具体环境和测试条件。
+
+### 求解与搜索 {/* #optimization */}
+
+团队可以把 [OR-Tools](https://developers.google.com/optimization) 求出的解作为候选方案，也可以用 [Optuna](https://optuna.readthedocs.io/en/stable/) 搜索方案参数。[SimOpt](https://github.com/simopt-admin/simopt) 为比较仿真优化算法提供了专门的实验平台。
+
+**比较候选方案**时，用同一任务实例和评分规则。**比较方案生成方法**时，还要统一搜索预算和可用反馈。把最终测试用例留到搜索结束后，再用它们评测各方法选出的方案。
+
+### 工作流与集群调度 {/* #kubernetes */}
+
+[Argo Workflows](https://argo-workflows.readthedocs.io/en/latest/) 按依赖关系组织工作流。集群可以用 [Kueue](https://kueue.sigs.k8s.io/docs/concepts/admission/) 根据配额等条件决定哪些作业可以开始，再由 [Kubernetes 调度器](https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/)为待调度的 Pod 选择节点。
+
+当集群**承载评测**时，项目方提交作业，把结果关联到 OptPilot 中的方案和测试实例。当集群本身是**研究对象**时，固定作业到达序列和集群资源，比较不同的准入与调度策略。
+
+### 实验跟踪与结果比较 {/* #tracking */}
+
+[MLflow](https://mlflow.org/docs/latest/ml/tracking/) 记录运行参数、代码版本、指标和产物，也支持[智能体评测与监控](https://mlflow.org/docs/latest/genai/eval-monitor/)。
+
+查看 OptPilot 的<ReferenceLink relativePath="evidence/">评测报告</ReferenceLink>时，先核对各方案实际完成的测试、环境版本和评分规则，再比较得分。报告保留测量明细时，可以追溯得分依据。只导入汇总结果时，无法核查单次运行。
+
+## 接入方式 {/* #connections */}
+
+- **环境定义**　Core 可从可信的 SimCraft 项目<ReferenceLink relativePath="definition-contracts/#import-a-trusted-simcraft-project">注册环境和接口</ReferenceLink>。其他模型需要按环境接口提供实现。
+- **评测与结果导入**　基于清单的 Study 工作流支持<ReferenceLink relativePath="external-results/">运行 Harbor 任务或导入已有报告</ReferenceLink>。运行任务需要本机安装 Harbor 并启动 Docker。导入报告无需 Harbor 和 Docker，但需要匹配的 Study 评审记录，并将报告中的方案和实例名称对应到评审时确定的版本。
+- **参数搜索**　Study 可通过<ReferenceLink relativePath="optuna/">可选的 Optuna 适配器</ReferenceLink>进行单目标参数搜索。该适配器使用 TPE 算法。
+
+**其他工具**　调用实验室设备、提交集群作业等需要项目方提供适配器。其他评测平台的结果也可以<ReferenceLink relativePath="external-results/#export-results-from-another-runner">按约定格式导入</ReferenceLink>。

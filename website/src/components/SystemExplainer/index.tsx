@@ -7,14 +7,14 @@ export function DefinitionModel(): ReactNode {
     <figure className={styles.definitions}>
       <figcaption className={styles.modelHead}>
         <span className={styles.modelLabel}><Translate id="systemModel.relation.eyebrow">Definition model</Translate></span>
-        <span><Translate id="systemModel.relation.caption">The versions behind a measurement</Translate></span>
+        <span><Translate id="systemModel.relation.caption">From a decision interface to an experiment</Translate></span>
       </figcaption>
       <div className={styles.inputGroups}>
         <div className={styles.inputGroup}>
           <p className={styles.groupLabel}><Translate id="systemModel.relation.system">The system</Translate></p>
           <div className={styles.modelNode}>
             <strong><Translate id="systemModel.type.interface">Environment Interface</Translate></strong>
-            <span><Translate id="systemModel.relation.interface">Defines the operations and events the system exposes.</Translate></span>
+            <span><Translate id="systemModel.relation.interface">Specifies the inputs and outputs of each operation and the events the system reports.</Translate></span>
           </div>
           <p className={styles.modelEdge}><span aria-hidden="true">↑</span> <Translate id="systemModel.relation.implements">Implements</Translate></p>
           <div className={styles.modelNode}>
@@ -26,7 +26,7 @@ export function DefinitionModel(): ReactNode {
           <p className={styles.groupLabel}><Translate id="systemModel.relation.decision">The decision</Translate></p>
           <div className={styles.modelNode}>
             <strong><Translate id="systemModel.type.task">Task</Translate></strong>
-            <span><Translate id="systemModel.relation.task">Defines decisions and evaluation functions.</Translate></span>
+            <span><Translate id="systemModel.relation.task">Selects the decisions to control and defines objectives and constraints.</Translate></span>
           </div>
           <p className={styles.modelEdge}><span aria-hidden="true">↑</span> <Translate id="systemModel.relation.forTask">Reference the Task version</Translate></p>
           <div className={styles.splitNodes}>

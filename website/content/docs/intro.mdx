@@ -1,6 +1,6 @@
 ---
 title: How OptPilot works
-description: Turn a decision in a complex system into an experiment, compare alternatives and share the project.
+description: Define tasks for individual decisions or coordinate several operations using a shared environment interface. Agents can improve solutions and manage experiments.
 ---
 
 import {DefinitionModel} from '@site/src/components/SystemExplainer';
@@ -8,25 +8,32 @@ import ReferenceLink from '@site/src/components/ReferenceLink';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import Link from '@docusaurus/Link';
 
-OptPilot helps you **optimize decisions in complex systems**. In a power grid, discharging a battery now leaves less energy for the evening peak. Rerouting traffic around a busy network link can overload another link. In a lab, moving a single instrument can change which transfers a robot can make.
+OptPilot lets you **define several optimization tasks for one system**. Each task tells an agent what a policy can observe and control, what constraints it must meet and how to judge an improvement. The agent can then develop candidates and manage experiments.
 
-In each system, several parts interact. They may share a resource, depend on the same sequence of events or react to one another. A useful experiment follows the effects of a decision far enough to measure what matters to the people using the system.
+## Choose the tasks to study
 
-## Choose a result that matters
+The <Link to={useBaseUrl('/#core')}>seven wafer fab tasks</Link> share four operations. To reduce empty travel, you can focus on vehicle dispatch. To finish hot lots sooner, you can optimize tool assignment and dispatch together.
 
-A factory wants to ship more orders on time. It could change which truck gets the next assignment, how lifts respond to calls or when orders enter production. In the [three-floor plant](./scenes/index.mdx#machining-plant), two lift policies shipped the same total number of lots. The difference was in how many met their deadlines.
+Planning determines which resources are available. Dispatch determines how to use them. In the [wafer fab simulation](./scenes/index.mdx#fab-model), the maintenance plan is an input. With 20 of 24 vehicles available throughout the run, which vehicle should handle each move?
 
-To measure the effect of lift dispatch, use the same arrivals and fleet for both policies. If you also want to change how much work enters production, test that separately and then try both changes together.
+- The **environment interface** defines the input format for each operation and whether a candidate can act proactively, respond to a request or do both. The fab only accepts a dispatch decision in response to an `assign_oht` request. The request lists available vehicles, idle times and estimated times to pickup. The controller returns one of those vehicle IDs in `choice`.
+- The **task** gives the controller two decisions, vehicle dispatch and stocker selection. The goals are to have more lots finish their modeled steps in 12 hours and reduce the time until all lots finish. The model still handles tool assignment and furnace batching.
+- The **task instance** fixes the fleet and release schedule and sets specific requirements. For example, the fab must finish all 360 lots, including 23 hot lots, within 48 hours.
+
+To optimize tool assignment and furnace batching alongside transport, define another task that selects all four operations in the same environment.
 
 ## Build the experiment
 
+Once you register these objects with [OptPilot Core](./start.mdx#run-a-comparison-with-core), an agent can write and test policies against the same interface. Core tracks object versions and records evaluation runs and results.
+
 <DefinitionModel />
 
-- **Environment** runs the system model. Its **Environment Interface** specifies what a policy can observe and which decisions it can make.
-- **Task** defines what can change and how to judge the outcome. A **Task Instance** sets the conditions for one case, such as an hour of peak arrivals.
-- **Candidate** supplies a proposed setting or a policy that makes decisions during the run.
-- **Evaluation** runs the selected versions together and links each score to its measurements.
+In the <Link to={useBaseUrl('/#desktop')}>OptPilot Desktop</Link> project graph, select the maintenance task to inspect the two existing **candidates**. Both choose the nearest available stocker. One sends the vehicle that has been idle longest. The other sends the one predicted to arrive first.
 
-You can keep the same environment as you move from one task to another. Open a saved evaluation to see which inputs and policies produced the result. When a run includes a recording, replay it to see where the two policies first made different choices.
+Try asking the agent to combine the two rules.
 
-<Link to={useBaseUrl('/#walkthrough')}>Watch a project from setup to export</Link> · [Get started](./start.mdx) · <ReferenceLink relativePath="definition-contracts/">Read the definition reference</ReferenceLink>
+> If several vehicles could reach pickup within five seconds of the earliest arrival, I'd like to send the one that's been idle longest. Keep the two original policies and leave the stocker rule alone. Can you try this on the same schedule and check how many lots finish by shift change and when the last one leaves?
+
+The agent can register the new rule as a third candidate and create an **evaluation** that reuses the environment, task instance and procedure. The evaluation defines the plan. After the run, compare all three results to decide which rule to keep and what to change next.
+
+<Link to={useBaseUrl('/#walkthrough')}>Watch Codex add and test a dispatch rule</Link> · [Get started](./start.mdx) · <ReferenceLink relativePath="definition-contracts/">Read the definition reference</ReferenceLink>

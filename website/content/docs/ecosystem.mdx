@@ -1,0 +1,85 @@
+---
+title: Where OptPilot fits
+description: Explore how decisions interact in agentic AI, automated scientific discovery, manufacturing and other complex systems. See how OptPilot works alongside domain tools.
+pagination_prev: null
+pagination_next: null
+---
+
+import ReferenceLink from '@site/src/components/ReferenceLink';
+import EcosystemMap from '@site/src/components/EcosystemMap';
+
+Agentic AI systems, automated labs, factories and power grids share a common challenge. Their components exchange information and compete for resources, so a decision in one part changes the choices available elsewhere. OptPilot helps teams define tasks around these decisions and measure how changes, alone or in combination, affect the **whole system**.
+
+<EcosystemMap />
+
+Each level addresses a different question. **System design** defines the parts of a system and how they work together. **Planning and scheduling** decisions determine which tasks run when and what resources they use. **Execution and control** decisions shape how each component does its work and responds to feedback.
+
+These levels also apply to transportation, healthcare and supply chains. To compare solutions, decide which choices can change, hold the remaining inputs fixed and use the same scoring rules.
+
+## Systems and tools by domain {/* #domains */}
+
+The tools below cover a selection of domains. A tool can serve several purposes. See [Connecting your tools](#connections) for what Core supports and where you need an adapter.
+
+### Agentic AI systems {/* #agents */}
+
+An [agent harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md) connects model inference, tool calls and code execution in a loop. A key [architectural choice](https://www.perplexity.ai/en-GB/hub/blog/intelligence-architecture) is which operations a program can complete before returning control to the model. The system can keep the full execution trace outside the context window and pass selected results back to the model.
+
+When agents explore in parallel, the [coordination architecture](https://openai.com/index/navier-stokes-solution/) determines which agents can communicate directly, what state they share and how groups pool findings for others to build on. The scheduler decides which branches to run and how to allocate time, tokens and compute.
+
+At the execution level, teams can revise instructions and scripts in [Agent Skills](https://agentskills.io/what-are-skills), redesign [tool interfaces and outputs](https://www.anthropic.com/engineering/writing-tools-for-agents) or change how agents [store and retrieve memories](https://docs.langchain.com/oss/python/concepts/memory).
+
+[LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) supports stateful agent workflows. For evaluations, [Harbor](https://docs.harborframework.com/core-concepts) packages instructions, an environment and a verifier in a task. [Inspect AI](https://inspect.aisi.org.uk/) lets teams compose datasets, agents and scorers.
+
+<span id="agent-workflows" />
+
+Use OptPilot to compare combinations of architectures, scheduling policies and components on the same tasks with the same budgets and scoring rules. When outcomes vary, [repeat trials](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) to compare success rates, end-to-end latency and cost. Track execution failures separately from valid scores of zero.
+
+### Automated scientific discovery {/* #lab */}
+
+Automated discovery systems use evidence to select experiments, then use measurements to test hypotheses or update a model. [Lab middleware](https://www.anl.gov/article/from-robots-to-reactors-madsci-is-the-engine-powering-tomorrows-autonomous-labs) coordinates equipment, samples and data. Platforms such as [EOS](https://unc-robotics.github.io/eos/index.html) also orchestrate experiments, schedule shared resources and optimize experimental conditions.
+
+Use OptPilot to compare experiment selection and instrument scheduling policies together. Fix the initial data, experimental budget and quality criteria, then compare time to target, cost and repeatability.
+
+### Manufacturing {/* #industry */}
+
+[Production simulators](https://www.siemens.com/en-us/products/tecnomatix/plant-simulation-software/) model processing and material flows. [Manufacturing execution systems](https://www.siemens.com/en-us/products/opcenter/execution/) support dispatch, work-in-progress tracking and quality management. With OptPilot, compare dispatch rules for the same orders and equipment availability. Check whether gains in on-time delivery and lead time hold when the line layout changes.
+
+### Power systems {/* #power */}
+
+[PyPSA](https://docs.pypsa.org/stable/home/features/) supports capacity planning, unit commitment and economic dispatch. Use OptPilot to compare generation and storage investments alongside dispatch policies under the same demand and weather scenarios. Evaluating [frequency regulation](https://ferc.gov/ancillary-services) also requires a model of system dynamics at the relevant timescale.
+
+## Methods and tools across domains {/* #shared-tools */}
+
+Many fields share tools for modeling, optimization, execution and evaluation. The role a tool plays depends on which decisions the team wants to study.
+
+### Simulation and system models {/* #simulation */}
+
+A simulator models how the system changes over time and responds to decisions. In OptPilot, the **environment interface** declares the operations and observable events a system exposes. Each task selects which ones a candidate can use.
+
+Several tasks can share an interface. You can also reuse a task across different implementations of that interface. Each evaluation specifies the environment and test conditions.
+
+### Solvers and search {/* #optimization */}
+
+You can evaluate solutions produced by [OR-Tools](https://developers.google.com/optimization) or use [Optuna](https://optuna.readthedocs.io/en/stable/) to tune the parameters of a policy. [SimOpt](https://github.com/simopt-admin/simopt) provides a dedicated testbed for comparing simulation optimization algorithms.
+
+To **compare candidates**, use the same task instances and scoring rules. To **compare methods that generate candidates**, also match search budgets and access to feedback. Reserve separate test cases for evaluating the candidates each method selects.
+
+### Workflows and cluster scheduling {/* #kubernetes */}
+
+[Argo Workflows](https://argo-workflows.readthedocs.io/en/latest/) coordinates tasks according to their dependencies. A cluster can use [Kueue](https://kueue.sigs.k8s.io/docs/concepts/admission/) to admit workloads based on available quota and other conditions. The [Kubernetes scheduler](https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/) selects nodes for pending Pods.
+
+When a cluster **runs evaluations**, your project submits jobs and links results to candidates and cases in OptPilot. When the cluster **is the system under study**, compare admission and scheduling policies using the same workload arrivals and cluster resources.
+
+### Tracking and comparing results {/* #tracking */}
+
+[MLflow](https://mlflow.org/docs/latest/ml/tracking/) tracks parameters, code versions, metrics and artifacts. It also supports [agent evaluation and monitoring](https://mlflow.org/docs/latest/genai/eval-monitor/).
+
+Before comparing scores in an OptPilot <ReferenceLink relativePath="evidence/">evaluation report</ReferenceLink>, check which cases each candidate completed, the environment versions and the scoring rules. When measurements are available, follow the score back to them. A summary-only import cannot explain individual trials.
+
+## Connecting your tools {/* #connections */}
+
+- **Environment definitions.** Core can <ReferenceLink relativePath="definition-contracts/#import-a-trusted-simcraft-project">register an environment and its interface</ReferenceLink> from a trusted SimCraft project. Other models need an implementation of the environment interface.
+- **Evaluation and import.** In the manifest-based Study workflow, Core can <ReferenceLink relativePath="external-results/">run Harbor tasks or import reports</ReferenceLink>. Running tasks requires a local Harbor installation and a running Docker daemon. To import a report, select a matching Study review and map candidate and instance names to their reviewed versions. Imports run without Harbor or Docker.
+- **Parameter search.** The Study workflow has an <ReferenceLink relativePath="optuna/">optional Optuna adapter</ReferenceLink>. The adapter uses TPE for single-objective parameter search.
+
+**Other tools.** Your project supplies an adapter to interact with lab equipment or submit jobs to a cluster. For evaluations completed elsewhere, you can <ReferenceLink relativePath="external-results/#export-results-from-another-runner">import results in a common format</ReferenceLink>.

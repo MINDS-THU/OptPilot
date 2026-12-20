@@ -75,7 +75,7 @@ are authenticated earlier records from the same provider stream.
 | `optpilot definition schema` | Prints the envelope and payload schema. |
 | `optpilot definition schema --name common` | Prints the shared reference, source, projection and scheduling schemas. |
 | `optpilot definition schema --name directory` | Prints the fixed directory-manifest encoding schema. |
-| `optpilot definition capabilities` | Prints the versioned capability response. Available capabilities are listed below. |
+| `optpilot definition capabilities` | Lists the capabilities of the installed Core version. See [Capability reference](#capability-reference) for their scope. |
 | `optpilot definition bundle export FILE --store STORE --root VERSION [--root VERSION ...]` | Exports fixed roots and their complete definition/resource dependency closure to a new ZIP file. |
 | `optpilot definition bundle inspect FILE` | Validates all archive contents without importing or executing them. |
 | `optpilot definition bundle import FILE --store STORE` | Imports verified fixed content in one transaction; exact repeated imports are accepted. |
@@ -137,8 +137,8 @@ corresponding operation.
 
 ### Inspect and run a SimCraft model
 
-The [queue example](https://github.com/MINDS-THU/OptPilot/tree/HEAD/catalog/simcraft_queue)
-uses one SimCraft model for standalone execution and external control. Install the
+The [Core 0.3.0 source](installation.md#core-from-source) includes a queue example in `catalog/simcraft_queue`.
+It uses one SimCraft model for standalone execution and external control. Install the
 example's optional SDK for execution. The example keeps SDK imports inside its
 runtime functions, so you can inspect the contract using Core alone.
 
@@ -178,7 +178,7 @@ returns, run it in a separately supervised worker with a process timeout.
 
 ### Import a trusted SimCraft project
 
-The [packing cell example](https://github.com/MINDS-THU/OptPilot/tree/HEAD/catalog/simcraft_dispatch)
+The packing cell example in `catalog/simcraft_dispatch`
 uses separate policies for lane selection and staffing. On a POSIX host,
 run `uv run --with simcraft-worlds==0.2.0a1 python -m catalog.simcraft_dispatch.run`
 from a source checkout. Two connections share the same clock, hand off control
@@ -227,7 +227,7 @@ same directory, launch command, coordinator and request IDs.
 
 Run `uv run --with simcraft-worlds==0.2.0a1 python -m catalog.simcraft_dispatch.factory`
 for a four-system example with control transfer and recovery of unconfirmed
-advances. See the [factory instructions](https://github.com/MINDS-THU/OptPilot/tree/HEAD/catalog/simcraft_dispatch#run-an-independent-simulation-service)
+advances. See “Run an independent simulation service” in `catalog/simcraft_dispatch/README.md`
 for setup, trust requirements and teardown. This local integration is
 limited to deterministic simulations.
 
@@ -417,16 +417,25 @@ validation accepts them; if checking a known value needs an unavailable external
 schema, dependency validation reports a missing-schema error. This version has
 no external-schema import API.
 
+## Capability reference
+
 | Advertised capability | Implemented scope |
 | --- | --- |
 | `definition.validate` | Offline declaration validation. |
 | `definition.validate_links` | Fixed dependencies and static relationships, including runtime configuration links. |
+| `definition.create` | Create the first version of an artifact. An identical retry returns that first version even after later revisions. |
 | `definition.save`, `definition.read` | Immutable registration, derivation and verified reads. |
 | `definition.page` | Bounded author inventory, filterable by definition kind. Version metadata includes the base version when present. Use an exact read for dependencies and contents. |
+| `definition.relations.page` | Direct dependents or direct revisions of a fixed version. |
+| `definition.graph.page` | Verified definition versions and their outgoing references, with revision history separate from dependencies. |
+| `definition.convert_candidate.preview`, `definition.convert_candidate.apply` | Preview and save a fixed-value Candidate from legacy parameters. |
 | `runtime_settings.validate` | Offline schema, fixed-reference and participant-role checks against a saved Evaluation. |
 | `evaluation.preflight` | Static support checks for the selected runtime profile and Environment. |
 | `evaluation.page` | Bounded run history for a fixed Evaluation version, with separate lifecycle facts. |
 | `evaluation.report` | Exact saved report revision for a run of the fixed Evaluation, within a size limit. |
+| `evaluation.requests` | Record executor requests before dispatch and reconcile their results. |
+| `evaluation.activity.page`, `evaluation.activity.detail`, `evaluation.activity.measurement.page` | Read saved activity for one run, inspect a record and page through the executions used by a measurement. |
+| `evaluation.search.overview`, `evaluation.search.page`, `evaluation.search.detail` | Inspect a CandidateGenerator's search history, including trial feedback and candidate selections. |
 | `evaluation.shared.page` | Bounded read-only saved connections and membership evidence for a shared system. |
 | `evaluation.shared.preflight` | Static checks for a fixed shared member; no execution approval, connection or native readiness claim. |
 | `evaluation.local` | Explicitly approved, bounded independent local deployment. See the [local deployment API](local-evaluation.md). |

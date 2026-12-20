@@ -2,7 +2,7 @@
 
 OptPilot Core is the open-source Python library and command-line interface for defining and evaluating decisions in complex systems.
 
-A reporting workflow determines which worker pools requests depend on. Its scheduling policy determines who gets capacity, and retries consume capacity that other requests may need. Similar dependencies occur when equipment layout affects a robot's actions, or when network topology changes how traffic can be scheduled. OptPilot records the decisions under study, the conditions in which they run and the evidence used to score them.
+This reference covers **Core 0.3.0**. Start with the [installation guide](installation.md) to check the version and find the example scripts.
 
 ## Define what you want to change
 
@@ -12,11 +12,14 @@ A reporting workflow determines which worker pools requests depend on. Its sched
 
 Read [how to model decisions](concepts.md) for the vocabulary and [Definition v1 contracts](definition-contracts.md) for the precise formats.
 
-## Start with a suitable execution path
+## Choose a workflow
+
+Use **Definition v1** to connect versioned objects in a project graph. An Evaluation specifies what to run. A run records what actually happened. Use a **manifest-based Study** to script a comparison, run Harbor or import external results. A Study review fixes the inputs before execution or import. The two workflows keep separate run records.
 
 | Goal | Where to start |
 | --- | --- |
 | Inspect an existing project, report and replay | [Desktop first run](https://minds-thu.github.io/OptPilot/docs/demo) |
+| Define a project and compare two dispatch rules locally | [Wafer Fab in Python](https://minds-thu.github.io/OptPilot/docs/start/#run-a-comparison-with-core) |
 | Run a local Python comparison using a native Study | [Reporting-agent workflow](agent-tool-workflow.md#run-the-native-study) |
 | Run a versioned Evaluation using a reviewed provider | [Start an evaluation](getting-started.md) |
 | Connect an environment that requests decisions while it runs | [Interactive simulation guide](https://minds-thu.github.io/OptPilot/docs/interactive-evaluation) |

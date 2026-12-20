@@ -1,4 +1,6 @@
-import {themes as prismThemes} from 'prism-react-renderer';
+import {readdirSync, readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import type {PrismTheme} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
@@ -6,22 +8,39 @@ const siteUrl = process.env.SITE_URL ?? 'https://minds-thu.github.io';
 const baseUrl = process.env.SITE_BASE_URL ?? '/OptPilot/';
 const referencePath = `${baseUrl.replace(/\/?$/, '/')}reference/`;
 
+// Docusaurus does not generate a blog index for an empty collection.
+const hasArticles = readdirSync(resolve(__dirname, 'content/blog'))
+  .some(name => /^[^_.].*\.mdx?$/.test(name));
+const articleLink = {to: '/blog', label: 'Articles'};
+
 function referenceLink(relativePath = '') {
   return {
     // Use the same-origin manual outside the SPA and leave the locale suffix
     // off. The combined site checker verifies these routes after MkDocs builds.
     href: `pathname://${referencePath}${relativePath}`,
     autoAddBaseUrl: false,
-    target: '_self',
+    target: relativePath ? '_self' : '_blank',
     className: 'referenceLink',
   };
 }
+
+// Resolve the same syntax roles against the current site palette in both modes.
+const codeTheme: PrismTheme = {
+  plain: {color: 'var(--optpilot-ink)', backgroundColor: 'var(--ifm-code-background)'},
+  styles: [
+    {types: ['comment', 'prolog', 'doctype', 'punctuation'], style: {color: 'var(--optpilot-ink-soft)'}},
+    {types: ['keyword', 'operator', 'tag', 'builtin'], style: {color: 'var(--ifm-color-primary)', fontWeight: '600'}},
+    {types: ['class-name', 'function', 'attr-name'], style: {color: 'var(--optpilot-code-function)'}},
+    {types: ['number', 'constant', 'boolean', 'variable'], style: {color: 'var(--optpilot-code-constant)'}},
+    {types: ['string', 'attr-value', 'regex'], style: {color: 'var(--optpilot-code-string)'}},
+  ],
+};
 
 const config: Config = {
   title: 'OptPilot',
   tagline:
     'Optimize decisions in complex systems.',
-  favicon: 'img/optpilot-mark.svg',
+  favicon: 'img/optpilot-mark.png',
 
   future: {
     v4: true,
@@ -29,7 +48,12 @@ const config: Config = {
 
   url: siteUrl,
   baseUrl,
-  customFields: {referencePath},
+  customFields: {
+    referencePath,
+    // Homepage excerpts and the full tutorial always use the runnable example.
+    fabFirstSteps: readFileSync(resolve(__dirname, '../catalog/wafer_fab/first_steps.py'), 'utf8'),
+    fabSource: readFileSync(resolve(__dirname, '../catalog/wafer_fab/define.py'), 'utf8'),
+  },
 
   organizationName: 'MINDS-THU',
   projectName: 'OptPilot',
@@ -57,14 +81,15 @@ const config: Config = {
           path: 'content/docs',
           sidebarPath: false,
         },
-        blog: {
+        blog: hasArticles && {
           path: 'content/blog',
           onUntruncatedBlogPosts: 'ignore',
           showReadingTime: true,
-          blogTitle: 'Engineering Notes',
+          postsPerPage: 'ALL',
+          blogTitle: 'Articles',
           blogDescription:
-            'Implementation notes, system models, and evaluation methods.',
-          blogSidebarTitle: 'All engineering notes',
+            'Explore system models, optimization tasks, candidate solutions and evaluations in OptPilot.',
+          blogSidebarTitle: 'All articles',
           blogSidebarCount: 0,
         },
         pages: {
@@ -78,7 +103,7 @@ const config: Config = {
   ],
 
   themeConfig: {
-    image: 'img/optpilot-social-card.svg',
+    image: 'img/optpilot-social-card.png',
     colorMode: {
       defaultMode: 'light',
       respectPrefersColorScheme: false,
@@ -86,27 +111,22 @@ const config: Config = {
     navbar: {
       title: 'OptPilot',
       logo: {
-        alt: 'MINDS-THU',
-        src: 'img/MINDS-THU.png',
+        alt: 'OptPilot',
+        src: 'img/optpilot-mark.svg',
       },
       items: [
-        {
-          to: '/docs/intro',
-          position: 'left',
-          label: 'How it works',
-        },
+        {to: '/docs/start', label: 'Getting Started', position: 'left'},
         {to: '/docs/scenes', label: 'Examples', position: 'left'},
-        {
-          ...referenceLink(),
-          label: 'Documentation',
-          position: 'left',
-        },
+        ...(hasArticles ? [{...articleLink, position: 'left' as const}] : []),
+        {to: '/docs/ecosystem', label: 'Where it fits', position: 'left'},
         {to: '/docs/demo', label: 'Download', position: 'right'},
         {
           href: 'https://github.com/MINDS-THU/OptPilot',
           label: 'GitHub',
           position: 'right',
+          className: 'githubLink',
         },
+        {...referenceLink(), label: 'Documentation', position: 'right'},
         {
           type: 'localeDropdown',
           position: 'right',
@@ -120,26 +140,25 @@ const config: Config = {
           title: 'Product',
           items: [
             {
-              label: 'How it works',
-              to: '/docs/intro',
+              label: 'Getting Started',
+              to: '/docs/start',
             },
             {
               label: 'Examples',
               to: '/docs/scenes',
             },
+            {label: 'OptPilot Core', to: '/docs/start#run-a-comparison-with-core'},
             {
               label: 'OptPilot Desktop',
-              to: '/docs/demo',
+              to: '/docs/start#desktop',
             },
           ],
         },
         {
           title: 'Learn',
           items: [
-            {
-              label: 'Getting Started',
-              to: '/docs/start',
-            },
+            {label: 'Where it fits', to: '/docs/ecosystem'},
+            ...(hasArticles ? [articleLink] : []),
             {
               label: 'Choosing a Runner',
               ...referenceLink('capabilities/'),
@@ -149,8 +168,8 @@ const config: Config = {
               ...referenceLink('evidence/'),
             },
             {
-              label: 'Engineering Notes',
-              to: '/blog',
+              label: 'Documentation',
+              ...referenceLink(),
             },
           ],
         },
@@ -175,8 +194,9 @@ const config: Config = {
       copyright: '© OptPilot contributors · MINDS-THU',
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      additionalLanguages: ['bash', 'python'],
+      theme: codeTheme,
+      darkTheme: codeTheme,
     },
     metadata: [
       {

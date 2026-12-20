@@ -1,4 +1,4 @@
-# OptPilot
+# <img src="https://raw.githubusercontent.com/MINDS-THU/OptPilot/main/website/static/img/optpilot-mark.png" alt="" width="36" height="36" align="absmiddle"> OptPilot
 
 **Optimize decisions in complex systems.**
 

@@ -1,4 +1,4 @@
-"""Opt-in qualification for the independently acquired SimCraft SDK."""
+"""Queue definition tests and opt-in qualification with the SimCraft SDK."""
 
 import json
 import os
@@ -9,9 +9,12 @@ import sys
 import tempfile
 import unittest
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from optpilot._experiment_store import database
-from optpilot.definition_store import read_definition
+from optpilot.definition_resources import read_directory
+from optpilot.definition_store import definition_dependency_inventory, definition_graph_page, read_definition
+from optpilot.evaluation_queries import evaluation_page
 from optpilot.simcraft import describe
 
 
@@ -36,6 +39,138 @@ class SimCraftQueueReferenceTests(unittest.TestCase):
         self.assertEqual(contract["interface"]["kind"], "EnvironmentInterface")
         self.assertEqual(contract["binding"]["gateway"], "choose_capacity")
         self.assertEqual(set(contract["interface"]["spec"]["events"]), {"queue_tick"})
+
+    def test_define_command_registers_a_shared_queue_without_running_it(self):
+        from catalog.simcraft_queue.simulation import model
+
+        with tempfile.TemporaryDirectory() as directory:
+            store = Path(directory) / "queue-definitions"
+            result = subprocess.run(
+                [sys.executable, "-m", "catalog.simcraft_queue.define", store], cwd=EXAMPLE.parents[1],
+                capture_output=True, text=True, timeout=30, check=True,
+            )
+            refs = json.loads(result.stdout)
+            self.assertEqual(set(refs), {"early", "late"})
+            early, late = refs["early"], refs["late"]
+            for key in ("interface", "environment", "task", "instance"):
+                self.assertEqual(early[key], late[key])
+            for key in ("candidate", "evaluation"):
+                self.assertNotEqual(early[key], late[key])
+
+            nodes = definition_graph_page(store)["definitions"]
+            inventory = definition_dependency_inventory(store, [early["evaluation"], late["evaluation"]])
+            self.assertEqual(len(nodes), 8)
+            self.assertCountEqual(inventory["versions"], [node["ref"] for node in nodes])
+            self.assertEqual(evaluation_page(store)["evaluations"], [])
+
+            def spec(ref, kind):
+                return read_definition(store, ref, expected_kind=kind)["document"]["spec"]
+
+            interface = spec(early["interface"], "EnvironmentInterface")
+            self.assertEqual(interface, describe(model)["interface"]["spec"])
+            env = spec(early["environment"], "Environment")
+            self.assertEqual(env["environment_interface"], early["interface"])
+            task = spec(early["task"], "Task")
+            self.assertEqual(task["environment_interface"], early["interface"])
+            self.assertEqual(task["parameters"], model.INITIAL_SCHEMA)
+            self.assertEqual(task["decisions"]["capacity"]["operations"], ["choose_capacity"])
+            self.assertEqual(task["score"]["sources"]["latest"]["name"], "queue_tick")
+            self.assertEqual(task["score"]["interpretation"]["objectives"],
+                             {"/completed": "maximize", "/waiting": "minimize"})
+            instance = spec(early["instance"], "TaskInstance")
+            self.assertEqual(instance["task"], early["task"])
+            self.assertEqual(instance["parameters"], model.INITIAL)
+            for plan, capacities in ((early, [2, 2, 1, 1]), (late, [1, 1, 2, 2])):
+                candidate, = spec(plan["candidate"], "Candidate")["implementations"]
+                self.assertEqual(candidate["task"], plan["task"])
+                self.assertEqual(candidate["bindings"]["controller"]["options"]["capacities"], capacities)
+                evaluation = spec(plan["evaluation"], "Evaluation")
+                self.assertEqual(evaluation["environments"], {"queue": plan["environment"]})
+                self.assertEqual(evaluation["instances"], [plan["instance"]])
+                self.assertEqual(evaluation["participants"], {"controller": plan["candidate"]})
+
+            directories = [r for r in inventory["resources"] if r["class"] == "Directory"]
+            self.assertCountEqual(
+                [[e["path"] for e in read_directory(store, ref)["entries"]] for ref in directories],
+                [["interactive.py", "model.py", "worker.py"], ["controller.py", "functions.py", "procedure.py"]],
+            )
+
+    def test_changing_one_schedule_only_versions_its_candidate_and_evaluation(self):
+        from catalog.simcraft_queue.define import define, register_plans, schedules
+
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.dict(sys.modules, {"simcraft_worlds": None}),
+            patch("subprocess.Popen", side_effect=AssertionError("Authoring must not start programs")),
+        ):
+            store = Path(directory) / "definitions"
+            first = define(store, EXAMPLE)
+            self.assertEqual(define(store, EXAMPLE), first)
+            plans = schedules()
+            plans["late"] = [1, 2, 1, 2]
+            late = first["late"]
+            updated = register_plans(store, EXAMPLE, late["interface"], late["environment"], plans)
+            self.assertEqual(updated["early"], first["early"])
+            changed = {key for key in late if updated["late"][key] != late[key]}
+            self.assertEqual(changed, {"candidate", "evaluation"})
+            self.assertEqual(len(definition_graph_page(store)["definitions"]), 10)
+            original = read_definition(store, late["evaluation"])["document"]["spec"]
+            self.assertEqual(original["participants"], {"controller": late["candidate"]})
+
+    def test_comparison_rejects_unequal_budgets_and_unapproved_execution(self):
+        from catalog.simcraft_queue.compare import compare
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "queue"
+            plans = {"early": [2, 2, 1, 1], "late": [1, 1, 2, 2]}
+            for schedule in ([1, 1, 1, 2], [1, 1, 2], [True, 1, 2, 2], [2, 2, 1, 1], [0, 2, 2, 2]):
+                with self.subTest(schedule=schedule), self.assertRaises(ValueError):
+                    compare(root, {**plans, "late": schedule})
+            with self.assertRaisesRegex(ValueError, "schedule names"):
+                compare(root, {"early": plans["early"], "../late": plans["late"]})
+            with self.assertRaisesRegex(ValueError, "execute=True"):
+                compare(root, plans, image="sha256:" + "0" * 64)
+            with self.assertRaisesRegex(ValueError, "execute=True"):
+                compare(root, plans, execute=True)
+            self.assertFalse(root.exists())
+            root.mkdir()
+            with self.assertRaises(FileExistsError):
+                compare(root, plans)
+
+    @unittest.skipUnless(SDK_PYTHON, "Set OPTPILOT_TEST_SIMCRAFT_PYTHON to the pinned SDK interpreter.")
+    def test_compare_schedules_on_one_fixed_instance(self):
+        self.check_comparison("preview")
+
+    @unittest.skipUnless(SDK_PYTHON and SDK_IMAGE and os.name == "posix", "Set the SDK interpreter and Docker image.")
+    def test_queue_evaluations_record_two_independent_measurements(self):
+        self.check_comparison("evaluation", "--execute", "--image", SDK_IMAGE)
+
+    def check_comparison(self, mode, *args):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "queue"
+            result = subprocess.run(
+                [SDK_PYTHON, "-m", "catalog.simcraft_queue.compare", root, *args], cwd=EXAMPLE.parents[1],
+                env={**os.environ, "PYTHONPATH": str(EXAMPLE.parents[1] / "src")},
+                capture_output=True, text=True, timeout=1200 if args else 30,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            rows = json.loads((root / "comparison.json").read_text(encoding="utf-8"))
+            self.assertEqual(rows, json.loads(result.stdout))
+            self.assertEqual(set(rows), {"early", "late"})
+            evaluations = []
+            for name, backlog in (("early", [4, 2, 1, 0]), ("late", [5, 4, 2, 0])):
+                row = rows[name]
+                self.assertEqual(row["mode"], mode)
+                self.assertEqual(row["backlog"], backlog)
+                self.assertEqual(row["metrics"], {"completed": 6, "backlog": 0, "waiting": sum(backlog)})
+                evaluations.append(read_definition(root / "ledger", row["evaluation"])["document"]["spec"])
+            early, late = evaluations
+            self.assertEqual(early["environments"], late["environments"])
+            self.assertEqual(early["instances"], late["instances"])
+            self.assertNotEqual(early["participants"], late["participants"])
+            with database(root / "ledger") as db:
+                counts = db.execute("SELECT COUNT(*), COUNT(sealed_at) FROM evaluation_runs").fetchone()
+                self.assertEqual(tuple(counts), (2, 2) if args else (0, 0))
 
     def scaffold(self, root, *args):
         subprocess.run([sys.executable, EXAMPLE / "run.py", "scaffold", root, *args], check=True, timeout=30)

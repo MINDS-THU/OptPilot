@@ -1,3 +1,24 @@
+environment:
+  label: Environment
+  permalink: /environment
+  description: How does the system behave, and which observations and actions does its interface expose?
+task:
+  label: Task
+  permalink: /task
+  description: What decision is being optimized? Which instances or task suites test it?
+candidate:
+  label: Candidate
+  permalink: /candidate
+  description: Which specific policy, program or design is being tested?
+generator:
+  label: Candidate generator
+  permalink: /generator
+  description: How does a method propose or revise candidates?
+evaluation:
+  label: Evaluation
+  permalink: /evaluation
+  description: Under what conditions are results measured, compared and checked?
 architecture:
-  label: Architecture
+  label: Platform engineering
   permalink: /architecture
+  description: How does OptPilot store versions, run experiments and preserve evidence?

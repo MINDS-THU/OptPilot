@@ -127,7 +127,8 @@ def main():
         candidate = service("start_candidate", {"participant": "controller", "task": options["task"],
             "candidate": start["evaluation"]["participants"]["controller"]})
         measurement = service("measure", {"request": {**connection, "purpose": "final", "participant": "controller",
-            "submission_id": "simcraft-queue-measurement", "candidate_run_id": candidate, "instance": options["instance"]}})
+            "submission_id": "simcraft-queue-measurement:" + start["program_run_id"],
+            "candidate_run_id": candidate, "instance": options["instance"]}})
         measure_queue(service, connection, measurement, options["initial"]["ticks"])
     except BaseException:
         close_after_failure(service, connection, candidate, measurement)
