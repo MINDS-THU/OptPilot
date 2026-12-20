@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>OptPilot Desktop Privacy Notice</title>
+<link rel="alternate" href="zh-CN.html" hreflang="zh-CN">
+<style>
+:root{color-scheme:light dark;--paper:#fff;--ink:#292633;--quiet:#615e6b;--link:#623c87;--line:#e5dfea;--soft:#f8f5fb}
+@media(prefers-color-scheme:dark){:root{--paper:#1c1921;--ink:#f5f1fa;--quiet:#c6bfcd;--link:#d8b6ff;--line:#494150;--soft:#282331}}
+*{box-sizing:border-box}
+html{font:100%/1.73 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);scroll-padding-top:1rem}
+body{margin:0 auto;width:min(100% - 2.6rem,70rem);overflow-wrap:anywhere}
+header,footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:1.3rem 0;gap:1rem}
+header{border-bottom:1px solid var(--line)}
+header b{font-size:1.26rem;letter-spacing:-.04em}
+footer{border-top:1px solid var(--line);font-size:.9rem;color:var(--quiet)}
+a{color:var(--link);text-underline-offset:.21em;text-decoration-thickness:.07em}
+a:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 13.5rem;gap:clamp(2rem,6vw,6rem);padding:3.5rem 0 4.5rem}
+nav{grid-column:2;grid-row:1;position:sticky;top:2rem;align-self:start;display:grid;font-size:.91rem;gap:.68rem}
+nav a{text-decoration:none;color:var(--quiet)}nav a:hover{text-decoration:underline;color:var(--link)}
+article{grid-column:1;grid-row:1}
+h1,h2{line-height:1.23;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.85rem,4vw,2.75rem);letter-spacing:-.035em}
+h1+p{color:var(--quiet);font-size:.95rem}
+h2{font-size:1.42rem;margin:2.6rem 0 1rem;letter-spacing:-.02em}
+ul{padding-left:1.25rem}li+li{margin-top:.8rem}
+table{border-collapse:collapse;font-size:.94rem}
+th,td{border-bottom:1px solid var(--line);vertical-align:top;text-align:left;padding:.9rem}
+th{background:var(--soft)}th:first-child,td:first-child{width:29%;font-weight:600}
+@media(max-width:53rem){main{display:flex;flex-direction:column;gap:1.9rem;padding:1.6rem 0 3rem}nav{position:static;display:flex;flex-wrap:wrap;gap:.5rem 1.05rem;border-bottom:1px solid var(--line);padding-bottom:1.3rem}nav b{width:100%}}
+@media(max-width:35rem){table,tbody,tr,td{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}td:first-child{width:100%;border:none;padding:1.1rem 0 .35rem;color:var(--link)}td{padding:0 0 1rem}}
+@media print{nav,header,footer{display:none}main{display:block;padding:0}h2{break-after:avoid}tr{break-inside:avoid}}
+</style>
+</head>
+<body id="top">
+<header><b>OptPilot</b><a lang="zh-CN" hreflang="zh-CN" href="zh-CN.html">简体中文</a></header>
+<main>
+<nav aria-label="On this page"><b>On this page</b><a href="#local">Working on your computer</a><a href="#sharing">When information can leave your computer</a><a href="#security">Credentials, logs and local security</a><a href="#control">Access, control and deletion</a><a href="#support">Support and reporting AI content</a></nav>
+<article><h1>OptPilot Desktop Privacy Notice</h1>
+<p>This notice applies to OptPilot Desktop 0.3.0 for Windows and takes effect when this page is published.</p>
+<p>Chuanhao Li develops and publishes OptPilot Desktop independently and offers it free of charge. For support, privacy requests or reports of inappropriate AI content, email the developer at <a href="mailto:li.chuanhao@outlook.com">li.chuanhao@outlook.com</a>.</p>
+<h2 id="local">Working on your computer</h2>
+<p>You can open local projects, read saved conversations, inspect evaluation reports and watch recorded 3D replays without signing in to a coding assistant or providing an API key. Projects and Desktop records are stored on your computer. Downloading an example for the first time requires internet access. You can reuse a complete cached package offline.</p>
+<p>To reopen projects and show their history, OptPilot reads or stores project folders, files and paths, versions, run records, results, conversations, attachment copies, tool activity and settings. These may identify you or other people through names, folder paths or file contents. The app reads software versions and available resources to check the local environment and plan tasks. Projects can contain executable code. Only run projects, scripts, extensions and previews you trust.</p>
+<h2 id="sharing">When information can leave your computer</h2>
+<table>
+<thead>
+<tr>
+<th>Your action</th>
+<th>What may be shared and who receives it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Download an example or install components</td>
+<td>The app can contact GitHub and its download services, PyPI or your configured package sources. Skills searches may send your query to skills.sh and repository or file requests to GitHub. These services can receive network details such as your IP address, the item requested and the time of the request.</td>
+</tr>
+<tr>
+<td>Connect and message a coding assistant</td>
+<td>Your selected assistant and model provider may receive messages, project and working directory paths, attachment names and paths, tool results and workspace context. Depending on its permissions and settings, an assistant may read or change files, run commands, send relevant content to its provider and call enabled tools. Responses may be generated by AI in real time.</td>
+</tr>
+<tr>
+<td>Continue an imported conversation</td>
+<td>Opening a package does not message an assistant. On your first follow-up, the app includes up to 20,000 characters of recent conversation history and attachment names with your new message. This excerpt does not automatically include the original attachment contents. Your assistant may still be able to access project files under its permissions.</td>
+</tr>
+<tr>
+<td>Connect accounts, MCP tools or remote computers</td>
+<td>Sign-in providers process authorization requests. Enabled tools and servers may receive connection details, request headers, credentials and tool inputs. If you submit a remote job, the destination host or cluster may receive a workspace snapshot, commands, inputs and run settings, and retain results and logs.</td>
+</tr>
+<tr>
+<td>Export or share</td>
+<td>Project packages include project files and experiment records. You can also select conversations and attachments. Exporting a package or saving a local diagnostic report writes to the location you choose. If you send a copy or use a shared or synchronized folder, recipients and storage services may access its contents. Review the files first. Automated filters can miss private information.</td>
+</tr>
+</tbody>
+</table>
+<p>Third parties handle information under their own terms and privacy policies and may process it in other countries or regions. Retention, use for model improvement and deletion options depend on the service and your account settings. Check the destination and permissions before sharing anything. Share only information you have permission to disclose.</p>
+<h2 id="security">Credentials, logs and local security</h2>
+<p>Values saved directly under <strong>Settings → Shared credentials</strong> use your operating system’s encryption. An assistant or MCP service you bind to a credential can use it at runtime. The built-in CC Switch manager and related clients may share local accounts, sign-in tokens, provider settings and usage records. Changes can affect other clients on your computer.</p>
+<p>The usage view uses local request records to show sessions, assistants, dates, usage and estimated costs. If you choose to sync local logs, a helper scans supported clients’ logs and updates the local usage database. If you allow an evaluation tool to reuse local sign-in or service settings, it may read those settings at runtime.</p>
+<p>Protections vary for project files, exported archives, chat records and third-party settings. Secure your Windows account, drives and backups. Use trusted, encrypted endpoints for remote connections. Keep credentials and sensitive information out of ordinary configuration fields, chat messages and public feedback.</p>
+<h2 id="control">Access, control and deletion</h2>
+<ul>
+<li>View files, history and conversations in your project. You can remove pending attachments, stop using an assistant, disable or remove MCP services and remove shared credentials in Settings.</li>
+<li>Remove saved accounts under <strong>Accounts and providers</strong>. To revoke an external authorization, also visit the provider’s account settings. These actions do not recall requests already sent, exported files or remote copies.</li>
+<li>Local projects and app records can persist so you can resume work. Back up anything you want to keep. After closing the app, you can delete your saved projects and exports in File Explorer. Uninstalling may leave projects, backups or data shared with other clients in place. Contact the developer for help clearing local app data or shared settings.</li>
+<li>To request access to, correction of or deletion of personal information you have sent the developer, describe the feature involved and the approximate date. For data held by a third party, you may also need to contact that provider.</li>
+</ul>
+<h2 id="support">Support and reporting AI content</h2>
+<p>To report inappropriate AI output, email <a href="mailto:li.chuanhao@outlook.com">li.chuanhao@outlook.com</a>. Include the app version, assistant, approximate time and type of concern. A short redacted excerpt is enough. Do not post full projects, conversations, attachments, credentials or other people’s personal information in public.</p>
+<p>The developer uses your contact details and the information you choose to provide to investigate issues, respond to requests and address reports. Email providers, including Microsoft Outlook.com, process messages for delivery and storage. The developer keeps only the records needed to handle your request, address related safety concerns or meet legal obligations, and only for as long as those purposes require. The developer then deletes or anonymizes the records.</p>
+<p>The developer will update this notice on this page as product features or data practices change.</p></article>
+</main>
+<footer><span>OptPilot Desktop · Windows · 0.3.0</span><a href="#top">Back to top ↑</a></footer>
+</body></html>

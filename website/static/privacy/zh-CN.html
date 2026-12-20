@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>OptPilot Desktop 隐私声明</title>
+<link rel="alternate" href="index.html" hreflang="en">
+<style>
+:root{color-scheme:light dark;--paper:#fff;--ink:#292633;--quiet:#615e6b;--link:#623c87;--line:#e5dfea;--soft:#f8f5fb}
+@media(prefers-color-scheme:dark){:root{--paper:#1c1921;--ink:#f5f1fa;--quiet:#c6bfcd;--link:#d8b6ff;--line:#494150;--soft:#282331}}
+*{box-sizing:border-box}
+html{font:100%/1.73 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);scroll-padding-top:1rem}
+body{margin:0 auto;width:min(100% - 2.6rem,70rem);overflow-wrap:anywhere}
+header,footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:1.3rem 0;gap:1rem}
+header{border-bottom:1px solid var(--line)}
+header b{font-size:1.26rem;letter-spacing:-.04em}
+footer{border-top:1px solid var(--line);font-size:.9rem;color:var(--quiet)}
+a{color:var(--link);text-underline-offset:.21em;text-decoration-thickness:.07em}
+a:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 13.5rem;gap:clamp(2rem,6vw,6rem);padding:3.5rem 0 4.5rem}
+nav{grid-column:2;grid-row:1;position:sticky;top:2rem;align-self:start;display:grid;font-size:.91rem;gap:.68rem}
+nav a{text-decoration:none;color:var(--quiet)}nav a:hover{text-decoration:underline;color:var(--link)}
+article{grid-column:1;grid-row:1}
+h1,h2{line-height:1.23;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.85rem,4vw,2.75rem);letter-spacing:-.035em}
+h1+p{color:var(--quiet);font-size:.95rem}
+h2{font-size:1.42rem;margin:2.6rem 0 1rem;letter-spacing:-.02em}
+ul{padding-left:1.25rem}li+li{margin-top:.8rem}
+table{border-collapse:collapse;font-size:.94rem}
+th,td{border-bottom:1px solid var(--line);vertical-align:top;text-align:left;padding:.9rem}
+th{background:var(--soft)}th:first-child,td:first-child{width:29%;font-weight:600}
+@media(max-width:53rem){main{display:flex;flex-direction:column;gap:1.9rem;padding:1.6rem 0 3rem}nav{position:static;display:flex;flex-wrap:wrap;gap:.5rem 1.05rem;border-bottom:1px solid var(--line);padding-bottom:1.3rem}nav b{width:100%}}
+@media(max-width:35rem){table,tbody,tr,td{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}td:first-child{width:100%;border:none;padding:1.1rem 0 .35rem;color:var(--link)}td{padding:0 0 1rem}}
+@media print{nav,header,footer{display:none}main{display:block;padding:0}h2{break-after:avoid}tr{break-inside:avoid}}
+</style>
+</head>
+<body id="top">
+<header><b>OptPilot</b><a lang="en" hreflang="en" href="index.html">English</a></header>
+<main>
+<nav aria-label="本页目录"><b>本页目录</b><a href="#local">在电脑上使用项目</a><a href="#sharing">何时会有数据离开电脑</a><a href="#security">凭据、日志和本地安全</a><a href="#control">查看、控制和删除</a><a href="#support">技术支持与 AI 内容举报</a></nav>
+<article><h1>OptPilot Desktop 隐私声明</h1>
+<p>本声明适用于 OptPilot Desktop Windows 版 0.3.0，自本页面公开发布之日起生效。</p>
+<p>OptPilot Desktop 是 Chuanhao Li 以个人名义开发和发布的免费软件。如需技术支持、行使隐私权利或举报不当 AI 内容，请联系开发者 <a href="mailto:li.chuanhao@outlook.com">li.chuanhao@outlook.com</a>。</p>
+<h2 id="local">在电脑上使用项目</h2>
+<p>你可以打开本地项目、阅读已有对话、查看评测报告和播放已保存的三维回放，无需登录编码助手或提供 API 密钥。项目和桌面端资料保存在本机。首次下载官方示例需要联网，已下载的完整示例包可在本机复用。</p>
+<p>为了重开项目和展示历史，OptPilot 会读取或保存项目目录、文件和路径、版本、运行记录、结果、对话、附件副本、工具活动和设置。这些内容可能包含用户名、机器路径和他人的信息。应用会读取本机软件版本和资源状态，用于检查环境及安排任务。项目文件可能包含可执行代码。只运行你信任的项目、脚本、插件和预览。</p>
+<h2 id="sharing">何时会有数据离开电脑</h2>
+<table>
+<thead>
+<tr>
+<th>你选择的功能</th>
+<th>数据和接收方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>下载示例或安装组件</td>
+<td>应用会按需访问 GitHub 及其下载服务、PyPI 或你配置的软件源。搜索技能时，检索词可能会发送给 skills.sh，所选仓库或文件信息可能会发送给 GitHub。相关服务可以收到 IP 地址、下载项、请求时间等网络信息。</td>
+</tr>
+<tr>
+<td>连接编码助手并发送消息</td>
+<td>你配置的助手及其模型服务可能收到消息、项目和工作目录路径、附件名称和路径、工具结果及工作区上下文。根据配置和权限，助手可读取或修改文件、运行命令、把相关内容发给服务商，或调用启用的外部工具。回复可能由生成式 AI 实时生成。</td>
+</tr>
+<tr>
+<td>从导入的对话继续提问</td>
+<td>打开项目包不会自动给助手发消息。首次继续对话时，应用会把最近的对话和附件名称整理为最多 2 万字符的上下文，随新消息发给你的助手。这段摘录不会自动附上原附件的文件内容。助手仍可能在其权限范围内读取项目中的文件。</td>
+</tr>
+<tr>
+<td>使用账号、MCP 工具或远程计算</td>
+<td>登录服务商会处理授权请求。你启用的工具或服务器可能收到连接信息、请求头、凭据及调用参数。若将任务发到远程资源，目标主机或集群可能收到工作目录快照、命令、输入和运行参数，并保留运行结果和日志。</td>
+</tr>
+<tr>
+<td>导出和分享</td>
+<td>项目包会包含项目文件和实验记录。你可以另选历史对话和附件。导出和保存本地诊断报告只会写入你指定的位置。把文件交给他人、存到共享位置或同步目录时，接收人及相应服务可能取得其中的内容。请先检查，自动过滤可能遗漏隐私信息。</td>
+</tr>
+</tbody>
+</table>
+<p>这些第三方按各自的条款和隐私政策处理数据，可能在其他国家或地区存储和处理请求。具体保留期限、是否用于模型改进及删除方式取决于相应服务和你的账号设置。使用前请检查目的地和访问范围，避免发送没有授权分享的资料。</p>
+<h2 id="security">凭据、日志和本地安全</h2>
+<p>在“设置 → 共享凭据”中直接保存的值由操作系统提供的加密功能保护。绑定后，指定助手或 MCP 服务可在运行时使用这些值。内置的 CC Switch 管理功能与相关客户端可能共享本地账号、登录令牌、供应商配置及用量资料。修改设置可能影响同一电脑上的其他客户端。</p>
+<p>用量页面使用本地请求记录显示会话、助手、时间、用量和费用估算。选择同步本机日志时，辅助程序会扫描受支持客户端的日志并更新本地用量数据库。若你允许评测工具使用本机登录或服务设置，运行时还可能读取相应配置。</p>
+<p>项目、导出文件、聊天记录和第三方配置文件的保护方式各不相同。请保护 Windows 账户、存储和备份。远程连接请使用可信的加密服务地址。请勿在普通配置、对话或公开反馈中粘贴密钥或敏感信息。</p>
+<h2 id="control">查看、控制和删除</h2>
+<ul>
+<li>在项目中查看文件、历史和对话。你可以取消尚未发送的附件，停止使用某个助手，停用或移除 MCP 服务，并在设置中移除共享凭据。</li>
+<li>在“账号与供应商”移除保存的账号。如需彻底撤销第三方授权，请同时前往相应服务商的账户设置撤销。已经发出的请求、导出包和远端副本不会因此被收回。</li>
+<li>本机项目和应用记录可长期保留，以便你继续工作。删除前请先备份需要保留的资料。退出应用后，可在文件管理器中删除自己保存的项目和导出包。卸载应用后，项目、备份或其他客户端共享的资料仍可能存在。需要清理本机应用数据或共享配置时，可通过以上渠道获取帮助。</li>
+<li>申请查阅、更正或删除你提供给开发者的个人信息时，请说明请求涉及的功能和大致时间。第三方持有的资料可能还需要你直接联系相应服务商。</li>
+</ul>
+<h2 id="support">技术支持与 AI 内容举报</h2>
+<p>如果助手生成了不当内容，请发邮件至 <a href="mailto:li.chuanhao@outlook.com">li.chuanhao@outlook.com</a>。说明产品版本、使用的助手、问题发生的时间和内容类型即可。可以只提供一小段已去除个人信息的示例。不要公开发布完整项目、对话、附件、密钥或他人的个人信息。</p>
+<p>开发者使用你的联系方式和主动提供的说明来调查问题、回复请求和处理举报。邮件由 Microsoft Outlook.com 等收发邮件服务处理。开发者仅在处理请求、跟进必要的安全问题或履行法律义务所需的范围和期限内保留相关记录。目的达成且无需继续保留时，开发者会删除相关记录或作匿名化处理。</p>
+<p>产品功能或数据处理方式变更时，开发者会在本页面更新声明。</p></article>
+</main>
+<footer><span>OptPilot Desktop · Windows · 0.3.0</span><a href="#top">回到顶部 ↑</a></footer>
+</body></html>

@@ -6,7 +6,8 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const siteUrl = process.env.SITE_URL ?? 'https://minds-thu.github.io';
 const baseUrl = process.env.SITE_BASE_URL ?? '/OptPilot/';
-const referencePath = `${baseUrl.replace(/\/?$/, '/')}reference/`;
+const siteRoot = baseUrl.replace(/\/?$/, '/');
+const referencePath = `${siteRoot}reference/`;
 
 // Docusaurus does not generate a blog index for an empty collection.
 const hasArticles = readdirSync(resolve(__dirname, 'content/blog'))
@@ -183,6 +184,10 @@ const config: Config = {
             {
               label: 'Issues',
               href: 'https://github.com/MINDS-THU/OptPilot/issues',
+            },
+            {
+              label: 'Windows privacy policy',
+              href: `${siteRoot}privacy/`,
             },
             {
               label: 'Core License (Apache-2.0)',
