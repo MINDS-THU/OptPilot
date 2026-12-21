@@ -2,8 +2,8 @@
 // packages. Leave storeId null until the public Store listing has been verified.
 type DesktopRelease = {
   version: string;
-  date: string | null;
-  bytes: Record<Package, number | null>;
+  date: string;
+  bytes: Record<Package, number>;
   macSigning: 'ad-hoc' | 'developer-id' | 'notarized';
   storeId: string | null;
 };
@@ -18,8 +18,8 @@ export type Package = keyof typeof suffixes;
 
 export const desktopRelease: DesktopRelease = {
   version: '0.3.0',
-  date: null,
-  bytes: {mac: null, win: null, linux: null, deb: null},
+  date: '2026-12-21',
+  bytes: {mac: 204239350, win: 178964676, linux: 230308885, deb: 173955720},
   macSigning: 'notarized',
   storeId: null,
 };
