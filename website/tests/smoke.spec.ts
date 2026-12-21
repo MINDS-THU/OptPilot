@@ -535,7 +535,10 @@ for (const locale of [
     const ccSwitch = desktop.getByRole('link', {name: 'CC Switch'});
     await expect(ccSwitch).toHaveAttribute('href', 'https://github.com/farion1231/cc-switch');
     const usage = desktop.locator('p').filter({hasText: 'CC Switch'});
-    for (const term of ['macOS', 'Windows', 'Linux', locale.lang === 'en' ? 'estimated costs' : '预估费用']) {
+    const features = locale.lang === 'en'
+      ? ['built-in', 'model providers', 'estimated costs']
+      : ['内置', '模型服务商', '预估费用'];
+    for (const term of ['macOS', 'Windows', 'Linux', ...features]) {
       await expect(usage).toContainText(term);
     }
     await expect(walkthrough).toContainText(locale.lang === 'en' ? 'Wafer Fab' : '晶圆厂');
@@ -786,7 +789,9 @@ for (const locale of [
     await expect(agent.locator('summary')).toBeInViewport();
     await expect(agent.locator('p').first()).toBeVisible();
     await expect(agent).toContainText('Agent Client Protocol');
-    await expect(agent).toContainText('CC Switch');
+    for (const term of ['CC Switch', 'macOS', 'Windows', 'Linux', 'MCP', locale.lang === 'en' ? 'sync local usage' : '同步本机用量']) {
+      await expect(agent).toContainText(term);
+    }
     await page.setViewportSize({width: isMobile ? 320 : 980, height: 800});
     expect(await downloads.evaluateAll(links => links.every(el =>
       el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth))).toBe(true);

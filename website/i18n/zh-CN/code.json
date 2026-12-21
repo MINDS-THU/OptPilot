@@ -1005,7 +1005,7 @@
     "message": "Desktop 通过 ACP 连接 Codex、Claude Code、Gemini CLI 和 OpenCode。"
   },
   "home.walkthrough.switch": {
-    "message": "在 macOS、Windows 和 Linux 上，如果 {project} 在本机有用量记录，你还可以查看 Token 用量和预估费用。"
+    "message": "macOS、Windows 和 Linux 版均内置 {project} 管理面板，可配置账号和模型服务商、同步本机用量记录并查看预估费用。"
   },
   "home.walkthrough.environment": {
     "message": "建模与接入"

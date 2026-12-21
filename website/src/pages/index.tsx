@@ -22,7 +22,7 @@ function DesktopOverview() {
       <p className={styles.connections}>
         <Translate id="home.walkthrough.agents">Desktop connects to Codex, Claude Code, Gemini CLI and OpenCode through ACP.</Translate>{' '}
         <Translate id="home.walkthrough.switch" values={{project: <Link href="https://github.com/farion1231/cc-switch">CC Switch</Link>}}>
-          {'On macOS, Windows and Linux, Desktop can show token usage and estimated costs when local {project} records are available.'}
+          {'On macOS, Windows and Linux, the built-in {project} manager lets you configure accounts and model providers, sync local usage records and view estimated costs.'}
         </Translate>
       </p>
       <div className={styles.agentWork}>
