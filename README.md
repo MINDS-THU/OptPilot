@@ -47,7 +47,7 @@ The [example projects](https://github.com/MINDS-THU/OptPilot/releases/tag/exampl
 
 The reference covers Core 0.3.0. [Install Core or find Desktop installers](https://github.com/MINDS-THU/OptPilot/blob/main/docs/installation.md). See [versioned definitions](https://github.com/MINDS-THU/OptPilot/blob/main/docs/definition-contracts.md) and [local evaluation](https://github.com/MINDS-THU/OptPilot/blob/main/docs/local-evaluation.md) for the Core APIs used by Desktop.
 
-The Desktop 0.3.0 client binaries distributed with `LICENSE-DESKTOP.txt` use [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) for OptPilot’s own code. Third-party components and reference materials retain their own terms.
+OptPilot Desktop 0.3.0 will be free to use under a proprietary license, including for research, teaching and commercial work. See `LICENSE-DESKTOP.txt` in the installer for the full terms. Earlier Desktop releases keep their original licenses. Third-party components and reference materials retain their own terms.
 
 ## Reference and contributions
 

@@ -47,7 +47,7 @@ uv run python catalog/agent_tool_workflow/run.py ./reporting-workflow-results
 
 本仓库的技术文档适用于 Core 0.3.0。参见[安装说明（英文）](docs/installation.md)。[版本化定义](docs/definition-contracts.md)和[本地评测](docs/local-evaluation.md)介绍 Desktop 对应的 Core 接口。
 
-随附 `LICENSE-DESKTOP.txt` 的 Desktop 0.3.0 客户端中，OptPilot 自有代码的二进制文件使用 [Apache 2.0 许可](https://www.apache.org/licenses/LICENSE-2.0)。第三方组件和参考资料适用各自的条款。
+OptPilot Desktop 0.3.0 将采用专有许可，个人和机构可免费用于科研、教学和商业项目。完整条款见安装包随附的 `LICENSE-DESKTOP.txt`。此前发布的客户端仍适用各自的许可。第三方组件和参考资料保留各自的许可条款。
 
 ## 技术参考与贡献
 
