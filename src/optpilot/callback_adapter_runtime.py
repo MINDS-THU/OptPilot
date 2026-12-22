@@ -80,11 +80,15 @@ def resolve_callback_host(store, environment_version, *, deployment, initializat
         raise ValueError("deployment must be a fixed JSON object.")
     with database(store) as db:
         program = fixed_definition(db, environment_version, "Environment")["spec"]["implementation"]
+    from ._simcraft_registration import callback_schema
+
+    interpreter = _python_identity(python_executable)
+    initialization_schema = callback_schema(store, environment_version, python_executable, initialization_schema)
     runtime = freeze_callback_runtime(store)
     initial = _validator({"type": "null"} if initialization_schema is None else initialization_schema).schema
     return {"format": "optpilot.callback-adapter-host.v1", "environment_version": environment_version,
             "configuration": _copy(deployment), "program": program, "runtime_source": runtime,
-            "interpreter": _python_identity(python_executable), "initialization_schema": initial}
+            "interpreter": interpreter, "initialization_schema": initial}
 
 
 class CallbackAdapterHost:

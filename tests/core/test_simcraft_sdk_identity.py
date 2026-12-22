@@ -1,8 +1,11 @@
 """Compare SDK identities under both pathlib orderings without installing the SDK."""
 
 from hashlib import sha256
+import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
 import runpy
+import shutil
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -20,10 +23,10 @@ FILES = {
 }
 
 
-def reference_digest():
+def reference_digest(files=FILES):
     digest = sha256()
-    for name in sorted(FILES, key=PurePosixPath):
-        digest.update(("simcraft_worlds/" + name).encode() + b"\0" + sha256(FILES[name]).digest())
+    for name in sorted(files, key=PurePosixPath):
+        digest.update(("simcraft_worlds/" + name).encode() + b"\0" + sha256(files[name]).digest())
     return digest.hexdigest()
 
 
@@ -54,6 +57,35 @@ def sdk_fixture(flavor, files):
 
 
 class SimCraftSDKIdentityTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt", "Windows extended paths are platform-specific")
+    def test_windows_package_digest_covers_files_beyond_max_path(self):
+        with TemporaryDirectory(prefix="op-sdk-") as temporary:
+            package = Path(temporary).resolve() / "simcraft_worlds"
+            package.mkdir()
+            extended = Path("\\\\?\\" + str(package))
+            deep = ("a" * 120) + "/" + ("b" * 120) + "/simulation.md"
+            self.assertGreater(len(str(package / deep)), 260)
+            contents = {"__init__.py": b"package", deep: b"offline guide"}
+            for name, data in contents.items():
+                path = extended / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+            try:
+                dist = SimpleNamespace(version="0.2.0a1", locate_file=lambda name: package)
+                spec = SimpleNamespace(origin=package / "__init__.py")
+                with patch.object(_simcraft_project.metadata, "distribution", return_value=dist), \
+                     patch.object(_simcraft_project.util, "find_spec", return_value=spec):
+                    self.assertEqual(_simcraft_project._sdk_identity(), {
+                        "version": dist.version, "sha256": reference_digest(contents),
+                    })
+                    (extended / deep).write_bytes(b"changed guide")
+                    self.assertNotEqual(_simcraft_project._sdk_identity()["sha256"], reference_digest(contents))
+                    spec.origin = package.parent / "__init__.py"
+                    with self.assertRaisesRegex(ValueError, "must resolve to the installed"):
+                        _simcraft_project._sdk_identity()
+            finally:
+                shutil.rmtree(extended)
+
     def test_installer_probe_and_project_registration_keep_the_posix_digest(self):
         probe = runpy.run_path(str(WORKER))["installed_sdk"]
         expected = reference_digest()

@@ -55,9 +55,12 @@ class CallbackAdapter(BatchAdapter):
         if not isinstance(deployment, dict) or not isinstance(coordinator_id, str) or not coordinator_id:
             raise ValueError("A fixed deployment and coordinator identity are required.")
         self.coordinator_id, self.model = coordinator_id, model
+        if (not isinstance(interface, dict) or set(interface) - {"operations", "events", "description"}
+                or not isinstance(interface.get("operations"), dict) or not isinstance(interface.get("events"), dict)
+                or not (interface["operations"] or interface["events"])):
+            raise ValueError("Callback EnvironmentInterface requires operations and events maps "
+                             "with at least one declared operation or event.")
         self.interface, self.config = _copy(interface), _copy(config)
-        if set(interface) - {"operations", "events", "description"} or not interface.get("operations"):
-            raise ValueError("Callback model requires its fixed EnvironmentInterface.")
         self.initials = _validator(initialization_schema)
         for operation in interface["operations"].values():
             _validator(operation["arguments_schema"])

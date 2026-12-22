@@ -10,6 +10,7 @@ from pathlib import Path
 import platform
 import shutil
 import sqlite3
+import stat
 import sys
 import time
 
@@ -138,7 +139,59 @@ def probe_ssh(identifier):
         }
 
 
-def inspect(project=None, *, docker=False, ssh_target=None):
+def _project_ledger(root, schema, *, definition, workbench):
+    store = root / ".optpilot" / "experiments"
+    path = store / "experiments.sqlite3"
+    if workbench:
+        try:
+            # Desktop will refuse a linked ledger, including any linked sidecars.
+            files = [path.with_name(path.name + ext) for ext in ("", "-wal", "-shm", "-journal")]
+            for item in (store.parent, store, *files):
+                try:
+                    info = item.lstat()
+                except FileNotFoundError:
+                    continue
+                if getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0):
+                    raise ValueError
+                if item in (store.parent, store):
+                    if not stat.S_ISDIR(info.st_mode):
+                        raise ValueError
+                elif not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                    raise ValueError
+            if not path.exists():
+                if not store.exists() or all(p.name == ".DS_Store" for p in store.iterdir()):
+                    return {
+                        "name": schema.name,
+                        "stage": "commit",
+                        "status": "info",
+                        "code": "uninitialized",
+                        "message": "No ledger yet. A first save can initialize an empty store.",
+                    }
+                return {
+                    "name": schema.name,
+                    "stage": "commit",
+                    "status": "error",
+                    "code": "ledger_missing",
+                    "message": "The ledger is missing from a nonempty store. Restore it before saving.",
+                }
+        except (OSError, ValueError):
+            return {
+                "name": schema.name,
+                "stage": "commit",
+                "status": "error",
+                "code": "invalid-ledger",
+                "message": "Check permissions and restore an unlinked project ledger before saving.",
+            }
+    elif definition and not path.is_file():
+        return {
+            "name": schema.name,
+            "status": "error",
+            "message": "Definition-v1 ledger is missing. Check the project folder and its backups.",
+        }
+    return database_check(path, schema)
+
+
+def inspect(project=None, *, docker=False, ssh_target=None, simcraft=False):
     from . import __version__
     from ._active_schemas import EXPERIMENT_SCHEMA, RESOURCE_SCHEMA, SSH_TARGET_SCHEMA
     from .experiment_resources import registry_directory
@@ -165,8 +218,23 @@ def inspect(project=None, *, docker=False, ssh_target=None):
             checks.append(
                 {"name": "sqlite-json", "status": "error", "message": "SQLite JSON functions are required."}
             )
-    if project is not None:
-        root = Path(project).expanduser().absolute()
+    root = Path(project).expanduser().absolute() if project is not None else None
+    workbench = root is not None and os.path.lexists(root / "workbench.json")
+    if workbench or simcraft:
+        from ._simcraft_diagnostics import workbench_checks
+
+        checks.extend(workbench_checks(root, physics=simcraft))
+    else:
+        checks.append(
+            {
+                "name": "simcraft-scope",
+                "status": "info",
+                "code": "not-requested",
+                "message": "SimCraft readiness untested. Use --simcraft for physics packages "
+                "or --project with a workbench directory.",
+            }
+        )
+    if root is not None:
         is_definition_project = (root / ".optpilot" / "definition-v1").is_file()
         if is_definition_project:
             checks.append(
@@ -176,7 +244,7 @@ def inspect(project=None, *, docker=False, ssh_target=None):
                     "message": "Definition-v1 project marker found.",
                 }
             )
-        else:
+        elif not workbench:
             has_manifest = (root / "optpilot.experiment.yaml").is_file()
             checks.append(
                 {
@@ -199,17 +267,9 @@ def inspect(project=None, *, docker=False, ssh_target=None):
                 else "OS reports no write access. Check folder permissions.",
             }
         )
-        ledger_path = root / ".optpilot" / "experiments" / "experiments.sqlite3"
-        if is_definition_project and not ledger_path.is_file():
-            checks.append(
-                {
-                    "name": EXPERIMENT_SCHEMA.name,
-                    "status": "error",
-                    "message": "Definition-v1 ledger is missing. Check the project folder and its backups.",
-                }
-            )
-        else:
-            checks.append(database_check(ledger_path, EXPERIMENT_SCHEMA))
+        checks.append(
+            _project_ledger(root, EXPERIMENT_SCHEMA, definition=is_definition_project, workbench=workbench)
+        )
     registry = registry_directory()
     for filename, schema in (
         ("resources.sqlite3", RESOURCE_SCHEMA),
@@ -257,6 +317,11 @@ def register(commands):
         help="Print a reviewable diagnostic report (no credentials/environment dump)",
     )
     command.add_argument(
+        "--simcraft",
+        action="store_true",
+        help="Check the SimCraft physics packages in this Python and any selected project's workbench.json",
+    )
+    command.add_argument(
         "--probe-docker",
         action="store_true",
         help="Explicitly contact Docker Engine in the current context (which may be remote); do not start containers",
@@ -270,7 +335,10 @@ def register(commands):
 
 
 def dispatch(args):
-    report = inspect(args.project, docker=args.probe_docker, ssh_target=args.probe_ssh)
+    project = args.project
+    if project is None and os.path.lexists(Path.cwd() / "workbench.json"):
+        project = Path.cwd()
+    report = inspect(project, docker=args.probe_docker, ssh_target=args.probe_ssh, simcraft=args.simcraft)
     if args.json:
         print(json.dumps(report, indent=2))
     else:

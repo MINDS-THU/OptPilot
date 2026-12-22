@@ -5,11 +5,32 @@ from hashlib import sha256
 from importlib import import_module, metadata, util
 from inspect import signature
 import json
-from pathlib import Path
+import os
+from pathlib import Path, WindowsPath
 import shutil
 from tempfile import TemporaryDirectory
 
 from .simcraft import SCHEMA, _Contract, _digest, _json
+
+
+def _sdk_traversal_path(path):
+    """Use an extended Win32 path for package walks after origin validation."""
+    if not isinstance(path, WindowsPath):
+        return path
+    value = str(path)
+    if value.startswith("\\\\?\\"):
+        return path
+    path = Path(os.path.abspath(path))
+    value = str(path)
+    drive = path.drive
+    if drive.startswith("\\\\"):
+        server_share = drive[2:].split("\\")
+        if path.root != "\\" or len(server_share) != 2 or not all(server_share):
+            raise ValueError("Expected a drive or UNC SDK package path")
+        return Path("\\\\?\\UNC\\" + value[2:])
+    if len(drive) == 2 and drive[1] == ":" and path.root == "\\":
+        return Path("\\\\?\\" + value)
+    raise ValueError("Expected a drive or UNC SDK package path")
 
 
 def _sdk_identity():
@@ -19,12 +40,15 @@ def _sdk_identity():
     spec = util.find_spec("simcraft_worlds")
     if not spec or not spec.origin or Path(spec.origin).resolve() != (package / "__init__.py").resolve():
         raise ValueError("SimCraft must resolve to the installed simcraft-worlds distribution")
+    traversal_package = _sdk_traversal_path(package)
     digest = sha256()
     # Match the standalone release probe's case-sensitive component order
     # even on filesystems whose native path comparisons ignore case.
-    for path in sorted(package.rglob("*"), key=lambda item: item.relative_to(package).parts):
+    for path in sorted(traversal_package.rglob("*"),
+                       key=lambda item: item.relative_to(traversal_package).parts):
         if path.is_file() and path.suffix != ".pyc":
-            digest.update(path.relative_to(package.parent).as_posix().encode() + b"\0" + sha256(path.read_bytes()).digest())
+            digest.update(path.relative_to(traversal_package.parent).as_posix().encode()
+                          + b"\0" + sha256(path.read_bytes()).digest())
     return {"version": distribution.version, "sha256": digest.hexdigest()}
 
 
@@ -161,7 +185,9 @@ def serve():
     from ._simcraft_callback import SimCraftCallback
 
     expected = json.loads(Path("binding.json").read_text(encoding="utf-8"))
-    if _sdk_identity() != expected["simcraft"]:
+    # Standalone projects pin the SDK here. Desktop checks the selected
+    # deployment before launching a provider so model identity stays portable.
+    if "simcraft" in expected and _sdk_identity() != expected["simcraft"]:
         raise RuntimeError("Installed SimCraft SDK differs from the registered project")
     with load_project("project") as model:
         provider = SimCraftCallback(model)
