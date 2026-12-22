@@ -9,7 +9,7 @@ In a source checkout, prefix the commands on this page with `uv run`. Use `optpi
 | `optpilot init DIRECTORY` | Creates an empty definition-v1 project in a new or empty directory. Existing files are never overwritten. |
 | `optpilot definition graph --store STORE [--limit N] [--cursor CURSOR]` | Reads verified versions, exact dependencies and revision lineage from a single project snapshot. |
 | `optpilot simcraft register --project DIR --store STORE --name NAME [--file RELATIVE]…` | Runs trusted SimCraft build checks, freezes the selected files and saves an interface and implementation together. |
-| `optpilot doctor [--project DIR] [--json]` | Checks local dependencies, existing database integrity/schema compatibility and optional command availability without executing project code, upgrading stores or contacting services by default. Explicit `--probe-docker` or `--probe-ssh TARGET_ID` opts into bounded connection checks. |
+| `optpilot doctor [--project DIR] [--simcraft] [--json]` | Checks local dependencies, detected workbench declarations, store integrity and optional command availability without running project code or migrating stores. Use [`--simcraft`](diagnostics-and-reports.md#check-a-simcraft-workspace) to include the physics packages. Only `--probe-docker` and `--probe-ssh TARGET_ID` request service checks. |
 
 See [diagnostics and reports](diagnostics-and-reports.md) for examples of checking a project and exporting a saved comparison.
 

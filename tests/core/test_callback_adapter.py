@@ -21,6 +21,45 @@ from optpilot.sdk._callback_store import _SCHEMA, decode
 from optpilot.sdk.callback_adapter import CallbackAdapter
 
 
+class ObservationOnlyAdapterTest(unittest.TestCase):
+    def adapter(self, directory, interface):
+        class Sensor:
+            def initialize(self, initial, emit):
+                for name in ("sample", "impact"):
+                    emit({"type": "event", "event": name, "data": 1})
+                return {"now": 0}
+
+            def system_time(self, state):
+                return state["now"]
+
+        return CallbackAdapter(directory, deployment={}, coordinator_id="observer", interface=interface,
+                               initialization_schema={"type": "null"}, config={}, model=Sensor())
+
+    def test_event_only_subscription_does_not_need_a_controller(self):
+        events = {name: {"schema": {"type": "integer"}} for name in ("sample", "impact")}
+        with tempfile.TemporaryDirectory() as directory:
+            adapter = self.adapter(Path(directory), {"operations": {}, "events": events})
+            opened = adapter.dispatcher.dispatch({"id": "start", "method": "open", "params": {
+                "mode": "create", "config": {}, "initial": None, "events": ["sample"]}})
+            self.assertEqual(opened["outcome"], "ok", opened)
+            polled = adapter.dispatcher.dispatch({"id": "read", "method": "poll", "params": {
+                "connection_id": opened["value"]["connection_id"], "after": None, "limit": 10}})
+            self.assertEqual(polled["outcome"], "ok", polled)
+            self.assertEqual([message["payload"] for message in polled["value"]["messages"]],
+                             [{"type": "event", "event": "sample", "data": 1}])
+
+    def test_require_both_maps_and_at_least_one_operation_or_event_before_startup(self):
+        invalid = ({"operations": {}, "events": {}}, {"events": INTERFACE["events"]},
+                   {"operations": INTERFACE["operations"]}, {"operations": [], "events": INTERFACE["events"]},
+                   {"operations": INTERFACE["operations"], "events": []})
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory) / "provider"
+            for interface in invalid:
+                with self.subTest(interface=interface), self.assertRaisesRegex(ValueError, "EnvironmentInterface"):
+                    self.adapter(state, interface)
+                self.assertFalse(state.exists())
+
+
 class CallbackAdapterTest(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()

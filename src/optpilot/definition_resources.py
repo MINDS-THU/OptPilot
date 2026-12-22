@@ -47,6 +47,13 @@ def freeze_file(store: str | Path, path: str | Path) -> dict[str, str]:
 
 def freeze_directory(store: str | Path, path: str | Path) -> dict[str, str]:
     """Freeze a complete tree, including explicit empty directories."""
+    manifest, content = capture_directory(path)
+    with database(store) as db, transaction(db):
+        return store_directory(db, manifest, content)
+
+
+def capture_directory(path: str | Path) -> tuple[dict, dict[str, bytes]]:
+    """Collect a verified snapshot without creating a ledger or reserving a revision."""
     source = _absolute(path)
     entries: list[dict[str, Any]] = []
     content: dict[str, bytes] = {}
@@ -60,8 +67,7 @@ def freeze_directory(store: str | Path, path: str | Path) -> dict[str, str]:
         raise ValueError("Source directory changed during capture.")
     entries.sort(key=lambda entry: entry["path"].encode("utf-8"))
     manifest = {"format": DIRECTORY_FORMAT, "entries": entries}
-    with database(store) as db, transaction(db):
-        return store_directory(db, manifest, content)
+    return manifest, content
 
 
 def read_file(store: str | Path, resource: dict[str, str]) -> bytes:

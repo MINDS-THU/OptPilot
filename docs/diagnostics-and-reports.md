@@ -18,6 +18,19 @@ The default diagnostic does not parse or execute project code, upgrade data, col
 
 Read `diagnostics.json` before attaching it to an issue. It includes package versions, operating system and architecture, database compatibility messages, and optional command availability. It is not a full support bundle or a test of every optional integration.
 
+### Check a SimCraft workspace
+
+Run the CLI with the Python you want to check. The CLI detects `workbench.json` in the selected project or, if you omit `--project`, in the current directory. It checks the installed `simcraft-worlds` metadata and package location. A standalone workbench also gets checks for its entry file and optional playback page. Desktop declarations with an `optpilot` section get the same static file and asset checks used for registration, plus checks for Mesa, MuJoCo, NumPy and aiohttp. Missing metadata or an inconsistent package location causes exit status `1`.
+
+```sh
+optpilot doctor --project ./my-workspace --json
+optpilot doctor --simcraft
+```
+
+Use `--simcraft` to check all five packages before creating a project or to include physics dependencies for a standalone model. Combining it with `--project` requires a workbench declaration there. A new workspace can have an empty ledger directory. If the database is missing and other files remain, recover the ledger before saving.
+
+The report covers the interpreter running the command. Desktop may use a different Python for the workspace. The `simcraft-scope` row lists untested stages even when `ok` is true. To check actual imports and engine startup, use Desktop's **prepare** action, then **check** to run a trusted model and **trial** to verify its live controls.
+
 ### Opt in to service checks
 
 ```sh

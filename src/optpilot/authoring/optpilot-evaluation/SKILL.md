@@ -5,7 +5,9 @@ description: Build environments with versioned interfaces. Define tasks and eval
 
 # Work in one versioned experiment
 
-Use only definition-v1. Desktop supplies the absolute application CLI and project ledger. In the shell, quote "$OPTPILOT_CLI" and "$OPTPILOT_EXPERIMENT_STORE". If a shell omits those variables, use the absolute paths from the session. Keep the same ledger across working folders. Never write a legacy experiment manifest, edit the ledger directly, or use an independent Task as a starting point.
+Use only definition-v1. If Desktop supplies workspace modeling tools, use inspect and prepare for the active workspace. Write one workbench.json with optpilot metadata, check the declared files, run a live trial when controls are requested, and commit the checked version. Follow the verified SDK guide and the current tool instructions. The host selects the runtime and ledger. Report model checks, service and control evidence separately. The CLI instructions below apply only to standalone operation.
+
+In CLI mode Desktop supplies the absolute application CLI and project ledger. In the shell, quote "$OPTPILOT_CLI" and "$OPTPILOT_EXPERIMENT_STORE". If a shell omits those variables, use the absolute paths from the session. Keep the same ledger across working folders. Never write a legacy experiment manifest, edit the ledger directly, or use an independent Task as a starting point.
 
 ## Decide where to stop
 
@@ -15,9 +17,9 @@ Use only definition-v1. Desktop supplies the absolute application CLI and projec
 
 ## Build and register the model
 
-Use the injected SimCraft instructions when available. Keep an independently runnable model. Declare INTERFACE, INITIAL_SCHEMA, BINDING, build(initial=None, *, external=False) and finish(runtime). A passive world can have empty operations, declared measurement events, BINDING.operations = [] and no gateway. Do not invent controls. Make any GUI open from the actual relative HTML entry in the root workbench.json "view" field. Test the entry, data and assets locally. For live sessions, follow the supplied interface publication tool instructions.
+Use the injected SimCraft instructions when available. Keep an independently runnable model. Declare INTERFACE, INITIAL_SCHEMA, BINDING, build(initial=None, *, external=False) and finish(runtime). A passive world can have empty operations, declared measurement events, BINDING.operations = [] and no gateway. Do not invent controls. For standalone static previews, make the GUI open from the actual relative HTML entry in the root workbench.json "view" field. Test the entry, data and assets locally. For live sessions, follow the supplied interface publication tool instructions.
 
-For a trusted SimCraft project, run the following from its root. Choose a stable project name. Include every additional required source, input and viewer asset via repeated --file, using real relative file paths. workbench.json and the entry module are automatic. Omit the viewer argument for a headless model. Never freeze secrets, credentials, generated caches or the ledger.
+For a trusted SimCraft project in standalone CLI mode, run the following from its root. Choose a stable project name. Include every additional required source, input and viewer asset via repeated --file, using real relative file paths. workbench.json and the entry module are automatic. Omit the viewer argument for a headless model. Never freeze secrets, credentials, generated caches or the ledger.
 
 ```sh
 "$OPTPILOT_CLI" simcraft register --project . --name "Scene" --store "$OPTPILOT_EXPERIMENT_STORE" --file view/index.html

@@ -1,8 +1,8 @@
 {
-  "coreVersion": "0.3.0",
+  "coreVersion": "0.3.1",
   "rules": [
-    "Author only definition-v1 using the application CLI and the current project store. Never author legacy project manifests or independent tasks.",
-    "For a simulation or system model, save exactly an EnvironmentInterface and an Environment implementing that version. For SimCraft use simcraft register. Verify both refs through definition graph. Provide a working viewer when requested.",
+    "Author only definition-v1 in the current project. When Desktop supplies workspace modeling tools, follow those instructions and use inspect, prepare, check, trial and commit. Otherwise use the application CLI. Never author legacy project manifests or independent tasks.",
+    "For a simulation or system model, save exactly an EnvironmentInterface and an Environment implementing that version. For standalone SimCraft CLI use simcraft register. Verify both refs through definition graph. Provide a working viewer when requested.",
     "Create a Task only after the user specifies an optimization or comparison objective. Bind the Task to a saved EnvironmentInterface version, select its actual operations and events, and specify decisions and scoring. Discuss ideas in chat without saving them.",
     "TaskInstance, TaskSuite, Candidate, CandidateGenerator and Evaluation are separate definitions. Create only the requested scope. Check exact interface versions before pairing an Environment and Task. Runtime settings and previews are not graph nodes.",
     "Use definition validate --store before definition save. Use the selected project ledger for every operation. Do not edit the database, transcripts or provenance. Report only verified results and explain limitations."
