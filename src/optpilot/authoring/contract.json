@@ -1,5 +1,5 @@
 {
-  "coreVersion": "0.3.1",
+  "coreVersion": "0.3.2",
   "rules": [
     "Author only definition-v1 in the current project. When Desktop supplies workspace modeling tools, follow those instructions and use inspect, prepare, check, trial and commit. Otherwise use the application CLI. Never author legacy project manifests or independent tasks.",
     "For a simulation or system model, save exactly an EnvironmentInterface and an Environment implementing that version. For standalone SimCraft CLI use simcraft register. Verify both refs through definition graph. Provide a working viewer when requested.",
