@@ -39,13 +39,17 @@ In **Project structure → Relationship graph**, double-click an evaluation with
 
 </Help>
 
-<Help id="agent-setup" title="How do I connect a coding agent in Desktop 0.3.2?">
+<Help id="agent-setup" title="How do I connect a coding agent and choose a provider in Desktop 0.3.3?">
 
-Open **Settings → Coding agents → Install and connect**. Choose Codex, Claude Code, Gemini CLI or OpenCode. Select **Install and connect** to download the assistant. OptPilot includes Node.js and npm. If you already have the assistant, select **Rescan** and then **Connect**.
+Open **Agents** and find Codex, Claude Code, Gemini CLI or OpenCode. Expand the status in **Local setup** and select **Install and connect** or **Connect** if already installed. OptPilot includes Node.js and npm. It checks the [Agent Client Protocol](https://agentclientprotocol.com/get-started/introduction) (ACP) connection before saving it. If you connected in an earlier version, select **Reconnect** once.
 
-Before saving the connection, OptPilot starts the assistant and checks that it can communicate over the [Agent Client Protocol](https://agentclientprotocol.com/get-started/introduction) (ACP). Return to your project, select **New session** and follow any prompts to sign in or choose a model provider. Try the [example conversation](../start.mdx#desktop-agent).
+To use your own API, select **Configure provider** beside the agent. Choose a preset, verify the service address under **More options**, then enter your key. **Save only** keeps the current provider. **Save and apply** uses the selected provider for new conversations. Existing conversations keep their original provider.
 
-Desktop 0.3.2 includes the [CC Switch](https://github.com/farion1231/cc-switch) manager on macOS, Windows and Linux. Use it to manage accounts, model providers, skills and MCP servers, sync local usage records and check token counts and estimated costs. You can do all of this without installing the standalone app.
+Select **Start a conversation**, sign in if prompted and try the [example prompt](../start.mdx#desktop-agent). To switch back to the agent’s own configuration, select **Restore local settings**.
+
+Use **Add agent** to search the directory. Some entries only offer provider settings. Custom ACP connections do not receive saved provider keys.
+
+The built-in [CC Switch](https://github.com/farion1231/cc-switch) manager lets you manage accounts, skills and MCP servers, sync local usage records and check estimated costs on macOS, Windows and Linux.
 
 </Help>
 
@@ -57,7 +61,7 @@ Save your changes, stop active runs and quit Desktop and any Core processes usin
 - **Windows** · `%APPDATA%\@optpilot\desktop`
 - **Linux** · `$XDG_CONFIG_HOME/@optpilot/desktop`, usually `~/.config/@optpilot/desktop`
 
-Include any separate ledger directory or [shared resource registry](https://minds-thu.github.io/OptPilot/reference/operations/). Keep the backup private because it may contain conversations and source code. Read [storage recovery](https://minds-thu.github.io/OptPilot/reference/architecture/#active-storage-and-migration-recovery) before restoring a database.
+Include any separate ledger directory or [shared resource registry](https://minds-thu.github.io/OptPilot/reference/operations/). Keep the backup private because it may contain readable API keys, conversations and source code. Read [storage recovery](https://minds-thu.github.io/OptPilot/reference/architecture/#active-storage-and-migration-recovery) before restoring a database.
 
 To uninstall, remove the app from Applications on macOS or use **Settings → Apps** on Windows. On Linux, delete the AppImage or run `sudo apt remove optpilot-desktop` for the DEB package.
 
@@ -65,7 +69,7 @@ To uninstall, remove the app from Applications on macOS or use **Settings → Ap
 
 <Help id="license" title="Is Desktop free to use? Which licenses apply?">
 
-**OptPilot Desktop 0.3.2** is closed source. Individuals and organizations can install and use it for free, including for research, teaching and commercial work. Organizations may deploy unmodified copies internally with the license and notices intact.
+**OptPilot Desktop 0.3.3** is closed source. Individuals and organizations can install and use it for free, including for research, teaching and commercial work. Organizations may deploy unmodified copies internally with the license and notices intact.
 
 The proprietary license does not grant permission to modify, repackage or redistribute OptPilot’s own Desktop software. You keep your rights to your projects, code and results. Rights under applicable law are unaffected. See the bundled <DesktopLicense /> for the full terms.
 

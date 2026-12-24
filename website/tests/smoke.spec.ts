@@ -788,7 +788,12 @@ for (const locale of [
     const agent = article.locator('#agent-setup');
     await expect(agent.locator('summary')).toBeInViewport();
     await expect(agent.locator('p').first()).toBeVisible();
+    await expect(agent.locator('summary')).toContainText(`Desktop ${version}`);
     await expect(agent).toContainText('Agent Client Protocol');
+    const providerActions = locale.lang === 'en'
+      ? ['Configure provider', 'Save only', 'Save and apply', 'Restore local settings']
+      : ['配置供应商', '仅保存', '保存并应用', '恢复本机配置'];
+    for (const action of providerActions) await expect(agent).toContainText(action);
     for (const term of ['CC Switch', 'macOS', 'Windows', 'Linux', 'MCP', locale.lang === 'en' ? 'sync local usage' : '同步本机用量']) {
       await expect(agent).toContainText(term);
     }
