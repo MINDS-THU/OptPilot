@@ -23,7 +23,7 @@ A matching hash confirms that the file matches the published checksum. For publi
 
 - **macOS** · This installer requires Apple silicon. Open the disk image, drag OptPilot into Applications and start it from there. <MacSignature /> See [Apple’s guide to security alerts](https://support.apple.com/en-us/102445) if macOS blocks the app.
 - **Windows** · The standalone x64 EXE is unsigned. Windows may show an unknown publisher warning. Check the download source and SHA-256 before running it. Stop if the source is unclear, the hash differs or Windows blocks installation. If the Visual C++ runtime is missing, install Microsoft’s [Visual C++ v14 Redistributable (x64)](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/).
-- **Linux** requires a graphical desktop. Use the file manager to allow the AppImage to run as a program, then open it. On Debian or Ubuntu, you can also open the DEB with the system package installer.
+- **Linux** requires a graphical desktop. The bundled CC Switch manager requires glibc 2.39 or later. We recommend the DEB on Ubuntu 24.04. The AppImage requires FUSE. First run `unshare -Ur true` as a regular user. If the command fails or is unavailable, the AppImage launcher disables the Chromium sandbox. Use the DEB on a compatible system in that case. If the check succeeds, allow the AppImage to run as a program in the file manager and open it.
 
 If your system blocks installation, follow your organization’s software policy. When [reporting an issue](https://github.com/MINDS-THU/OptPilot/blob/main/SUPPORT.md), include the installer filename, OS version, processor architecture and error text. Remove credentials from any logs you share.
 
@@ -39,7 +39,7 @@ In **Project structure → Relationship graph**, double-click an evaluation with
 
 </Help>
 
-<Help id="agent-setup" title="How do I connect a coding agent and choose a provider in Desktop 0.3.3?">
+<Help id="agent-setup" title="How do I connect a coding agent and choose a provider in Desktop 0.3.4?">
 
 Open **Agents** and find Codex, Claude Code, Gemini CLI or OpenCode. Expand the status in **Local setup** and select **Install and connect** or **Connect** if already installed. OptPilot includes Node.js and npm. It checks the [Agent Client Protocol](https://agentclientprotocol.com/get-started/introduction) (ACP) connection before saving it. If you connected in an earlier version, select **Reconnect** once.
 
@@ -47,7 +47,9 @@ To use your own API, select **Configure provider** beside the agent. Choose a pr
 
 Select **Start a conversation**, sign in if prompted and try the [example prompt](../start.mdx#desktop-agent). To switch back to the agent’s own configuration, select **Restore local settings**.
 
-Use **Add agent** to search the directory. Some entries only offer provider settings. Custom ACP connections do not receive saved provider keys.
+After installing or moving a program, select **Add agent → On this computer → Rescan**. For DeepSeek Harness, add it to the list, select **Found · Connect** and check the program path. **Check and connect** launches the program, so use only a trusted executable. On Windows you can enter a custom ACP program name without the extension. Use its full path if several programs share a name.
+
+If Claude Code reports a 401 error, check the service address and credentials, select **Save and apply** and start a new conversation. Some directory entries only offer provider settings. Custom ACP connections do not receive saved provider keys.
 
 The built-in [CC Switch](https://github.com/farion1231/cc-switch) manager lets you manage accounts, skills and MCP servers, sync local usage records and check estimated costs on macOS, Windows and Linux.
 
@@ -69,7 +71,7 @@ To uninstall, remove the app from Applications on macOS or use **Settings → Ap
 
 <Help id="license" title="Is Desktop free to use? Which licenses apply?">
 
-**OptPilot Desktop 0.3.3** is closed source. Individuals and organizations can install and use it for free, including for research, teaching and commercial work. Organizations may deploy unmodified copies internally with the license and notices intact.
+**OptPilot Desktop 0.3.4** is closed source. Individuals and organizations can install and use it for free, including for research, teaching and commercial work. Organizations may deploy unmodified copies internally with the license and notices intact.
 
 The proprietary license does not grant permission to modify, repackage or redistribute OptPilot’s own Desktop software. You keep your rights to your projects, code and results. Rights under applicable law are unaffected. See the bundled <DesktopLicense /> for the full terms.
 

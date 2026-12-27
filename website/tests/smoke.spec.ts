@@ -720,6 +720,11 @@ for (const locale of [
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
     const article = page.locator('article');
     const {version, date, bytes, storeId, macSigning} = desktopRelease;
+    expect(version).toBe('0.3.4');
+    expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(macSigning).toBe('notarized');
+    expect(storeId).toBeNull();
+    for (const size of Object.values(bytes)) expect(size).toBeGreaterThan(0);
     if (date) {
       await expect(article.locator('time')).toHaveAttribute('datetime', date);
     } else {
@@ -739,6 +744,7 @@ for (const locale of [
     const install = article.locator('#installation');
     await expect(install).toContainText(/unknown publisher|未知发布者/i);
     await expect(install).toContainText('SHA-256');
+    for (const term of ['glibc 2.39', 'FUSE', 'unshare -Ur true', 'Chromium']) await expect(install).toContainText(term);
     await expect(install).toContainText(macSigning === 'notarized'
       ? /notarized by Apple|通过 Apple 公证/
       : macSigning === 'developer-id' ? /Notarization is unconfirmed|尚未确认公证状态/ : /not notarized|未经 Apple 公证/);
@@ -794,6 +800,10 @@ for (const locale of [
       ? ['Configure provider', 'Save only', 'Save and apply', 'Restore local settings']
       : ['配置供应商', '仅保存', '保存并应用', '恢复本机配置'];
     for (const action of providerActions) await expect(agent).toContainText(action);
+    const discoveryActions = locale.lang === 'en'
+      ? ['Add agent', 'On this computer', 'Rescan', 'Found · Connect', 'Check and connect']
+      : ['添加智能体', '从本机添加', '重新扫描', '已发现，待连接', '检查并连接'];
+    for (const label of [...discoveryActions, 'DeepSeek Harness', '401']) await expect(agent).toContainText(label);
     for (const term of ['CC Switch', 'macOS', 'Windows', 'Linux', 'MCP', locale.lang === 'en' ? 'sync local usage' : '同步本机用量']) {
       await expect(agent).toContainText(term);
     }
