@@ -17,9 +17,9 @@ const suffixes = {
 export type Package = keyof typeof suffixes;
 
 export const desktopRelease: DesktopRelease = {
-  version: '0.3.3',
-  date: '2026-12-24',
-  bytes: {mac: 300630348, win: 247269387, linux: 329695532, deb: 247197816},
+  version: '0.3.4',
+  date: '2026-12-27',
+  bytes: {mac: 295251987, win: 247177854, linux: 331700333, deb: 248805516},
   macSigning: 'notarized',
   storeId: null,
 };
