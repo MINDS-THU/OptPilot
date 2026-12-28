@@ -39,15 +39,19 @@ In **Project structure → Relationship graph**, double-click an evaluation with
 
 </Help>
 
-<Help id="agent-setup" title="How do I connect a coding agent and choose a provider in Desktop 0.3.4?">
+<Help id="agent-setup" title="How do I connect a coding agent and choose a provider in Desktop 0.3.5?">
 
-Open **Agents** and find Codex, Claude Code, Gemini CLI or OpenCode. Expand the status in **Local setup** and select **Install and connect** or **Connect** if already installed. OptPilot includes Node.js and npm. It checks the [Agent Client Protocol](https://agentclientprotocol.com/get-started/introduction) (ACP) connection before saving it. If you connected in an earlier version, select **Reconnect** once.
+Open **Agents** and find Codex, Claude Code, Gemini CLI, OpenCode or DeepSeek Harness. Expand the status in **Local setup** and select **Install and connect** or **Connect** if already installed. OptPilot includes Node.js and npm. It checks the [Agent Client Protocol](https://agentclientprotocol.com/get-started/introduction) (ACP) connection before saving it. If you connected in an earlier version, select **Reconnect** once.
 
 To use your own API, select **Configure provider** beside the agent. Choose a preset, verify the service address under **More options**, then enter your key. **Save only** keeps the current provider. **Save and apply** uses the selected provider for new conversations. Existing conversations keep their original provider.
 
+For the built-in **DeepSeek Harness** connection, choose a provider and model, then select **Save and apply** before starting a managed conversation. Existing custom DeepSeek connections keep their own settings.
+
 Select **Start a conversation**, sign in if prompted and try the [example prompt](../start.mdx#desktop-agent). To switch back to the agent’s own configuration, select **Restore local settings**.
 
-After installing or moving a program, select **Add agent → On this computer → Rescan**. For DeepSeek Harness, add it to the list, select **Found · Connect** and check the program path. **Check and connect** launches the program, so use only a trusted executable. On Windows you can enter a custom ACP program name without the extension. Use its full path if several programs share a name.
+After installing or moving a program, select **Add agent → On this computer → Rescan**. To connect another ACP agent, select **Found · Connect** and check the path. **Check and connect** launches the program, so use only a trusted executable. On Windows you can enter a custom ACP program name without the extension. Use its full path if several programs share a name.
+
+If OpenCode installed through Volta on Windows reported `Could not determine LocalAppData directory`, restart OptPilot after updating to 0.3.5 and reopen the conversation. If the program moved, rescan and reconnect. Leave your Volta launchers and personal AppData folders unchanged.
 
 If Claude Code reports a 401 error, check the service address and credentials, select **Save and apply** and start a new conversation. Some directory entries only offer provider settings. Custom ACP connections do not receive saved provider keys.
 
@@ -71,7 +75,7 @@ To uninstall, remove the app from Applications on macOS or use **Settings → Ap
 
 <Help id="license" title="Is Desktop free to use? Which licenses apply?">
 
-**OptPilot Desktop 0.3.4** is closed source. Individuals and organizations can install and use it for free, including for research, teaching and commercial work. Organizations may deploy unmodified copies internally with the license and notices intact.
+**OptPilot Desktop 0.3.5** is closed source. Individuals and organizations can install and use it for free, including for research, teaching and commercial work. Organizations may deploy unmodified copies internally with the license and notices intact.
 
 The proprietary license does not grant permission to modify, repackage or redistribute OptPilot’s own Desktop software. You keep your rights to your projects, code and results. Rights under applicable law are unaffected. See the bundled <DesktopLicense /> for the full terms.
 

@@ -20,7 +20,7 @@ function DesktopOverview() {
         <Translate id="home.walkthrough.context">In OptPilot Desktop, tell an agent what you want to improve and what constraints you face. The agent can use your documents or code to help you break the problem into optimization tasks, define the environment interface and decide how to evaluate solutions. Desktop includes OptPilot Core, which tracks versions and records experiments. The project graph shows which environment, task and candidate each evaluation uses.</Translate>
       </p>
       <p className={styles.connections}>
-        <Translate id="home.walkthrough.agents">Desktop connects to Codex, Claude Code, Gemini CLI and OpenCode through ACP.</Translate>{' '}
+        <Translate id="home.walkthrough.agents">Desktop connects to Codex, Claude Code, Gemini CLI, OpenCode and DeepSeek Harness through ACP.</Translate>{' '}
         <Translate id="home.walkthrough.switch" values={{project: <Link href="https://github.com/farion1231/cc-switch">CC Switch</Link>}}>
           {'On macOS, Windows and Linux, the built-in {project} manager lets you configure accounts and model providers, sync local usage records and view estimated costs.'}
         </Translate>

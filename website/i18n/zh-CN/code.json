@@ -1002,7 +1002,7 @@
     "message": "在 OptPilot Desktop 中，你可以直接告诉智能体想改进什么、有哪些限制。智能体可以结合你提供的资料或代码，和你一起把问题拆成优化任务，定义环境接口，确定评测标准。Desktop 内置的 OptPilot Core 管理对象版本和实验记录。通过项目关系图，你可以查看每项评测用到的环境、任务和候选方案。"
   },
   "home.walkthrough.agents": {
-    "message": "Desktop 通过 ACP 连接 Codex、Claude Code、Gemini CLI 和 OpenCode。"
+    "message": "Desktop 通过 ACP 连接 Codex、Claude Code、Gemini CLI、OpenCode 和 DeepSeek Harness。"
   },
   "home.walkthrough.switch": {
     "message": "macOS、Windows 和 Linux 版均内置 {project} 管理面板，可配置账号和模型服务商、同步本机用量记录并查看预估费用。"
