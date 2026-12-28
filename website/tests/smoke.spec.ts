@@ -520,7 +520,7 @@ for (const locale of [
     const capabilities = locale.lang === 'en'
       ? ['project graph', 'test the interface', 'candidate generator', 'tools and permissions']
       : ['关系图', '测试接口', '方案生成器', '授权的工具'];
-    for (const term of ['OptPilot Core', 'Codex', 'Claude Code', 'Gemini CLI', 'OpenCode', 'ACP', ...capabilities]) {
+    for (const term of ['OptPilot Core', 'Codex', 'Claude Code', 'Gemini CLI', 'OpenCode', 'DeepSeek Harness', 'ACP', ...capabilities]) {
       await expect(desktop).toContainText(term);
     }
     const intro = desktop.locator('p').filter({hasText: 'OptPilot Core'});
@@ -720,7 +720,7 @@ for (const locale of [
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
     const article = page.locator('article');
     const {version, date, bytes, storeId, macSigning} = desktopRelease;
-    expect(version).toBe('0.3.4');
+    expect(version).toBe('0.3.5');
     expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(macSigning).toBe('notarized');
     expect(storeId).toBeNull();
@@ -796,6 +796,11 @@ for (const locale of [
     await expect(agent.locator('p').first()).toBeVisible();
     await expect(agent.locator('summary')).toContainText(`Desktop ${version}`);
     await expect(agent).toContainText('Agent Client Protocol');
+    for (const name of ['Codex', 'Claude Code', 'Gemini CLI', 'OpenCode', 'DeepSeek Harness']) {
+      await expect(agent.locator('p').first()).toContainText(name);
+    }
+    await expect(agent).toContainText('Volta');
+    await expect(agent).toContainText('Could not determine LocalAppData directory');
     const providerActions = locale.lang === 'en'
       ? ['Configure provider', 'Save only', 'Save and apply', 'Restore local settings']
       : ['配置供应商', '仅保存', '保存并应用', '恢复本机配置'];
@@ -803,7 +808,7 @@ for (const locale of [
     const discoveryActions = locale.lang === 'en'
       ? ['Add agent', 'On this computer', 'Rescan', 'Found · Connect', 'Check and connect']
       : ['添加智能体', '从本机添加', '重新扫描', '已发现，待连接', '检查并连接'];
-    for (const label of [...discoveryActions, 'DeepSeek Harness', '401']) await expect(agent).toContainText(label);
+    for (const label of [...discoveryActions, '401']) await expect(agent).toContainText(label);
     for (const term of ['CC Switch', 'macOS', 'Windows', 'Linux', 'MCP', locale.lang === 'en' ? 'sync local usage' : '同步本机用量']) {
       await expect(agent).toContainText(term);
     }
