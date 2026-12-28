@@ -36,6 +36,10 @@ model's two-, three- and five-second decision schedules to the same factory
 state used by the workbench integration. `source-manifest.json` records hashes
 for the root sources, experiment adapter and packaged files.
 
+The packaged model also keeps a single arrival waypoint when a vehicle is
+already within the route tolerance of its target. This lets the next simulation
+tick start service in place, including repeat charging and same-site pickups.
+
 `simulator/workbench.json` is example runtime metadata adapted for a headless
 one-hour OptPilot run. It points to `model:build`, references the packaged
 research contract and omits the upstream visualizer path. It is not represented

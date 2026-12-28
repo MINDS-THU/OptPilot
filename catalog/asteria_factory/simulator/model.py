@@ -274,6 +274,9 @@ class Factory:
 
     def route(self,a,target):
         x,z=target
+        # Keep one waypoint so tick_agents triggers arrival without a lane detour.
+        if abs(x-a.x)+abs(z-a.z)<=.05:
+            return [(x,z)]
         lane=9. if x>=a.x else 13.
         points=[(a.x,lane),(x,lane),(x,z)]
         return [p for p in points if abs(p[0]-a.x)+abs(p[1]-a.z)>.05]
