@@ -19,6 +19,25 @@ class SealValidationCacheTests(unittest.TestCase):
         self.first = self.f.ready()
         self.second = self.f.ready(submission_id="second", input={"input": 8})
 
+    def test_schema_success_is_keyed_by_content_and_failures_are_retried(self):
+        executions._check_schema_bytes.cache_clear()
+        self.addCleanup(executions._check_schema_bytes.cache_clear)
+        value = {"properties": {"name": {"type": "string"}}}
+        with patch.object(executions, "_embedded_schema_errors", wraps=executions._embedded_schema_errors) as check:
+            executions._schema(value, "input_schema")
+            executions._schema(deepcopy(value), "input_schema")
+            self.assertEqual(check.call_count, 1)
+            value["properties"]["name"]["type"] = "invalid"
+            for _ in range(2):
+                with self.assertRaisesRegex(ValueError, "input_schema: invalid JSON Schema"):
+                    executions._schema(value, "input_schema")
+            self.assertEqual(check.call_count, 3)
+            with patch.object(executions, "_MAX_CACHED_SCHEMA_BYTES", 1):
+                executions._schema({"type": "integer"}, "result_schema")
+                executions._schema({"type": "integer"}, "result_schema")
+            self.assertEqual(check.call_count, 5)
+        self.assertEqual(executions._check_schema_bytes.cache_info().currsize, 1)
+
     def test_default_reader_is_uncached_and_explicit_snapshot_reuses_successes(self):
         with database(self.f.store) as db:
             db.execute("BEGIN")
