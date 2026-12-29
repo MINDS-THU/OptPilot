@@ -25,6 +25,7 @@ from ._experiment_store import database, transaction
 DIRECTORY_FORMAT = "optpilot.directory.v1"
 _DIRECTORY_PREFIX = "directory:sha256:"
 _DIRECTORY_REF = re.compile(r"directory:sha256:[0-9a-f]{64}\Z")
+_MAX_CACHED_MANIFEST_BYTES = 128 * 1024
 _READ_FLAGS = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_CLOEXEC", 0)
 _FILE_FLAGS = _READ_FLAGS | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
 _DIRECTORY_FLAGS = _READ_FLAGS | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_DIRECTORY", 0)
@@ -161,6 +162,25 @@ def verify_resource(db, resource: dict[str, str]) -> bytes | dict:
     payload = _read_blob(db, ref)
     if kind == "File":
         return payload
+    if len(payload) <= _MAX_CACHED_MANIFEST_BYTES:
+        _check_manifest_bytes(payload, ref)
+        # Give each caller a fresh tree. A valid manifest says nothing about the
+        # presence or integrity of its files in the current database snapshot.
+        manifest = json.loads(payload)
+    else:
+        manifest = _decode_manifest(payload, ref)
+    for entry in manifest["entries"]:
+        if entry["kind"] == "file":
+            _read_blob(db, entry["blob"])
+    return manifest
+
+
+@lru_cache(maxsize=16)
+def _check_manifest_bytes(payload: bytes, ref: str) -> None:
+    _decode_manifest(payload, ref)
+
+
+def _decode_manifest(payload: bytes, ref: str) -> dict:
     try:
         manifest = json.loads(payload, object_pairs_hook=_unique_object, parse_constant=_invalid_constant)
     except (UnicodeError, ValueError, RecursionError) as error:
@@ -168,9 +188,6 @@ def verify_resource(db, resource: dict[str, str]) -> bytes | dict:
     validate_directory_manifest(manifest)
     if canonical_json_bytes(manifest) != payload:
         raise ValueError(f"Directory manifest is not canonical JSON: {ref!r}.")
-    for entry in manifest["entries"]:
-        if entry["kind"] == "file":
-            _read_blob(db, entry["blob"])
     return manifest
 
 

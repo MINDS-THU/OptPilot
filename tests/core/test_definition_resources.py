@@ -59,6 +59,40 @@ class DefinitionResourceTest(unittest.TestCase):
         (self.source / "empty").mkdir()
         return resources.freeze_directory(self.store, self.source)
 
+    def test_repeated_reads_reuse_only_manifest_validation(self):
+        directory = self.freeze_simple()
+        resources._check_manifest_bytes.cache_clear()
+        self.addCleanup(resources._check_manifest_bytes.cache_clear)
+        with patch.object(resources, "validate_directory_manifest", wraps=resources.validate_directory_manifest) as check:
+            first = resources.read_directory(self.store, directory)
+            first["entries"][0]["path"] = "mutated"
+            second = resources.read_directory(self.store, directory)
+            self.assertEqual(second["entries"][0]["path"], "empty")
+            self.assertEqual(check.call_count, 1)
+
+            other = self.root / "other"
+            with database(other) as db, transaction(db):
+                db.execute("INSERT INTO blobs(id,bytes) VALUES (?,?)", (directory["ref"], canonical_json_bytes(second)))
+            with self.assertRaisesRegex(ValueError, "Unknown frozen resource"):
+                resources.read_directory(other, directory)
+            with database(self.store) as db, transaction(db):
+                db.execute("UPDATE blobs SET bytes=? WHERE id=?", (b"damaged", HELLO_REF))
+            with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                resources.read_directory(self.store, directory)
+            self.assertEqual(check.call_count, 1)
+
+    def test_large_and_invalid_manifests_do_not_populate_cache(self):
+        directory = self.freeze_simple()
+        invalid = self.raw_manifest(None, raw=b'{"entries":[],"entries":[]}')
+        resources._check_manifest_bytes.cache_clear()
+        self.addCleanup(resources._check_manifest_bytes.cache_clear)
+        with patch.object(resources, "_MAX_CACHED_MANIFEST_BYTES", 1):
+            self.assertEqual(len(resources.read_directory(self.store, directory)["entries"]), 2)
+        for _ in range(2):
+            with self.assertRaisesRegex(ValueError, "Duplicate JSON property"):
+                resources.read_directory(self.store, invalid)
+        self.assertEqual(resources._check_manifest_bytes.cache_info().currsize, 0)
+
     def test_file_and_directory_golden_hashes_preserve_existing_blob_domain(self):
         file = self.source / "run.sh"
         file.write_bytes(b"hello\n")

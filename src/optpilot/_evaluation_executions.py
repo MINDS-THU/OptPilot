@@ -12,7 +12,7 @@ from collections import OrderedDict
 from functools import lru_cache
 from uuid import uuid4
 
-from ._content_identity import request_digest
+from ._content_identity import canonical_json_bytes, request_digest
 from ._definition_semantics import _Checker
 from ._evaluation_requests import _read_request
 from ._evaluation_store import (
@@ -26,6 +26,7 @@ from .definition_validation import _embedded_schema_errors, _validator
 _STATES = ("submitted", "accepted", "queued", "running", "succeeded", "failed", "cancelled", "rejected")
 _TERMINAL = ("succeeded", "failed", "cancelled", "rejected")
 _PREPARATIONS = "execution_preparations"
+_MAX_CACHED_SCHEMA_BYTES = 32 * 1024
 
 
 def _shape(value, required, optional=(), label="object"):
@@ -45,6 +46,21 @@ def _number(value, label):
 
 
 def _schema(value, label):
+    # Only the schema itself is reusable. Bindings and values are checked on
+    # every read, even when their schema has already passed the metaschema.
+    payload = canonical_json_bytes(value)
+    if len(payload) + len(label.encode("utf-8")) <= _MAX_CACHED_SCHEMA_BYTES:
+        _check_schema_bytes(payload, label)
+    else:
+        _check_schema(value, label)
+
+
+@lru_cache(maxsize=64)
+def _check_schema_bytes(payload, label):
+    _check_schema(json.loads(payload), label)
+
+
+def _check_schema(value, label):
     errors = list(_embedded_schema_errors(value))
     if errors:
         raise ValueError(f"{label}: invalid JSON Schema: {errors[0].message}")
